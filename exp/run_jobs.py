@@ -151,7 +151,12 @@ def gpu_procs():
         n = 0
         for p in psutil.process_iter(["cmdline"]):
             cl = " ".join(p.info["cmdline"] or [])
-            if ("baselines/sota.py" in cl and "memstream_fn" not in cl) or ("baselines/classic.py" in cl and "ae_static" in cl): n += 1
+            if (("baselines/sota.py" in cl and "memstream_fn" not in cl)
+                or ("baselines/classic.py" in cl and "ae_static" in cl)
+                or ("baselines/slad.py" in cl)
+                or ("baselines/density_al.py" in cl and "kde" in cl)
+                or ("ernp.py" in cl and "--clf mlp" in cl)):
+                n += 1
         return n
     except Exception: return 0
 
@@ -418,11 +423,299 @@ def rq2rep_jobs(seed):
     return [("cpu", f"{cidds(seed)}_{v}", "abl_evid_rep", ["ernp.py", f"{cidds(seed)}_{v}", "--evidence", "rep", "--name", "abl_evid_rep"])
             for v in INJ]
 
+# ==============================================================================
+# IEEE Access Revision Job Groups (non-destructive: distinct method names)
+# ==============================================================================
+K5A = ["--n_prior", "5", "--keep", "A"]
+
+def main7_dss(seed):
+    sfx = "" if seed == 0 else f"_s{seed}"
+    n = ds_names(seed)
+    return [n["CIDDS"], n["ToN"], n["CIC17"], n["CIC18"], f"CTU13{sfx}", f"SIMARGL{sfx}", f"APPRAISE{sfx}"]
+
+def main8_dss(seed):
+    sfx = "" if seed == 0 else f"_s{seed}"
+    return main7_dss(seed) + [f"SIMARGL_all{sfx}"]
+
+def _dedup_jobs(jobs):
+    out, seen = [], set()
+    for pool, ds, name, args in jobs:
+        if (ds, name) not in seen:
+            seen.add((ds, name))
+            out.append((pool, ds, name, args))
+    return out
+
+def _ernp_k5a(ds, name, extra):
+    pool = "gpu" if ("--clf" in extra and extra[extra.index("--clf") + 1] == "mlp") else "cpu"
+    return (pool, ds, name, ["ernp.py", ds, *K5A, *extra, "--name", name])
+
+def _ernp_noprior(ds, name, extra):
+    return ("cpu", ds, name, ["ernp.py", ds, "--prior", "none", "--keep", "A", *extra, "--name", name])
+
+def _baseline_job(ds, method):
+    if method in ("knn", "iforest"):
+        return ("cpu", ds, method, ["baselines/classic.py", ds, method])
+    if method == "ae_static":
+        return ("gpu", ds, method, ["baselines/classic.py", ds, method])
+    if method.startswith("gmm"):
+        return ("cpu", ds, method, ["baselines/density_al.py", ds, method])
+    if method.startswith("kde"):
+        return ("gpu", ds, method, ["baselines/density_al.py", ds, method])
+    if method.startswith("slad"):
+        return ("gpu", ds, method, ["baselines/slad.py", ds, method])
+    pool = "cpu" if method in ("memstream_fn",) else "gpu"
+    return (pool, ds, method, ["baselines/sota.py", ds, method])
+
+def rev_p1_core_jobs(seed):
+    """Priority 1 (Core Revision Headlines, 5 seeds):
+    - Fixed & strongest SOTA configurations (`ssf_causal_mm*`, `memstream_rnd*`, `owad_lr4/lr3`, `trident_adapt`)
+    - New R1-M5 baselines (`gmm_ben_grp/flow`, `kde_ben_grp/flow`, `slad*`, `gbm_al_uncert`, `ernp_uncert_K5A`)
+    - Strict equal-flow & group controls (`ernp_F200_K5A`, `ernp_B25_S200_K5A`, `ernp_benonly_K5A`, `ssf_causal_mm_G*`)
+    - Missing `SIMARGL_all` comparators & ablations (R2-M8)."""
+    jobs = []
+    dss8 = main8_dss(seed)
+    dss7 = main7_dss(seed)
+    sota_new = [
+        "ssf_causal_mm", "ssf_mm", "ssf_causal_mm_W20000", "ssf_causal_mm_W20000_Bday", "ssf_causal_W20000",
+        "memstream_rnd", "memstream_rnd_q50", "memstream_rnd_q90",
+        "owad_lr4", "owad_lr3", "trident_adapt",
+    ]
+    r1_new = [
+        "gmm_ben_grp", "gmm_ben_flow", "gmm_static",
+        "kde_ben_grp", "kde_ben_flow", "kde_static",
+        "slad", "slad_ben_grp", "slad_ben_flow",
+    ]
+    for ds in dss8:
+        for m in sota_new + r1_new:
+            jobs.append(_baseline_job(ds, m))
+        jobs += [
+            _ernp_k5a(ds, "ernp_F200_K5A", ["--flow_cap", "200", "--strict_flow_budget", "200"]),
+            _ernp_k5a(ds, "ernp_uncert_K5A", ["--uncertainty", "1", "--strict_flow_budget", "200"]),
+            _ernp_noprior(ds, "gbm_al_uncert", ["--uncertainty", "1", "--strict_flow_budget", "200"]),
+            _ernp_k5a(ds, "ernp_benonly_K5A", ["--benign_only", "1"]),
+        ]
+    for ds in dss7:
+        jobs.append(_ernp_k5a(ds, "ernp_B25_S200_K5A", ["--budget", "25", "--flow_cap", "200", "--strict_flow_budget", "200"]))
+        for m in ("ssf_causal_mm_G", "ssf_causal_mm_B25_G", "ssf_causal_G", "ssf_causal_B25_G"):
+            jobs.append(_baseline_job(ds, m))
+    # Complete SIMARGL_all table
+    sim_all = dss8[-1]
+    jobs += [
+        _ernp_k5a(sim_all, "ernp_K5A", []),
+        _ernp_k5a(sim_all, "abl_evid_rep_K5A", ["--evidence", "rep"]),
+        _ernp_k5a(sim_all, "abl_retr_none_K5A", ["--retraction", "none"]),
+        _ernp_noprior(sim_all, "abl_prior_none_K5A", []),
+        _ernp_k5a(sim_all, "ernp_B0_K5A", ["--budget", "0"]),
+    ]
+    for m in ("cade_t1", "trident_t1", "iforest", "ae_static"):
+        jobs.append(_baseline_job(sim_all, m))
+    return _dedup_jobs(jobs)
+
+def rev_p2_cal_mech_jobs(seed):
+    """Priority 2 (Early-Slice Calibration Grids, B=25 Complete Retraction Trio + Replays, Duplicate/Analytic/Drift):
+    - Method-specific tuning grids on 7 datasets (SSF E50/E100, GMM 8/32/diag, KDE 0.5/2.0, SLAD c10/c40/h64/h256, MemStream fn)
+    - Complete B=25 trio (`ernp_B25_K5A`, `abl_retr_none_B25_K5A`, `abl_prior_none_B25_K5A`, `abl_evid_rep_B25_K5A`) + replays
+    - Missing B=200 replays (`rpl_retr_none_K5A`, `rpl_prior_none_K5A`) on REAL datasets
+    - Exact-duplicate & analytic checks (`ernp_analytic_K5A`, `ernp_dedup_K5A`, `ernp_noexact_K5A`, `ernp_min1_K5A`)
+    - Rapid benign drift explorations (`ernp_epsdrift_K5A`, `ernp_shaped_K5A`, `ernp_local_K5A`, `ernp_win10k_K5A`, `ernp_surge_K5A`)."""
+    jobs = []
+    dss7 = main7_dss(seed)
+    grid_baselines = [
+        "ssf_causal_mm_E50", "ssf_causal_mm_E100", "ssf_causal_E50", "memstream_fn",
+        "gmm8_ben_grp", "gmm32_ben_grp", "gmmdiag_ben_grp",
+        "kde05_ben_grp", "kde20_ben_grp",
+        "slad_c10", "slad_c40", "slad_h64", "slad_h256",
+    ]
+    for ds in dss7:
+        for m in grid_baselines:
+            jobs.append(_baseline_job(ds, m))
+        # Prerequisite B=25 primary runs first, then replays
+        jobs += [
+            _ernp_k5a(ds, "ernp_B25_K5A", ["--budget", "25"]),
+            _ernp_k5a(ds, "abl_retr_none_B25_K5A", ["--budget", "25", "--retraction", "none"]),
+            _ernp_noprior(ds, "abl_prior_none_B25_K5A", ["--budget", "25"]),
+            _ernp_k5a(ds, "abl_evid_rep_B25_K5A", ["--budget", "25", "--evidence", "rep"]),
+            _ernp_k5a(ds, "rpl_retr_none_B25_K5A", ["--budget", "25", "--replay", "ernp_B25_K5A", "--retraction", "none"]),
+            _ernp_noprior(ds, "rpl_prior_none_B25_K5A", ["--budget", "25", "--replay", "ernp_B25_K5A"]),
+            _ernp_k5a(ds, "rpl_retr_none_K5A", ["--replay", "ernp_K5A", "--retraction", "none"]),
+            _ernp_noprior(ds, "rpl_prior_none_K5A", ["--replay", "ernp_K5A"]),
+            # Theory-bridge, exact-duplicate & singleton checks
+            ("cpu", ds, "ernp_analytic_K5A", ["ernp.py", ds, "--analytic", "1", "--keep", "A", "--name", "ernp_analytic_K5A"]),
+            _ernp_k5a(ds, "ernp_dedup_K5A", ["--dedup_retr", "1"]),
+            _ernp_k5a(ds, "ernp_noexact_K5A", ["--no_exact_retr", "1"]),
+            _ernp_k5a(ds, "ernp_min1_K5A", ["--min_alerts", "1"]),
+            # Rapid-drift explorations (R3-#3)
+            _ernp_k5a(ds, "ernp_epsdrift_K5A", ["--eps_drift", "1"]),
+            _ernp_k5a(ds, "ernp_shaped_K5A", ["--retraction", "shaped"]),
+            _ernp_k5a(ds, "ernp_local_K5A", ["--prior", "local_partial"]),
+            _ernp_k5a(ds, "ernp_win10k_K5A", ["--n_pos_max", "10000"]),
+            _ernp_k5a(ds, "ernp_surge_K5A", ["--surge_mult", "3.0"]),
+        ]
+    return _dedup_jobs(jobs)
+
+def rev_p3_realism_poison_jobs(seed):
+    """Priority 3 (Protocol Realism Streams, Probabilistic Ramp Analyst, Updated RQ2 Poisoning/Camouflage):
+    - Full method suite on `CIC17_compctx`, `CIC17_startctx`, `CIC17_unif` (5 seeds)
+    - Missing `abl_feat_flow_K5A` on REAL datasets (CTU13, SIMARGL, APPRAISE)
+    - Probabilistic analyst (`linear` & `logistic`) + `ssf_causal_mm` / density / SLAD / uncertainty on `injvalid*`
+    - Fixed & new baselines on RQ2 poisoning (`injinit*`, `injresp*`) and camouflage (`injcamo1/3_bf`)."""
+    jobs = []
+    sfx = "" if seed == 0 else f"_s{seed}"
+    for base in ("CIC17_compctx", "CIC17_startctx", "CIC17_unif"):
+        ds = f"{base}{sfx}"
+        jobs += [
+            _ernp_k5a(ds, "ernp_K5A", []),
+            _ernp_k5a(ds, "abl_evid_rep_K5A", ["--evidence", "rep"]),
+            _ernp_k5a(ds, "ernp_F200_K5A", ["--flow_cap", "200", "--strict_flow_budget", "200"]),
+            _ernp_k5a(ds, "abl_retr_none_K5A", ["--retraction", "none"]),
+            _ernp_noprior(ds, "abl_prior_none_K5A", []),
+            _ernp_k5a(ds, "abl_feat_flow_K5A", ["--features", "flow"]),
+            _ernp_k5a(ds, "ernp_uncert_K5A", ["--uncertainty", "1", "--strict_flow_budget", "200"]),
+            _ernp_noprior(ds, "gbm_al_uncert", ["--uncertainty", "1", "--strict_flow_budget", "200"]),
+        ]
+        for m in ("ssf_causal_mm", "ssf_causal", "owad_lr3", "owad", "memstream_rnd", "cade_t1", "trident_t1",
+                  "gmm_ben_grp", "kde_ben_grp", "slad", "slad_ben_grp", "knn", "iforest", "ae_static"):
+            jobs.append(_baseline_job(ds, m))
+    for b in REAL:
+        ds = f"{b}{sfx}"
+        jobs.append(_ernp_k5a(ds, "abl_feat_flow_K5A", ["--features", "flow"]))
+    # Probabilistic & naive ramp analyst on protocol-valid poisoning streams
+    for v in ("injvalidinit_bf", "injvalidresp_bf"):
+        ds = f"{cidds(seed)}_{v}"
+        for ptag, pmode in (("PLin", "linear"), ("PLog", "logistic")):
+            pr = ["--prob_ramp", pmode]
+            jobs += [
+                _ernp_k5a(ds, f"ernp_K5A_{ptag}", pr),
+                _ernp_k5a(ds, f"abl_evid_rep_K5A_{ptag}", ["--evidence", "rep", *pr]),
+                _ernp_k5a(ds, f"abl_retr_none_K5A_{ptag}", ["--retraction", "none", *pr]),
+                _ernp_noprior(ds, f"abl_prior_none_K5A_{ptag}", pr),
+                _ernp_k5a(ds, f"ernp_uncert_K5A_{ptag}", ["--uncertainty", "1", "--strict_flow_budget", "200", *pr]),
+                _ernp_noprior(ds, f"gbm_al_uncert_{ptag}", ["--uncertainty", "1", "--strict_flow_budget", "200", *pr]),
+            ]
+            for m in (f"ssf_causal_mm_{ptag}", f"gmm_ben_grp_{ptag}", f"kde_ben_grp_{ptag}", f"slad_ben_grp_{ptag}"):
+                jobs.append(_baseline_job(ds, m))
+        for r in NAIVE_LEVELS:
+            for m in (f"ssf_causal_mm_R{r}", f"gmm_ben_grp_R{r}", f"kde_ben_grp_R{r}", f"slad_ben_grp_R{r}"):
+                jobs.append(_baseline_job(ds, m))
+    # Updated baselines across all RQ2 injection & camouflage streams
+    rq2_streams = ([f"{cidds(seed)}_{v}" for v in INJ]
+                   + [f"{cidds(seed)}_injvalidinit_bf", f"{cidds(seed)}_injvalidresp_bf"]
+                   + [f"{cidds(seed)}_injcamo1_bf", f"{cidds(seed)}_injcamo3_bf"])
+    for ds in rq2_streams:
+        jobs += [
+            _ernp_k5a(ds, "ernp_F200_K5A", ["--flow_cap", "200", "--strict_flow_budget", "200"]),
+            _ernp_k5a(ds, "ernp_uncert_K5A", ["--uncertainty", "1", "--strict_flow_budget", "200"]),
+            _ernp_noprior(ds, "gbm_al_uncert", ["--uncertainty", "1", "--strict_flow_budget", "200"]),
+        ]
+        for m in ("ssf_causal_mm", "ssf_causal_mm_B25", "memstream_rnd", "owad_lr3",
+                  "gmm_ben_grp", "kde_ben_grp", "slad", "slad_ben_grp"):
+            jobs.append(_baseline_job(ds, m))
+    return _dedup_jobs(jobs)
+
+def rev_p4_sens_fill_jobs(seed):
+    """Priority 4 (Complete 5-Seed 6-Parameter Sensitivity + Completing 3-Seed Tables to 5 Seeds):
+    - One-at-a-time sensitivity across all 7 datasets x 5 seeds: rho, K, m, eps_mult, tau (FPR & post), drop_thr, clf (rf/mlp)
+    - Complete remaining ablations (`uniform`, `marginal`, `retr_hard`) on REAL datasets
+    - Complete seeds 0..4 on `CIC17_full` (Table 22), RQ3 budget sweep, RQ5 label noise, delay/cadence with `ssf_causal_mm`,
+      and `CIC18_x10` (seeds 0..2 available in mock/streams)."""
+    jobs = []
+    dss7 = main7_dss(seed)
+    n = ds_names(seed)
+    sens_k5a = [
+        ("sens_rho0.1_K5A", ["--rho", "0.1"]),
+        ("sens_rho0.2_K5A", ["--rho", "0.2"]),
+        ("sens_rho0.5_K5A", ["--rho", "0.5"]),
+        ("sens_mass0.25_K5A", ["--prior_mass", "0.25"]),
+        ("sens_mass0.5_K5A", ["--prior_mass", "0.5"]),
+        ("sens_mass2_K5A", ["--prior_mass", "2.0"]),
+        ("sens_eps0.5_K5A", ["--eps_mult", "0.5"]),
+        ("sens_eps2_K5A", ["--eps_mult", "2.0"]),
+        ("ernp_F002_K5A", ["--fpr", "0.002"]),
+        ("sens_fpr0.005_K5A", ["--fpr", "0.005"]),
+        ("sens_fpr0.02_K5A", ["--fpr", "0.02"]),
+        ("sens_rule_post_K5A", ["--rule", "post"]),
+        ("sens_drop0_K5A", ["--drop_thr", "0.0"]),
+        ("sens_drop1e4_K5A", ["--drop_thr", "0.0001"]),
+        ("sens_drop1e2_K5A", ["--drop_thr", "0.01"]),
+        ("abl_prior_uniform_K5A", ["--prior", "uniform"]),
+        ("abl_prior_marginal_K5A", ["--prior", "marginal"]),
+        ("abl_retr_hard_K5A", ["--retraction", "hard"]),
+    ]
+    for ds in dss7:
+        for nm, ex in sens_k5a:
+            jobs.append(_ernp_k5a(ds, nm, ex))
+        for kv in (1, 2, 3, 10):
+            jobs.append(("cpu", ds, f"sens_K{kv}_A", ["ernp.py", ds, "--n_prior", str(kv), "--keep", "A", "--name", f"sens_K{kv}_A"]))
+        jobs.append(("cpu", ds, "sens_clf_rf_A", ["ernp.py", ds, "--clf", "rf", "--keep", "A", "--name", "sens_clf_rf_A"]))
+        jobs.append(("gpu", ds, "sens_clf_mlp_A", ["ernp.py", ds, "--clf", "mlp", "--keep", "A", "--name", "sens_clf_mlp_A"]))
+
+    # Table 22: CIC17_full across ALL 5 seeds 0..4
+    ds_full = "CIC17_full"
+    jobs += [
+        _ernp_k5a(ds_full, "ernp_K5A", []),
+        _ernp_k5a(ds_full, "abl_evid_rep_K5A", ["--evidence", "rep"]),
+        _ernp_k5a(ds_full, "ernp_F200_K5A", ["--flow_cap", "200", "--strict_flow_budget", "200"]),
+    ]
+    for m in ("ssf_causal_mm", "ssf_causal", "owad_lr3", "owad", "memstream_rnd", "memstream",
+              "cade_t1", "cade", "trident_t1", "trident", "gmm_ben_grp", "kde_ben_grp", "slad", "knn"):
+        jobs.append(_baseline_job(ds_full, m))
+
+    # Scale study CIC18_x10 (seeds 0..2 exist in mock/streams)
+    if seed <= 2:
+        ds_x10 = "CIC18_x10" if seed == 0 else f"CIC18_x10_s{seed}"
+        jobs += [
+            _ernp_k5a(ds_x10, "ernp_K5A", []),
+            _ernp_k5a(ds_x10, "abl_evid_rep_K5A", ["--evidence", "rep"]),
+            _ernp_k5a(ds_x10, "ernp_F200_K5A", ["--flow_cap", "200", "--strict_flow_budget", "200"]),
+        ]
+        for m in ("ssf_causal_mm", "owad_lr3", "memstream_rnd", "cade_t1", "trident_t1", "gmm_ben_grp", "slad", "knn"):
+            jobs.append(_baseline_job(ds_x10, m))
+        for r, q in SWEEP:
+            ds_sw = f"{cidds(seed)}_injinit_bf_r{r}_q{q}"
+            jobs.append(_baseline_job(ds_sw, "ssf_causal_mm"))
+
+    # RQ3 budget sweep across all 5 seeds 0..4 (fills seeds 3-4 + adds ssf_causal_mm)
+    for ds in (n["ToN"], n["CIC18"]):
+        for B in (25, 50, 100, 400):
+            jobs.append(_ernp_k5a(ds, f"ernp_B{B}_K5A", ["--budget", str(B)]))
+            for m in ("ssf_causal_mm", "ssf_causal", "owad"):
+                jobs.append(_baseline_job(ds, f"{m}_B{B}"))
+
+    # RQ5 label noise across all 5 seeds 0..4 (fills seeds 3-4 + adds ssf_causal_mm_N10)
+    for ds in list(n.values()) + [f"{cidds(seed)}_{v}" for v in INJ]:
+        for p in (5, 10, 20):
+            jobs.append(_ernp_k5a(ds, f"ernp_N{p}_K5A", ["--label_noise", str(p / 100)]))
+        for m in ("ssf_causal_mm", "ssf_causal", "owad"):
+            jobs.append(_baseline_job(ds, f"{m}_N10"))
+
+    # Delay (D1, D2) and 4h cadence (P4) with ssf_causal_mm
+    for ds in (n["CIDDS"], n["ToN"], n["CIC18"]):
+        for D in (1, 2):
+            jobs.append(_baseline_job(ds, f"ssf_causal_mm_D{D}"))
+    for ds in dss7:
+        jobs.append(_baseline_job(ds, "ssf_causal_mm_P4"))
+        jobs.append(_ernp_k5a(ds, "ernp_P4_K5A", ["--period", "4"]))
+    return _dedup_jobs(jobs)
+
+def access_rev_jobs(seed):
+    return _dedup_jobs(
+        rev_p1_core_jobs(seed) + rev_p2_cal_mech_jobs(seed)
+        + rev_p3_realism_poison_jobs(seed) + rev_p4_sens_fill_jobs(seed)
+    )
+
 def run(job, seed):
     pool, ds, name, args = job
     out = os.path.join(RES, f"{ds}__{name}__s{seed}.json")
     if os.path.exists(out): return f"skip {ds} {name}"
     if running_elsewhere(args, seed): return f"skip {ds} {name} (already running in another process)"
+    if "--replay" in args:                                  # wait if prerequisite replay source is still running
+        ref_name = args[args.index("--replay") + 1]
+        ref_npz = os.path.join(RES, f"{ds}__{ref_name}__s{seed}.npz")
+        waited = 0
+        while not os.path.exists(ref_npz) and waited < 7200:
+            time.sleep(5); waited += 5
+        if not os.path.exists(ref_npz):
+            return f"ERR {ds} {name} s{seed} (missing replay prerequisite {ref_name})"
     env = dict(os.environ, EXP_SEED=str(seed)); log = os.path.join(LOG, f"{ds}__{name}__s{seed}.log")
     if pool == "cpu": env["CUDA_VISIBLE_DEVICES"] = ""
     if THREADS: env.update({v: str(THREADS) for v in _THREAD_VARS})   # cap BLAS/OpenMP/torch threads per job
@@ -454,7 +747,10 @@ if __name__ == "__main__":
     ap.add_argument("--pool", choices=("all", "cpu", "gpu"), default="all", help="run only the CPU or only the GPU jobs")
     a = ap.parse_args(); GPU_IDS[:] = [g.strip() for g in a.gpu_ids.split(",") if g.strip()]; THREADS = a.threads
     GEN = {"rq1": rq1_jobs, "rq2": rq2_jobs, "rq3": rq3_jobs, "rq4": rq4_jobs, "rq5": rq5_jobs, "cad": cad_jobs, "ext": ext_jobs, "ext1": ext1_jobs, "rq2lb": rq2lb_jobs, "noise": noise_jobs,
-           "scale": scale_jobs, "opf": opf_jobs, "x10": x10_jobs, "camo": camo_jobs, "rq2rep": rq2rep_jobs, "scarf": scarf_jobs, "audit": audit_jobs, "rq2gate": rq2gate_jobs, "t1": t1_jobs, "e23": e23_jobs, "e5": e5_jobs, "e4": e4_jobs, "real": real_jobs, "stab": stab_jobs, "stab2": stab2_jobs, "k5": k5_jobs, "k5abl": k5abl_jobs, "k5rq": k5rq_jobs, "k5cad": k5cad_jobs, "k5a": k5a_jobs, "k5a_confirm": k5a_confirm_jobs, "k5afill": k5afill_jobs, "naive": naive_jobs, "prior_replay": prior_replay_jobs, "realsens": realsens_jobs, "diam": diam_jobs, "ssfg": ssfg_jobs}
+           "scale": scale_jobs, "opf": opf_jobs, "x10": x10_jobs, "camo": camo_jobs, "rq2rep": rq2rep_jobs, "scarf": scarf_jobs, "audit": audit_jobs, "rq2gate": rq2gate_jobs, "t1": t1_jobs, "e23": e23_jobs, "e5": e5_jobs, "e4": e4_jobs, "real": real_jobs, "stab": stab_jobs, "stab2": stab2_jobs, "k5": k5_jobs, "k5abl": k5abl_jobs, "k5rq": k5rq_jobs, "k5cad": k5cad_jobs, "k5a": k5a_jobs, "k5a_confirm": k5a_confirm_jobs, "k5afill": k5afill_jobs, "naive": naive_jobs, "prior_replay": prior_replay_jobs, "realsens": realsens_jobs, "diam": diam_jobs, "ssfg": ssfg_jobs,
+           "rev_p1_core": rev_p1_core_jobs, "rev_p2_cal_mech": rev_p2_cal_mech_jobs,
+           "rev_p3_realism_poison": rev_p3_realism_poison_jobs, "rev_p4_sens_fill": rev_p4_sens_fill_jobs,
+           "access_rev": access_rev_jobs}
     jobs = [(j, s) for rq in a.rq.split("+") for s in a.seeds for j in GEN[rq](s) if a.pool in ("all", j[0])]
     if a.rq == "cad":   # most informative first: ToN, then CIC18, CIC17, CIDDS; 1 h before 4 h
         prio = {"ToN": 0, "CIC18": 1, "CIC17": 2, "CIDDS": 3}
@@ -462,6 +758,17 @@ if __name__ == "__main__":
     if a.dry:
         for j, s in jobs: print(s, j[0], j[1], j[2])
         sys.exit()
+    need_rev_streams = any(j[1].startswith(("CIC17_compctx", "CIC17_startctx", "CIC17_unif")) for j, _ in jobs)
+    if need_rev_streams:
+        import common as _cm
+        miss_s = [s for s in sorted({s for _, s in jobs})
+                  for b in ("CIC17_compctx", "CIC17_startctx", "CIC17_unif")
+                  if not os.path.exists(_cm.STREAMS + f"{b}{'' if s == 0 else f'_s{s}'}.parquet")]
+        if miss_s:
+            print("Building derived CIC17 revision streams before launching jobs...", flush=True)
+            sys.path.insert(0, os.path.join(EXP, "data"))
+            import build_revision_streams as _brs
+            _brs.build_all(seeds=sorted({s for _, s in jobs}))
     with ThreadPoolExecutor(a.gpu) as G, ThreadPoolExecutor(a.cpu) as C:
         futs = [(G if j[0] == "gpu" else C).submit(run, j, s) for j, s in jobs]
         for f in futs: print(f.result(), flush=True)

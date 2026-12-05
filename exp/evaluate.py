@@ -60,8 +60,14 @@ def run_metrics(base, method, s):
     # detector quality at a COMMON operating point, independent of each method's own decision rule:
     # threshold = 99th percentile of the method's scores on stream benign flows (FPR = 1%)
     thr = np.quantile(score[~y], 1 - 0.01) if (~y).any() else np.inf
+    pred1 = score > thr
+    tp1, fp1 = int((pred1 & y).sum()), int((pred1 & ~y).sum())
+    out["precision_at1fpr"] = float(tp1 / max(1, tp1 + fp1)) if y.any() else np.nan
     out["recall_at1fpr"] = float((score[y] > thr).mean()) if y.any() else np.nan
     out["zd_recall_at1fpr"] = float((score[unk] > thr).mean()) if unk.any() else np.nan
+    if "label_audit" in info and isinstance(info["label_audit"], dict):
+        for lk, lv in info["label_audit"].items():
+            if isinstance(lv, (int, float, bool)): out["la_" + lk] = lv
     families = sorted(set(fam[unk]))
     out['macro_zero_day_recall'] = float(np.mean([flag[fam == z].mean() for z in families])) if families else np.nan
     out['macro_zd_recall_at1fpr'] = float(np.mean([(score[fam == z] > thr).mean() for z in families])) if families else np.nan
@@ -101,8 +107,13 @@ def run_metrics(base, method, s):
     return out
 
 def collect(datasets, methods, seeds):
-    rows = [run_metrics(d, m, s) for d in datasets for m in methods for s in seeds]
-    return pd.DataFrame([r for r in rows if r is not None])
+    by_key = {}
+    for d in datasets:
+        for s in seeds:
+            for m in methods:
+                r = run_metrics(d, m, s)
+                if r is not None: by_key[(d, m, s)] = r
+    return pd.DataFrame([by_key[(d, m, s)] for d in datasets for m in methods for s in seeds if (d, m, s) in by_key])
 
 def summary(df, metrics=("F1", "MCC", "zero_day_recall", "zd_recall_at1fpr", "FPR", "AUROC", "AUPRC", "labels")):
     g = df.groupby(["dataset", "method"])[list(metrics)]

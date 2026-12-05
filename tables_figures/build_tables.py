@@ -106,7 +106,7 @@ for m,lab in AB:
     d=[af.loc[(ds,m),'F1']-af.loc[(ds,OURS),'F1'] for ds in DS]
     dm=np.mean([af.loc[(ds,m),'MCC']-af.loc[(ds,OURS),'MCC'] for ds in DS])
     ph=at.loc[m,'p_one_sided_holm']
-    rows.append(lab+' & '+' & '.join(f'{(0.0 if abs(v)<5e-4 else v):+.3f}' for v in d)+f' & {np.mean(d):+.3f} & {dm:+.3f} & {sum(round(v,3)<0 for v in d)}/7 & {ph:.3f}'+r'\\')
+    rows.append(lab+' & '+' & '.join(f'{(0.0 if abs(v)<5e-4 else v):+.3f}' for v in d)+f' & {np.mean(d):+.3f} & {dm:+.3f} & {sum(v<0 for v in d)}/7 & {ph:.3f}'+r'\\')
 rows.insert(0,r'\ERNP (F1) & '+' & '.join(f(af.loc[(ds,OURS),'F1']) for ds in DS)+f" & {np.mean([af.loc[(ds,OURS),'F1'] for ds in DS]):.3f} & & & "+r'\\'); rows.insert(1,r'\midrule')
 table('ablation.tex','l'+'c'*11,r'Variant ($\Delta$ vs.\ ERNP) & CIDDS & ToN & CIC17 & CIC18 & CTU-13 & SIMARGL$^*$ & APPRAISE & Mean $\Delta$F1 & Mean $\Delta$MCC & Worse & $p_{\mathrm{Holm}}$',rows)
 manifest={}

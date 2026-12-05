@@ -8,7 +8,7 @@ usage: EXP_SEED=s python baselines/classic.py DS METHOD
 """
 import sys, os, time, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from common import load, calib_upper, save, seed
+from common import load, calib_upper, save, seed, make_label_audit
 
 N_REF = 40000
 
@@ -40,7 +40,9 @@ def run(ds, method):
     else: raise ValueError(method)
     t_init = time.time() - t0
     tau = calib_upper(f(X[ho])); t0 = time.time(); s = f(X[s_idx]); t_s = time.time() - t0
-    return s, s > tau, dict(tau=tau, labels_used=0, timing=dict(init_s=t_init, score_flows_per_s=len(s_idx) / max(t_s, 1e-9)))
+    return s, s > tau, dict(tau=tau, labels_used=0, label_audit=make_label_audit(),
+                            timing=dict(init_s=t_init, score_flows_per_s=len(s_idx) / max(t_s, 1e-9),
+                                        score_us_per_flow=1e6 * t_s / max(len(s_idx), 1)))
 
 if __name__ == "__main__":
     t0 = time.time(); s, f, info = run(sys.argv[1], sys.argv[2]); info["seconds"] = round(time.time() - t0)

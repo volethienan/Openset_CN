@@ -43,6 +43,41 @@ def naive_ramp_mask(ds, df, a_max):
     assert a[ramp].min() > -1e-9 and a[ramp].max() < 1 and a[pay].min() > 1 - 1e-9, "ramp/payload labels do not match the schedule"
     return ramp & (a < a_max - 1e-7)                 # flows exactly at a = a_max are not naive (the generator uses a < 0.5)
 
+def prob_ramp_mask(ds, df, mode):
+    """Probabilistic ramp analyst (R2-M7): for INJ_ramp flows with ramp fraction a in [0, 1), the analyst recognises
+    the flow as an attack with probability p_det(a) ('linear': a; 'logistic': sigmoid(10*(a - 0.5))), and otherwise
+    answers BENIGN (returned mask = True). Non-ramp flows are never affected. Deterministic per (seed, ds, mode)."""
+    fam = df["fam"].values; m = np.zeros(len(df), bool); p_det = np.zeros(len(df), np.float64)
+    if not mode or mode == "none": return m, p_det
+    assert "_injvalid" in ds, f"probabilistic ramp analyst is defined for _injvalid streams only, not {ds}"
+    t = df["t"].values; t0 = t.min(); inj = np.char.startswith(fam.astype(str), "INJ_")
+    ramp, pay = fam == "INJ_ramp", fam == "INJ_attack"
+    k = (t[inj] - t0 - INJ_START_D * 86400) / (3600 / INJ_RATE_H)
+    assert np.abs(k - np.round(k)).max() < 1e-6, "injected flows are off the generator's time grid"
+    assert ramp.sum() == INJ_RAMP_D * 24 * INJ_RATE_H and pay.sum() == INJ_ATTACK_D * 24 * INJ_RATE_H, (ramp.sum(), pay.sum())
+    a = (t - t0 - INJ_START_D * 86400) / (INJ_RAMP_D * 86400)
+    if mode == "linear": p_det[ramp] = np.clip(a[ramp], 0.0, 1.0)
+    elif mode == "logistic": p_det[ramp] = 1.0 / (1.0 + np.exp(-10.0 * (a[ramp] - 0.5)))
+    else: raise ValueError(f"unknown prob_ramp mode: {mode}")
+    import zlib
+    u = np.random.default_rng([40_000 + seed(), zlib.crc32(f"{ds}:{mode}".encode())]).random(len(df))
+    return ramp & (u >= p_det), p_det
+
+def make_label_audit(analyst_decisions=0, queried_flows=0, propagated_flows=0, flows_used_in_fit=0,
+                     unique_flows_used_any_update=0, label_budget_violations=0, incorrect_propagated_labels=0, **extra):
+    """Uniform 7-field online label-accounting dictionary across ERNP and all baselines (R2-M2, R3-#4)."""
+    out = dict(
+        analyst_decisions=int(analyst_decisions),
+        queried_flows=int(queried_flows),
+        propagated_flows=int(propagated_flows),
+        flows_used_in_fit=int(flows_used_in_fit),
+        unique_flows_used_any_update=int(unique_flows_used_any_update),
+        label_budget_violations=int(label_budget_violations),
+        incorrect_propagated_labels=int(incorrect_propagated_labels),
+    )
+    out.update(extra)
+    return out
+
 def anchor_end(ds, t0):
     if ds.startswith("CIC17"): return pd.Timestamp("2017-07-06").value / 1e9
     if ds.startswith("CIC18"): return pd.Timestamp("2018-02-17").value / 1e9
@@ -85,9 +120,14 @@ def period_budget(p, hours, B):
     p = int(p); return (B * hours * (p + 1)) // 24 - (B * hours * p) // 24
 
 def save(ds, method, score, flag, info):
-    import json
+    import json, sys
+    feat_scope = 'complete_flow_records_retrospective_context_with_timestamp_ties'
+    if ds.startswith('CIC17_compctx'):
+        feat_scope = 'complete_flow_records_context_from_completed_prior_flows_only_end_lt_start'
+    elif ds.startswith('CIC17_unif'):
+        feat_scope = 'uniform_bernoulli_subsample_no_rare_family_floor'
     info.setdefault('protocol_scope', dict(record_order='flow_start_timestamp',
-                    features='complete_flow_records_retrospective_context_with_timestamp_ties',
+                    features=feat_scope,
                     feedback='predict_then_update_if_cfg_protocol_causal',
                     packet_causal_verified=False,
                     roc_at_1fpr='test_label_diagnostic_not_a_deployment_threshold'))
@@ -95,6 +135,12 @@ def save(ds, method, score, flag, info):
     try:                                  # peak resident memory of the whole run (cost reporting, RQ5)
         import psutil; mi = psutil.Process().memory_info()
         info["peak_mem_mb"] = round(getattr(mi, "peak_wset", mi.rss) / 2 ** 20)
+    except Exception: pass
+    try:
+        if "torch" in sys.modules:
+            th = sys.modules["torch"]
+            if th.cuda.is_available() and th.cuda.max_memory_allocated() > 0:
+                info["peak_gpu_mb"] = round(th.cuda.max_memory_allocated() / 2 ** 20, 2)
     except Exception: pass
     np.savez(RESULTS + tag + ".npz", score=score, flag=flag)
     json.dump(info, open(RESULTS + tag + ".json", "w"), default=str)

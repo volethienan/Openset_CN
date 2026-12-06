@@ -132,9 +132,16 @@ def save(ds, method, score, flag, info):
                     packet_causal_verified=False,
                     roc_at_1fpr='test_label_diagnostic_not_a_deployment_threshold'))
     os.makedirs(RESULTS, exist_ok=True); tag = f"{ds}__{method}__s{seed()}"
-    try:                                  # peak resident memory of the whole run (cost reporting, RQ5)
+    try:                                  # peak resident memory of the whole run (cost reporting, RQ5 / R1-M6)
         import psutil; mi = psutil.Process().memory_info()
-        info["peak_mem_mb"] = round(getattr(mi, "peak_wset", mi.rss) / 2 ** 20)
+        rss_mb = getattr(mi, "peak_wset", mi.rss) / (2 ** 20)
+        if sys.platform.startswith("linux"):
+            import resource               # ru_maxrss is in KiB on Linux
+            rss_mb = max(rss_mb, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0)
+        elif sys.platform == "darwin":
+            import resource               # ru_maxrss is in bytes on macOS
+            rss_mb = max(rss_mb, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (2 ** 20))
+        info["peak_mem_mb"] = round(rss_mb)
     except Exception: pass
     try:
         if "torch" in sys.modules:

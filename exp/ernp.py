@@ -18,10 +18,9 @@ configuration so that earlier runs remain reproducible.
 Retraction is local in prior weights, not a guarantee that refitted GBM scores are unchanged elsewhere.
 The causal protocol concerns feedback order on retrospective complete-flow records, not packet-time causality.
 """
-import sys, time, math, pickle, argparse, numpy as np
+import sys, time, argparse, numpy as np
 import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (load, calib_upper, stream_days, stream_periods, period_budget, save, seed,
-                    N_CTX, ROOT, naive_ramp_mask, prob_ramp_mask, make_label_audit)
+from common import load, calib_upper, stream_days, stream_periods, period_budget, save, seed, N_CTX, ROOT, naive_ramp_mask
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.neighbors import NearestNeighbors
 from sklearn.cluster import MiniBatchKMeans
@@ -34,17 +33,7 @@ DEFAULTS = dict(rho=0.3, prior_mass=1.0, budget=200, prior="partial", retraction
                 analytic=0, refit=24, knn=32,                # analytic: 3-class model, retraction applied at inference; refit: hours between refits
                 replay="", flow_cap=0, delay=0,              # replay: take the alerts that form the groups from a saved run
                 n_prior=1, rule="q1", keep="fifo", att_cap=0, mut=0.0,
-                naive_ramp=0.0,                              # RQ2 analyst model: ramp flows with fraction a < naive_ramp are answered BENIGN
-                prob_ramp="",                                # R2-M7: probabilistic ramp analyst ("", "linear", "logistic")
-                strict_flow_budget=0,                        # R2-M2/R3-#4: hard per-period cap on unique flows used in ANY update
-                uncertainty=0,                               # R1-M5: per-flow margin uncertainty active learning (|s - tau|)
-                benign_only=0,                               # R1-M5: confirmed-benign-only ERNP (A_t = empty throughout)
-                drop_thr=1e-3,                               # R1-M3: weight threshold for dropping retracted prior samples
-                eps_drift=0,                                 # R1-M3/R3-#3: recompute eps on current benign fit window each refit
-                min_alerts=2,                                # R1-Min2: minimum alerts in a period to form triage groups (1 allows singleton)
-                dedup_retr=0,                                # R2-M6/Min9: deduplicate E_t rows when extending m.conf
-                no_exact_retr=0,                             # R2-M6: ignore d=0 exact-duplicate matches when computing retraction
-                surge_mult=0.0)                              # R3-#3: intra-day 6h alert-surge sub-triage within fixed daily budget B
+                naive_ramp=0.0)                              # RQ2 analyst model: ramp flows with fraction a < naive_ramp are answered BENIGN
 # (fixed feedback schedule, E3/mechanism control); flow_cap: max flows entering the evidence per period (E2);
 # delay: periods between an analyst decision and the refit that uses it (E5);
 # n_prior: models per fit, each trained against its own draw of the prior, scores averaged (Monte-Carlo variance of the
@@ -81,15 +70,6 @@ class ERNP:
             return np.where(mask, repl, base)
         if self.c["prior"] == "marginal":      # full product of marginals (independent donor per feature)
             return np.stack([base[rng.integers(0, n, n), j] for j in range(P.shape[1])], 1)
-        if self.c["prior"] == "local_partial": # R3-#3: cluster-local feature swap within benign modes
-            kc = min(16, max(1, len(P) // 64))
-            lbl = MiniBatchKMeans(kc, random_state=seed(), n_init=3).fit(P).labels_
-            pick = rng.choice(len(P), n); base = P[pick]; donor = base.copy()
-            for cl in range(kc):
-                m_cl = np.where(lbl[pick] == cl)[0]; pool = np.where(lbl == cl)[0]
-                if len(m_cl) and len(pool): donor[m_cl] = P[pool[rng.integers(0, len(pool), len(m_cl))]]
-            mask = rng.random(base.shape) < self.c["rho"]
-            return np.where(mask, donor, base)
         if self.c["prior"] == "uniform":       # Sipple (ICML'20): uniform in the benign bounding box
             lo, hi = P.min(0), P.max(0); return (lo + rng.random((n, P.shape[1])) * (hi - lo)).astype(P.dtype)
         raise ValueError(self.c["prior"])
@@ -106,13 +86,7 @@ class ERNP:
             d = NearestNeighbors(n_neighbors=k).fit(self.conf).kneighbors(Q)[0]
             kern = np.minimum(np.exp(-d ** 2 / (2 * self.eps ** 2)), 1 - 1e-12)
             return np.exp(np.log1p(-kern).sum(1))
-        if self.c["no_exact_retr"]:            # R2-M6 diagnostic: exclude d=0 exact-duplicate matches from retracting
-            uconf = np.unique(self.conf, axis=0)
-            kn = min(2, len(uconf))
-            dd = NearestNeighbors(n_neighbors=kn).fit(uconf).kneighbors(Q)[0]
-            d = np.where(dd[:, 0] <= 1e-6, dd[:, 1] if kn > 1 else np.inf, dd[:, 0])
-        else:
-            d = NearestNeighbors(n_neighbors=1).fit(self.conf).kneighbors(Q)[0][:, 0]
+        d = NearestNeighbors(n_neighbors=1).fit(self.conf).kneighbors(Q)[0][:, 0]
         if self.c["retraction"] == "soft": return 1.0 - np.exp(-d ** 2 / (2 * self.eps ** 2))
         if self.c["retraction"] == "hard": return (d > self.eps).astype(float)
         raise ValueError(self.c["retraction"])
@@ -139,9 +113,7 @@ class ERNP:
 
     def fit1(self, P, A):
         Q = self.sample_prior(P); n_gen = max(len(Q), 1)
-        w_q = self.retained(Q)
-        keep = (w_q > self.c["drop_thr"]) if self.c["drop_thr"] >= 0 else np.ones(len(w_q), bool)
-        Q, w_q = Q[keep], w_q[keep]
+        w_q = self.retained(Q); keep = w_q > 1e-3; Q, w_q = Q[keep], w_q[keep]
         X = np.vstack([P, Q, A]); y = np.r_[np.zeros(len(P)), np.ones(len(Q) + len(A))]
         w = np.r_[np.full(len(P), 0.5 / len(P)), 0.5 * w_q / n_gen, np.full(len(A), 0.5 / max(len(A), 1))]
         w = w / w.mean()
@@ -201,16 +173,11 @@ def run(ds, **cfg):
     c = dict(DEFAULTS); c.update(cfg)
     df, X, src, dst, tr, ho, s_idx, anc = load(ds); fam = df["fam"].values
     naive = naive_ramp_mask(ds, df, c["naive_ramp"]); n_naive = 0      # all False unless --naive_ramp > 0 (RQ2 analyst model)
-    pr_ben, _ = prob_ramp_mask(ds, df, c["prob_ramp"])                 # all False unless --prob_ramp set (R2-M7)
-    n_prob_q, n_prob_det, n_prob_ben = 0, 0, 0
     if c["features"] == "flow": X = X[:, :-N_CTX]               # ablation: per-flow features only
     rng = np.random.default_rng(seed()); t_fit, t_score, n_scored = [], 0.0, 0
     P = X[rng.choice(tr, min(c["n_pos_max"], len(tr)), replace=False)]
     ka = np.where(anc & (fam != "BENIGN"))[0]
-    if c["benign_only"]:
-        A = np.zeros((0, X.shape[1]), X.dtype)
-    else:
-        A = X[rng.choice(ka, min(c["n_known_max"], len(ka)), replace=False)] if len(ka) else np.zeros((0, X.shape[1]), X.dtype)
+    A = X[rng.choice(ka, min(c["n_known_max"], len(ka)), replace=False)] if len(ka) else np.zeros((0, X.shape[1]), X.dtype)
     m = ERNP(c, rng); nrng = np.random.default_rng(10_000 + seed())   # noise rng: separate, only used if label_noise > 0
     crng = np.random.default_rng(20_000 + seed())                      # flow-cap rng: separate, only used if flow_cap > 0
     wrng = np.random.default_rng(30_000 + seed()); nP0, nA0 = len(P), len(A)   # evidence-window rng: only used if keep != "fifo" or att_cap > 0
@@ -219,26 +186,16 @@ def run(ds, **cfg):
         on = Z[n0:]; return np.vstack([Z[:n0], on[np.sort(wrng.choice(len(on), cap - n0, replace=False))]])   # anchor + uniform sample of the online evidence
     fit_args = lambda: (fitset(P, nP0, 2 * c["n_pos_max"], "P" in c["keep"]), fitset(A, nA0, 4 * c["n_known_max"], "A" in c["keep"]))
     F_ref = np.load(ROOT + f"exp/results/{ds}__{c['replay']}__s{seed()}.npz")["flag"].astype(bool) if c["replay"] else None
-    calc_eps = lambda Zp: float(max(c["eps_mult"] * np.quantile(NearestNeighbors(n_neighbors=2).fit(Zp).kneighbors(Zp[:min(5000, len(Zp))])[0][:, 1], 0.9), 1e-6))
-    m.eps = calc_eps(P); eps_hist = [m.eps]                        # floor: duplicate-heavy anchors
+    m.eps = max(c["eps_mult"] * np.quantile(NearestNeighbors(n_neighbors=2).fit(P).kneighbors(P[:5000])[0][:, 1], 0.9), 1e-6)   # floor: duplicate-heavy anchors
     t0 = time.time(); m.fit(P, A); t_fit.append(time.time() - t0)
     tau = calib_upper(m.score(X[ho])) if c["fpr"] == 0.01 else float(np.quantile(m.score(X[ho]), 1 - c["fpr"]))   # operating point
     if c["rule"] == "post": tau = 0.0                              # posterior of the trained mixture > 1/2; no holdout quantile
-    use_surge = c["surge_mult"] > 0 and c["period"] == 24
-    day = stream_periods(df, s_idx, 6 if use_surge else c["period"])
-    cal_day = stream_days(df, s_idx) if use_surge else None
-    s = np.zeros(len(s_idx)); F = np.zeros(len(s_idx), bool); n_lab = 0; n_flow = 0; audit = []
-    n_queried, n_prop, n_bad_prop, n_viol, n_over200, n_single_skip = 0, 0, 0, 0, 0, 0
-    unique_any_idx, self_used_idx, retr_traj = set(), set(), []
+    day = stream_periods(df, s_idx, c["period"]); s = np.zeros(len(s_idx)); F = np.zeros(len(s_idx), bool); n_lab = 0; n_flow = 0; audit = []
     refit_at = stream_periods(df, s_idx, c["refit"])               # analytic mode: refit only when this block ends
-    order = list(dict.fromkeys(day)); last_of_block = {}; last_of_cal = {}
+    order = list(dict.fromkeys(day)); last_of_block = {}
     for i, d in enumerate(order):
         i0 = np.argmax(day == d); last_of_block[d] = i == len(order) - 1 or refit_at[np.argmax(day == order[i + 1])] != refit_at[i0]
-        if use_surge:
-            cd = cal_day[i0]
-            last_of_cal[d] = (i == len(order) - 1) or (cal_day[np.argmax(day == order[i + 1])] != cd)
-    pend = []                                                      # delayed decisions: (release period, addP, addA, idxP, idxA)
-    rem_cal_B, rem_cal_F, untriaged = {}, {}, []
+    pend = []                                                      # delayed decisions: (release period, addP, addA)
     for i_d, d in enumerate(order):
         idx = np.where(day == d)[0]
         t0 = time.time(); s[idx] = m.score(X[s_idx[idx]]); t_score += time.time() - t0; n_scored += len(idx)
@@ -247,193 +204,53 @@ def run(ds, **cfg):
             nb = s_idx[idx][~F[idx]]           # trusted as benign evidence -> the usual self-updating channel that
             if len(nb):                        # frog-boiling exploits; no analyst labels are used
                 nb = nb[rng.choice(len(nb), min(c["n_self"], len(nb)), replace=False)]
-                self_used_idx.update(int(x) for x in nb)
                 P = np.vstack([P, X[nb]]); m.conf = np.vstack(([m.conf] if m.conf is not None else []) + [X[nb]])
-                if c["dedup_retr"] and m.conf is not None: m.conf = np.unique(m.conf, axis=0)
-                if c["eps_drift"]:
-                    Pf, Af = fit_args(); m.eps = calc_eps(Pf); eps_hist.append(m.eps)
-                    t0 = time.time(); m.fit(Pf, Af); t_fit.append(time.time() - t0)
-                else:
-                    t0 = time.time(); m.fit(*fit_args()); t_fit.append(time.time() - t0)
+                t0 = time.time(); m.fit(*fit_args()); t_fit.append(time.time() - t0)
             continue
         if c["budget"] <= 0: continue                              # no online labels -> q never changes (P1)
-        if use_surge:
-            cd = cal_day[idx[0]]
-            rem_cal_B.setdefault(cd, c["budget"])
-            if c["strict_flow_budget"] > 0: rem_cal_F.setdefault(cd, c["strict_flow_budget"])
-            untriaged.append(idx)
-            alert_rate = float(F[idx].mean()) if len(idx) else 0.0
-            is_end = last_of_cal[d]
-            if not is_end and not (alert_rate > c["surge_mult"] * c["fpr"] and rem_cal_B[cd] > 0):
-                continue
-            triage_idx = np.concatenate(untriaged); untriaged = []
-            Bk = rem_cal_B[cd] if is_end else min(max(1, c["budget"] // 4), rem_cal_B[cd])
-            fcap = (rem_cal_F[cd] if is_end else min(max(1, c["strict_flow_budget"] // 4), rem_cal_F[cd])) if c["strict_flow_budget"] > 0 else 0
-        else:
-            triage_idx = idx
-            Bk = period_budget(d, c["period"], c["budget"])        # = budget when daily
-            fcap = period_budget(d, c["period"], c["strict_flow_budget"]) if c["strict_flow_budget"] > 0 else 0
-
-        addP, addA, idxP, idxA = [], [], [], []
-        per_decisions = 0
-        if c["uncertainty"]:                                       # R1-M5: per-flow margin uncertainty active learning
-            pool_g = s_idx[triage_idx]
-            Bk_u = min(Bk, fcap) if c["strict_flow_budget"] > 0 else Bk
-            ku = min(Bk_u, len(pool_g)) if Bk_u > 0 else 0
-            if ku <= 0:
-                if not c["delay"]:
-                    if c["analytic"] and last_of_block[d]:
-                        t0 = time.time(); m.fit(*fit_args()); t_fit.append(time.time() - t0)
-                    continue
-                q_list = []
-            else:
-                ord_u = np.argsort(np.abs(s[triage_idx] - tau), kind="stable")[:ku]
-                q_list = [(int(pool_g[u]), np.array([int(pool_g[u])], dtype=np.int64)) for u in ord_u]
-            for rep, sel_mem in q_list:
-                n_lab += 1; n_queried += 1; per_decisions += 1
-                if fam[rep] == "INJ_ramp" and c["prob_ramp"]:
-                    n_prob_q += 1; pb = bool(pr_ben[rep]); n_prob_ben += int(pb); n_prob_det += int(not pb)
-                is_ben = (fam[rep] == "BENIGN") or bool(naive[rep]) or bool(pr_ben[rep])
-                n_naive += int(bool(naive[rep]))
-                if c["label_noise"] > 0 and nrng.random() < c["label_noise"]: is_ben = not is_ben
-                if is_ben:
-                    addP.append(X[sel_mem]); idxP.append(sel_mem); n_flow += len(sel_mem)
-                elif not c["benign_only"]:
-                    addA.append(X[sel_mem]); idxA.append(sel_mem); n_flow += len(sel_mem)
-        else:
-            al = s_idx[triage_idx][F_ref[triage_idx] if F_ref is not None else s[triage_idx] > tau]
-            if len(al) == 1 and c["min_alerts"] > 1: n_single_skip += 1
-            Bk_eff = min(Bk, fcap) if c["strict_flow_budget"] > 0 else Bk
-            if len(al) < c["min_alerts"] or Bk_eff <= 0:
-                if c["analytic"] and last_of_block[d]:             # block ends without new labels: refit on what accrued
-                    t0 = time.time(); m.fit(*fit_args()); t_fit.append(time.time() - t0)
-                if not c["delay"]: continue
-                k = 0                                              # no decision now; delayed decisions may still arrive
-            elif len(al) == 1:                                     # min_alerts == 1 singleton period
-                k = 1; km = None
-            else:
-                k = min(Bk_eff, len(al)); km = MiniBatchKMeans(k, random_state=seed(), n_init=3).fit(X[al])
-            per = max(1, c["flow_cap"] // k) if c["flow_cap"] > 0 and k else 0   # flows per group under the cap
-            raw_clusters = []
-            for cl in range(k):
-                mem = al if km is None else al[km.labels_ == cl]
-                if not len(mem): continue
-                rep = mem[0] if km is None else mem[np.argmin(np.linalg.norm(X[mem] - km.cluster_centers_[cl], axis=1))]
-                raw_clusters.append((cl, mem, int(rep)))
-            rem_prop = (fcap - len(raw_clusters)) if c["strict_flow_budget"] > 0 else None
-            rem_multi = sum(len(mem) > 1 for _, mem, _ in raw_clusters)
-            for cl, mem, rep in raw_clusters:
-                n_lab += 1; n_queried += 1; per_decisions += 1
-                if c["evidence"] == "cluster":
-                    sel_mem = mem
-                elif c["evidence"] == "rep":
-                    sel_mem = np.array([rep], dtype=mem.dtype)
-                elif c["evidence"] == "oracle_pure":               # DIAGNOSTIC upper bound only: perfectly pure groups
-                    sel_mem = mem[(fam[mem] == "BENIGN") == (fam[rep] == "BENIGN")]
-                else:
-                    raise ValueError(c["evidence"])
-                if per and len(sel_mem) > per:                     # E2: representative + random members, at most `per` flows
-                    others = sel_mem[sel_mem != rep]
-                    sel_mem = np.r_[rep, crng.choice(others, per - 1, replace=False)]
-                if fam[rep] == "INJ_ramp" and c["prob_ramp"]:
-                    n_prob_q += 1; pb = bool(pr_ben[rep]); n_prob_ben += int(pb); n_prob_det += int(not pb)
-                is_ben = (fam[rep] == "BENIGN") or bool(naive[rep]) or bool(pr_ben[rep])
-                n_naive += int(bool(naive[rep]))
-                if c["label_noise"] > 0 and nrng.random() < c["label_noise"]: is_ben = not is_ben
-                if c["att_cap"] and not is_ben and len(sel_mem) > c["att_cap"]:
-                    others = sel_mem[sel_mem != rep]
-                    sel_mem = np.r_[rep, wrng.choice(others, c["att_cap"] - 1, replace=False)]
-                if rem_prop is not None and len(mem) > 1:          # strict per-period cap across training + retraction + observe
-                    others = sel_mem[sel_mem != rep]
-                    allow = min(len(others), math.ceil(rem_prop / max(1, rem_multi))) if rem_prop > 0 else 0
-                    if len(others) > allow:
-                        others = others[:allow]
-                    sel_mem = np.r_[rep, others]
-                    rem_prop -= len(others); rem_multi -= 1
-                used_this_group = is_ben or (not c["benign_only"])
-                if used_this_group:
-                    non_rep = sel_mem[sel_mem != rep]
-                    n_prop += int(len(non_rep))
-                    if len(non_rep):
-                        n_bad_prop += int(((fam[non_rep] == "BENIGN") != is_ben).sum())
-                    grp = X[sel_mem]
-                    (addP if is_ben else addA).append(grp)
-                    (idxP if is_ben else idxA).append(sel_mem)
-                    n_flow += len(grp)
-                if c["evidence"] == "cluster":      # logging only (ground truth never used for decisions): group purity
-                    bad = fam[mem] != "BENIGN" if is_ben else fam[mem] == "BENIGN"
-                    rad = float(np.linalg.norm(X[mem] - X[rep], axis=1).max())
-                    audit.append((d, int(is_ben), len(mem), int(bad.sum()), fam[rep], rad))
-        if use_surge:
-            cd = cal_day[idx[0]]; rem_cal_B[cd] = max(0, rem_cal_B[cd] - per_decisions)
-            if c["strict_flow_budget"] > 0:
-                used_now = sum(len(x) for x in idxP) + sum(len(x) for x in idxA)
-                rem_cal_F[cd] = max(0, rem_cal_F[cd] - used_now)
+        al = s_idx[idx][F_ref[idx] if F_ref is not None else s[idx] > tau]; Bk = period_budget(d, c["period"], c["budget"])   # = budget when daily
+        if len(al) < 2 or Bk <= 0:
+            if c["analytic"] and last_of_block[d]:                 # block ends without new labels: refit on what accrued
+                t0 = time.time(); m.fit(*fit_args()); t_fit.append(time.time() - t0)
+            if not c["delay"]: continue
+            k = 0                                                  # no decision now; delayed decisions may still arrive
+        else: k = min(Bk, len(al)); km = MiniBatchKMeans(k, random_state=seed(), n_init=3).fit(X[al])
+        addP, addA = [], []; per = max(1, c["flow_cap"] // k) if c["flow_cap"] > 0 and k else 0   # flows per group under the cap
+        for cl in range(k):
+            mem = al[km.labels_ == cl]
+            if not len(mem): continue
+            rep = mem[np.argmin(np.linalg.norm(X[mem] - km.cluster_centers_[cl], axis=1))]; n_lab += 1
+            grp = X[mem] if c["evidence"] == "cluster" else X[[rep]]
+            if per and len(mem) > per:          # E2: representative + random members, at most `per` flows per group
+                grp = X[np.r_[rep, crng.choice(mem[mem != rep], per - 1, replace=False)]]
+            if c["evidence"] == "oracle_pure":   # DIAGNOSTIC upper bound only: perfectly pure groups (uses ground truth)
+                grp = X[mem[(fam[mem] == "BENIGN") == (fam[rep] == "BENIGN")]]
+            is_ben = fam[rep] == "BENIGN" or naive[rep]   # the analyst's answer; naive[] is all False by default
+            n_naive += int(bool(naive[rep]))
+            if c["label_noise"] > 0 and nrng.random() < c["label_noise"]: is_ben = not is_ben   # analyst error
+            if c["att_cap"] and not is_ben and len(grp) > c["att_cap"]:   # one attack decision adds a bounded number of flows
+                grp = X[np.r_[rep, wrng.choice(mem[mem != rep], c["att_cap"] - 1, replace=False)]]
+            (addP if is_ben else addA).append(grp); n_flow += len(grp)
+            if c["evidence"] == "cluster":      # logging only (ground truth never used for decisions): group purity
+                bad = fam[mem] != "BENIGN" if is_ben else fam[mem] == "BENIGN"
+                rad = float(np.linalg.norm(X[mem] - X[rep], axis=1).max())   # group radius around the representative
+                audit.append((d, int(is_ben), len(mem), int(bad.sum()), fam[rep], rad))
         if c["delay"]:                         # E5: decisions on period i reach the model at the end of period i + delay
-            pend.append((i_d + c["delay"], addP, addA, idxP, idxA))
-            rel = [q for q in pend if q[0] <= i_d]; pend = [q for q in pend if q[0] > i_d]
+            pend.append((i_d + c["delay"], addP, addA)); rel = [q for q in pend if q[0] <= i_d]; pend = [q for q in pend if q[0] > i_d]
             addP = [g for q in rel for g in q[1]]; addA = [g for q in rel for g in q[2]]
-            idxP = [g for q in rel for g in q[3]]; idxA = [g for q in rel for g in q[4]]
             if not addP and not addA: continue
-        per_unique = set()
-        for arr in idxP + idxA: per_unique.update(int(x) for x in arr)
-        unique_any_idx.update(per_unique)
-        if len(per_unique) > 200: n_over200 += 1
-        if c["strict_flow_budget"] > 0:
-            lim_f = c["strict_flow_budget"] if use_surge else fcap
-            if len(per_unique) > lim_f or per_decisions > Bk: n_viol += 1
-            assert n_viol == 0, f"strict_flow_budget violated on {ds} period {d}: {len(per_unique)} > {lim_f}"
-        elif per_decisions > Bk:
-            n_viol += 1
         if addP:
             m.observe(np.vstack(addP), P[-2 * c["n_pos_max"]:])
             P = np.vstack([P] + addP); m.conf = np.vstack(([m.conf] if m.conf is not None else []) + addP)
-            if c["dedup_retr"] and m.conf is not None: m.conf = np.unique(m.conf, axis=0)
         if addA: A = np.vstack([A] + addA)
-        if m.conf is not None and len(m.conf):
-            retr_traj.append((str(d), int(len(m.conf)), round(m.conf.nbytes / 2 ** 20, 4)))
-        if not addP and not addA: continue
         if c["analytic"] and not last_of_block[d]: continue        # evidence already acts through r_t at inference
-        Pf, Af = fit_args()
-        if c["eps_drift"]: m.eps = calc_eps(Pf); eps_hist.append(m.eps)
-        t0 = time.time(); m.fit(Pf, Af); t_fit.append(time.time() - t0)
+        t0 = time.time(); m.fit(*fit_args()); t_fit.append(time.time() - t0)
         if c["protocol"] == "ssf":                                 # SSF's native protocol: predict after learning the day
-            s[triage_idx] = m.score(X[s_idx[triage_idx]]); F[triage_idx] = s[triage_idx] > tau
-    retr_mem = dict(final_rows=0, final_unique_rows=0, final_array_mb=0.0, final_knn_index_mb=0.0, trajectory=retr_traj)
-    if m.conf is not None and len(m.conf):
-        nn_idx = NearestNeighbors(n_neighbors=1).fit(m.conf)
-        retr_mem.update(
-            final_rows=int(len(m.conf)),
-            final_unique_rows=int(len(np.unique(m.conf, axis=0))),
-            final_array_mb=round(m.conf.nbytes / 2 ** 20, 4),
-            final_knn_index_mb=round(len(pickle.dumps(nn_idx)) / 2 ** 20, 4),
-        )
-    label_audit = make_label_audit(
-        analyst_decisions=n_lab,
-        queried_flows=n_queried,
-        propagated_flows=n_prop,
-        flows_used_in_fit=n_flow,
-        unique_flows_used_any_update=len(unique_any_idx),
-        label_budget_violations=n_viol,
-        incorrect_propagated_labels=n_bad_prop,
-        recalibrated_tau_flows=0,
-        strict_flow_budget=int(c["strict_flow_budget"]),
-        periods_exceeding_200_flows=int(n_over200),
-        self_absorbed_unlabeled_flows=int(len(self_used_idx)),
-    )
-    info = dict(cfg={k: v for k, v in c.items()}, tau=tau, eps=m.eps, eps_history=eps_hist,
-                labels_used=n_lab, audit=audit, flows_in_evidence=n_flow,
-                single_alert_periods_skipped=int(n_single_skip),
-                label_audit=label_audit, retraction_mem=retr_mem,
+            s[idx] = m.score(X[s_idx[idx]]); F[idx] = s[idx] > tau
+    info = dict(cfg={k: v for k, v in c.items()}, tau=tau, eps=m.eps, labels_used=n_lab, audit=audit, flows_in_evidence=n_flow,
                 naive_ramp_answers=n_naive, naive_ramp_flows=int(naive.sum()),
-                prob_ramp_mode=c["prob_ramp"] or "none", prob_ramp_queries=int(n_prob_q),
-                prob_ramp_detected=int(n_prob_det), prob_ramp_accepted_benign=int(n_prob_ben),
-                actual_ramp_detect_rate=(float(n_prob_det / n_prob_q) if n_prob_q else None),
-                timing=dict(init_s=float(t_fit[0]), fit_mean_s=float(np.mean(t_fit)), fit_max_s=float(np.max(t_fit)),
-                            online_fit_mean_s=float(np.mean(t_fit[1:])) if len(t_fit) > 1 else 0.0,
-                            n_refits=int(len(t_fit) - 1),
-                            score_flows_per_s=n_scored / max(t_score, 1e-9),
-                            score_us_per_flow=1e6 * t_score / max(n_scored, 1)))
+                timing=dict(fit_mean_s=float(np.mean(t_fit)), fit_max_s=float(np.max(t_fit)),
+                            score_flows_per_s=n_scored / max(t_score, 1e-9)))
     return s, F, info
 
 if __name__ == "__main__":

@@ -70,7 +70,7 @@ def completed_ctx_features(t_ms, end_ms, src, dst, byts):
 
 def extract_full_timing_and_bytes(full_df):
     """Recover start_ms, end_ms, src_id, dst_id, and total bytes from CIC17_full.parquet."""
-    t_ms = np.round(full_df["t"].values.astype(np.float64) * 1000.0).astype(np.int64)
+    t_ms = np.floor(full_df["t"].values.astype(np.float64) * 1000.0 + 1e-6).astype(np.int64)
     dur_us = np.expm1(np.maximum(full_df["f_0"].values.astype(np.float64), 0.0))
     dur_ms = np.round(dur_us / 1000.0).astype(np.int64)
     end_ms = t_ms + np.maximum(dur_ms, 0)

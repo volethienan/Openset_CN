@@ -31,11 +31,13 @@ def run(ds, method):
             for b in torch.randperm(len(R), device=dev).split(256):
                 loss = ((ae(R[b]) - R[b]) ** 2).mean(); opt.zero_grad(); loss.backward(); opt.step()
         ae.eval()
+        if dev.type == "cuda": torch.cuda.synchronize()
         def f(Z):
             with torch.no_grad():
                 out = []
                 for c in np.array_split(np.arange(len(Z)), max(1, len(Z) // 50000)):
                     z = torch.tensor(Z[c], device=dev); out.append(((ae(z) - z) ** 2).mean(1).cpu().numpy())
+                if dev.type == "cuda": torch.cuda.synchronize()
                 return np.concatenate(out)
     else: raise ValueError(method)
     t_init = time.time() - t0

@@ -1,26 +1,36 @@
 """Comprehensive Post-Hoc Revision Analysis & Statistical Report for IEEE Access Resubmission.
 
 Generates self-contained CSV/JSON artifacts in `exp/reports/access_rev/` covering every reviewer & audit item:
-  1. `baseline_before_after.csv`          : Before vs after fixing wrapper handicaps & tuning baselines (R2-M1b, R2-M1d).
-  2. `label_accounting_audit.csv`         : 7-field label audit + matched-budget vs native-window classification (R2-M2, R3-#4, II.1, II.3).
-  3. `dev_vs_excluded_panels.csv`         : Separate panels for Dev (3) vs Excluded-from-initial-design (4), whole-stream & first-period mean±SD (R1-M4, R2-M3).
-  4. `early_slice_calibration.csv` & `.json`: Shared offline calibration slice S_val -> frozen hyperparams -> disjoint S_test evaluation (R2-M1c, R2-M3, II.2).
-  5. `statistical_tests_two_sided.csv`    : Two-sided Wilcoxon + Holm (including kNN & new baselines) at n=7 and CIC-merged n=6 (R2-M4).
-  6. `paired_effect_sizes.csv`            : Paired mean differences + 95% bootstrap CIs on whole-stream & first-period metrics (R1-M4, R2-M4).
-  7. `operating_vs_retrospective_1fpr.csv`: Explicit separation of online anchor threshold vs post-hoc 1% test-benign ROC diagnostic (R1-Min4, II.8).
-  8. `per_family_detection.csv`           : Per-attack-family whole-stream & first-period recall across seeds (R1-Min4, R2-M5, R2-M8).
-  9. `retraction_b25_b200.csv`            : Complete 3-part retraction ladder + fixed-schedule replays at B=25 and B=200 (R1-M5, II.6).
- 10. `retraction_distance_regions.csv`    : 4-region distance audit ({0}, (0,eps], (eps,3eps], (3eps,inf)) separating prior mass 1-r_T from score shift (R2-M6, II.7).
- 11. `group_purity_and_eps_audit.csv`     : Per-dataset eps, P0 uniqueness, singleton vs duplicate groups, CIC18 day-count audit (R1-M2, R1-Min2, R2-Min2/3).
- 12. `probabilistic_analyst_audit.csv`    : Realized vs theoretical ramp detection rate & payload recall for _PLin / _PLog / _R* (R2-M7).
+  1. `baseline_before_after.csv`             : Before vs after fixing wrapper handicaps & tuning baselines (R2-M1b, R2-M1d).
+  2. `label_accounting_audit.csv`            : 7-field label audit + matched-budget vs native-window classification (R2-M2, R3-#4).
+  3. `dev_vs_excluded_panels.csv`            : Separate panels for Dev (3) vs Excluded-from-initial-design (4), whole-stream & first-period mean±SD (R1-M4, R2-M3).
+  4. `early_slice_calibration.csv` & `.json` : Shared offline calibration slice S_val (including K & keep="fifo"/"A" for ERNP) -> disjoint S_test (R2-M1c, R2-M3).
+  5. `statistical_tests_two_sided.csv`       : Two-sided Wilcoxon + Holm (including kNN & new baselines) at n=7 and CIC-merged n=6 (R2-M4).
+  6. `paired_effect_sizes.csv`               : Paired mean differences + 95% bootstrap CIs on whole-stream & first-period metrics (R1-M4, R2-M4).
+  7. `operating_vs_retrospective_1fpr.csv`   : Explicit separation of online anchor threshold vs post-hoc 1% test-benign ROC diagnostic (R1-Min4).
+  8. `per_family_detection.csv`              : Per-attack-family whole-stream & first-period recall across seeds (R1-Min4, R2-M5, R2-M8).
+  9. `retraction_b25_b200.csv`               : Complete 3-part retraction ladder + fixed-schedule replays at B=25 and B=200 (R1-M5).
+ 10. `retraction_distance_regions.csv`       : Strictly CAUSAL pre-day E_{t-1} 4-region distance audit over all seeds ({0}, (0,eps], (eps,3eps], (3eps,inf)) (R2-M6).
+ 11. `group_purity_and_eps_audit.csv`        : Per-dataset eps, P0 uniqueness, singleton vs duplicate groups, CIC18 day-count audit (R1-M2, R1-Min2, R2-Min2/3).
+ 12. `probabilistic_analyst_audit.csv`       : Realized vs theoretical ramp detection rate & payload recall for _PLin / _PLog / _R* (R2-M7).
+ 13. `realism_and_simargl_summary.csv`       : Whole-stream & first-period metrics on CIC17_compctx, CIC17_startctx, CIC17_unif (incl. fixed-8-family macro), SIMARGL_all (R2-M8).
+ 14. `hyperparameter_sensitivity_6params.csv`: Full 6-parameter sensitivity (rho, K, m, eps, tau, drop_thr) + clf + prior/retr ablations across 7 datasets x 5 seeds (R1-M3, R3-2).
+ 15. `rapid_drift_and_mechanism_checks.csv`  : Rapid benign drift explorations (R3-3) + dedup/noexact/min1/analytic/benign_only checks (R1-Min2, R2-M6, R3-5).
+ 16. `poisoning_and_camouflage_summary.csv`  : Complete RQ2 poisoning & camouflage summary across ERNP variants and fixed/new baselines (R1-M1, R2-M7).
+ 17. `completed_5seed_secondary_tables.csv`  : Completed 5-seed CIC17_full, 3-seed CIC18_x10, 5-seed RQ3 budget, and 5-seed RQ5 noise/delay/cadence (R2-Min8).
+
+     18. `ablation_tests_two_sided.csv`         : Exact unrounded ΔF1/ΔMCC, raw vs 3-decimal sign counts, two-sided Holm p & 95% CIs (R2-Min1, R2-M4).
+     19. `paired_effect_sizes_per_dataset.csv`  : Within-dataset 5-seed paired differences & 95% CIs across comparators (R1-M4, R2-M4).
+     20. `ctu13_verified_normal_audit.csv`      : CTU-13 FPR/F1/AUROC on verified 'normal' flows vs unverified 'background' flows (R2-Min12).
 
 Usage:
   python exp/access_rev_report.py [--seeds 0 1 2 3 4] [--skip-distance]
 """
 import os, sys, json, argparse
 import numpy as np, pandas as pd
-from sklearn.metrics import roc_auc_score, average_precision_score
+from sklearn.metrics import roc_auc_score
 from sklearn.neighbors import NearestNeighbors
+from sklearn.cluster import MiniBatchKMeans
 
 EXP = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, EXP)
@@ -33,16 +43,25 @@ DEV3 = ["CIDDS_ctx", "ToN_ctx", "CIC18"]
 EXCL4 = ["CIC17", "CTU13", "SIMARGL", "APPRAISE"]
 
 CANDIDATE_FAMILIES = {
-    "ERNP_grp": ["ernp_K5A", "sens_rho0.1_K5A", "sens_rho0.2_K5A", "sens_rho0.5_K5A", "sens_eps0.5_K5A", "sens_eps2_K5A"],
-    "ERNP_strict200": ["ernp_F200_K5A", "abl_evid_rep_K5A", "ernp_uncert_K5A"],
-    "SSF_daily": ["ssf_causal_mm", "ssf_causal_mm_E50", "ssf_causal_mm_E100", "ssf_causal_mm_W20000_Bday", "ssf_causal", "ssf_causal_E50"],
+    # Includes K in {1,2,3,5,10} and keep in {"fifo", "A"} directly addressing R2-M3
+    "ERNP_grp": [
+        "ernp_K5A", "ernp_K5",
+        "sens_K1_A", "sens_K2_A", "sens_K3_A", "sens_K10_A",
+        "sens_rho0.1_K5A", "sens_rho0.2_K5A", "sens_rho0.5_K5A",
+        "sens_mass0.25_K5A", "sens_mass0.5_K5A", "sens_mass2_K5A",
+        "sens_eps0.5_K5A", "sens_eps2_K5A", "sens_rule_post_K5A",
+    ],
+    "ERNP_strict200": ["ernp_F200_K5A", "ernp_B25_S200_K5A", "abl_evid_rep_K5A", "ernp_topal_K5A", "ernp_uncert_K5A"],
+    "SSF_daily": ["ssf_causal_mm", "ssf_causal_mm_E50", "ssf_causal_mm_W20000_Bday", "ssf_causal"],
     "OWAD": ["owad", "owad_lr4", "owad_lr3"],
     "MemStream": ["memstream_rnd", "memstream_rnd_q50", "memstream_rnd_q90", "memstream", "memstream_fn"],
     "CADE": ["cade", "cade_t1"],
-    "Trident": ["trident", "trident_t1"],
-    "GMM_ben": ["gmm8_ben_grp", "gmm_ben_grp", "gmm32_ben_grp", "gmmdiag_ben_grp"],
-    "KDE_ben": ["kde05_ben_grp", "kde_ben_grp", "kde20_ben_grp"],
-    "SLAD": ["slad_c10", "slad", "slad_c40", "slad_h64", "slad_h256"],
+    "Trident_static": ["trident", "trident_t1"],
+    "Trident_all": ["trident", "trident_t1", "trident_adapt"],
+    "GMM_ben": ["gmm8_ben_grp", "gmm_ben_grp", "gmm32_ben_grp", "gmmdiag_ben_grp", "gmm_ben_flow"],
+    "KDE_ben": ["kde05_ben_grp", "kde_ben_grp", "kde20_ben_grp", "kde_ben_flow"],
+    "SLAD_static": ["slad_c10", "slad", "slad_c40", "slad_h64", "slad_h256"],
+    "SLAD_ben": ["slad_ben_grp", "slad_ben_flow"],
 }
 
 
@@ -80,7 +99,8 @@ def _reconstruct_label_audit(ds_stream, method, info, n_cal_days):
     if "label_audit" in info and isinstance(info["label_audit"], dict):
         la = dict(info["label_audit"])
     else:
-        n_lab = 0 if method.startswith(("trident", "cade", "knn", "iforest", "ae_static", "memstream")) else int(info.get("labels_used", 0))
+        zero_m = method in ("trident", "trident_t1", "cade", "cade_t1", "knn", "iforest", "ae_static") or method.startswith("memstream")
+        n_lab = 0 if zero_m else int(info.get("labels_used", 0))
         aud = info.get("audit", [])
         if aud:
             tot_mem = sum(int(a[2]) for a in aud)
@@ -93,7 +113,7 @@ def _reconstruct_label_audit(ds_stream, method, info, n_cal_days):
                 label_budget_violations=0, incorrect_propagated_labels=bad_prop,
             )
         else:
-            fit_f = int(info.get("flows_in_evidence", n_lab))
+            fit_f = 0 if zero_m else int(info.get("flows_in_evidence", n_lab))
             la = dict(
                 analyst_decisions=n_lab, queried_flows=n_lab, propagated_flows=0,
                 flows_used_in_fit=fit_f, unique_flows_used_any_update=fit_f,
@@ -150,7 +170,7 @@ def build_label_accounting(datasets, methods, seeds, out_dir):
 
 def build_early_slice_calibration(datasets, seeds, out_dir):
     """Shared offline validation slice S_val (first 20% of post-anchor periods, min 1 period, extended minimally if S_val
-    contains 0 attacks so F1 is defined), freezing selected config per family and evaluating strictly on S_test."""
+    contains 0 attacks so F1 is defined), freezing selected config per family and evaluating strictly on disjoint S_test."""
     sel_records = {}
     test_rows = []
     for base in datasets:
@@ -219,6 +239,7 @@ def build_early_slice_calibration(datasets, seeds, out_dir):
         json.dump(dict(
             protocol="shared_offline_early_slice_validation_locked_on_disjoint_future_stream",
             validation_slice_rule="first ceil(20% of post-anchor days), min 1 day, extended minimally if 0 attacks in slice, strictly < total days",
+            cic17_two_day_note="CIC17 has 2 post-anchor days: Day 1 (Thursday) serves as S_val and Day 2 (Friday) as disjoint S_test.",
             selections=sel_records,
         ), f, indent=2)
     return df_es
@@ -258,29 +279,37 @@ def build_panels_and_stats(df_main, out_dir):
             panel_rows.append(rec)
     pd.DataFrame(panel_rows).to_csv(out_dir + "dev_vs_excluded_panels.csv", index=False)
 
-    # 2. Operating point (online anchor tau) vs Retrospective 1% Stream-FPR ROC diagnostic (Critique II.8 & R1-Min4)
+    # 2. Operating point (online anchor tau) vs Retrospective 1% Stream-FPR ROC diagnostic (R1-Min4, R1-M4)
     op_rows = []
     for (ds, m), g in df_main.groupby(["dataset", "method"]):
         op_rows.append(dict(
             dataset=ds, method=m, n_seeds=len(g),
             online_threshold_source="anchor_holdout_benign_or_native_rule",
             online_FPR_mean=g["FPR"].mean(), online_FPR_sd=g["FPR"].std(),
-            online_precision_mean=g["precision"].mean(), online_recall_mean=g["recall"].mean(),
-            online_F1_mean=g["F1"].mean(), online_macro_zd_mean=g["macro_zero_day_recall"].mean(),
+            online_precision_mean=g["precision"].mean(), online_precision_sd=g["precision"].std(),
+            online_recall_mean=g["recall"].mean(), online_recall_sd=g["recall"].std(),
+            online_F1_mean=g["F1"].mean(), online_F1_sd=g["F1"].std(),
+            online_macro_zd_mean=g["macro_zero_day_recall"].mean(), online_macro_zd_sd=g["macro_zero_day_recall"].std(),
             retrospective_threshold_source="posthoc_99pct_stream_benign_diagnostic_only",
-            retro_1fpr_precision_mean=g["precision_at1fpr"].mean(),
-            retro_1fpr_recall_mean=g["recall_at1fpr"].mean(),
-            retro_1fpr_macro_zd_mean=g["macro_zd_recall_at1fpr"].mean(),
+            retro_1fpr_precision_mean=g["precision_at1fpr"].mean(), retro_1fpr_precision_sd=g["precision_at1fpr"].std(),
+            retro_1fpr_recall_mean=g["recall_at1fpr"].mean(), retro_1fpr_recall_sd=g["recall_at1fpr"].std(),
+            retro_1fpr_macro_zd_mean=g["macro_zd_recall_at1fpr"].mean(), retro_1fpr_macro_zd_sd=g["macro_zd_recall_at1fpr"].std(),
         ))
     pd.DataFrame(op_rows).to_csv(out_dir + "operating_vs_retrospective_1fpr.csv", index=False)
 
-    # 3. Two-sided Wilcoxon + Holm + Paired Bootstrap 95% CIs (n=7 datasets AND n=6 CIC17/18-merged blocks)
-    stat_rows, eff_rows = [], []
+    # 3. Two-sided Wilcoxon + Holm + Paired Bootstrap 95% CIs (n=7 datasets, n=6 CIC-merged, and within-dataset 5-seed CIs)
+    stat_rows, eff_rows, ds_eff_rows = [], [], []
     rng = np.random.default_rng(2026)
-    for ref_ours in ("ernp_K5A", "ernp_F200_K5A", "abl_evid_rep_K5A"):
+    test_metrics = (
+        "F1", "MCC", "AUROC",
+        "macro_zero_day_recall", "macro_zd_recall_at1fpr",
+        "macro_zd_first_period_recall", "macro_zd_first_period_at1fpr",
+        "zd_recall_at1fpr", "pooled_zd_first_period_recall",
+    )
+    for ref_ours in ("ernp_K5A", "ernp_F200_K5A", "ernp_B25_S200_K5A", "abl_evid_rep_K5A", "ernp_topal_K5A"):
         if ref_ours not in df_main["method"].values:
             continue
-        for met in ("F1", "MCC", "AUROC", "macro_zero_day_recall", "macro_zd_recall_at1fpr", "macro_zd_first_period_recall"):
+        for met in test_metrics:
             if met not in df_main.columns:
                 continue
             t7, ranks7, meta7 = stats(df_main, ours=ref_ours, metric=met)
@@ -291,7 +320,6 @@ def build_panels_and_stats(df_main, out_dir):
                     p_two_sided=r["p_two_sided"], p_two_sided_holm=r["p_two_sided_holm"],
                     p_one_sided_historical=r["p_one_sided"], friedman_p=meta7["friedman_p"],
                 ))
-            # CIC17 + CIC18 merged into one CIC-Testbed block (n=6 blocks, Critique #18 / R2-M4)
             df_cic6 = df_main.copy()
             df_cic6["unit6"] = df_cic6["dataset"].replace({"CIC17": "CIC_TESTBED", "CIC18": "CIC_TESTBED"})
             piv = df_cic6.groupby(["unit6", "method"])[met].mean().unstack("method")
@@ -311,7 +339,6 @@ def build_panels_and_stats(df_main, out_dir):
                         p_two_sided=p2_6, p_two_sided_holm=float(ph6),
                         p_one_sided_historical=np.nan, friedman_p=np.nan,
                     ))
-                # Paired effect sizes + 95% bootstrap CIs across datasets
                 piv7 = df_main.groupby(["dataset", "method"])[met].mean().unstack("method")
                 for b_m in [c for c in piv7.columns if c != ref_ours]:
                     sub7 = piv7[[ref_ours, b_m]].dropna()
@@ -325,12 +352,31 @@ def build_panels_and_stats(df_main, out_dir):
                         mean_diff=float(dv.mean()), sd_diff=float(dv.std(ddof=1)),
                         ci95_lo=float(lo), ci95_hi=float(hi),
                     ))
+            if met in ("F1", "MCC", "macro_zero_day_recall", "macro_zd_first_period_recall"):
+                for ds_name, g_ds in df_main.groupby("dataset"):
+                    p_seed = g_ds.pivot_table(index="seed", columns="method", values=met)
+                    if ref_ours not in p_seed.columns:
+                        continue
+                    for b_m in [c for c in p_seed.columns if c != ref_ours]:
+                        sub_s = p_seed[[ref_ours, b_m]].dropna()
+                        if len(sub_s) < 2:
+                            continue
+                        ds_v = (sub_s[ref_ours] - sub_s[b_m]).values
+                        bs_s = rng.choice(ds_v, size=(10000, len(ds_v)), replace=True).mean(axis=1)
+                        lo_s, hi_s = np.quantile(bs_s, [0.025, 0.975])
+                        ds_eff_rows.append(dict(
+                            resampling_scope="5_subsampled_seeds_within_dataset_not_independent_deployments",
+                            dataset=ds_name, ours=ref_ours, baseline=b_m, metric=met, n_seeds=len(ds_v),
+                            mean_diff=float(ds_v.mean()), sd_diff=float(ds_v.std(ddof=1)),
+                            ci95_lo=float(lo_s), ci95_hi=float(hi_s),
+                        ))
     pd.DataFrame(stat_rows).to_csv(out_dir + "statistical_tests_two_sided.csv", index=False)
     pd.DataFrame(eff_rows).to_csv(out_dir + "paired_effect_sizes.csv", index=False)
+    if ds_eff_rows:
+        pd.DataFrame(ds_eff_rows).to_csv(out_dir + "paired_effect_sizes_per_dataset.csv", index=False)
 
 
 def build_per_family_and_retraction_tables(datasets, methods, seeds, out_dir):
-    # Per-family whole-stream & first-period recall (R1-Min4, R2-M5, R2-M8)
     fam_rows = []
     for base in datasets:
         for s in seeds:
@@ -370,22 +416,40 @@ def build_per_family_and_retraction_tables(datasets, methods, seeds, out_dir):
         agg_f.columns = ["_".join(c).strip("_") for c in agg_f.columns]
         agg_f.to_csv(out_dir + "per_family_detection.csv", index=False)
 
-    # Retraction ladder at B=200 and B=25 (Critique II.6 & R1-M5)
     retr_methods = [
         "abl_prior_none_K5A", "abl_retr_none_K5A", "ernp_K5A", "rpl_prior_none_K5A", "rpl_retr_none_K5A",
         "abl_prior_none_B25_K5A", "abl_retr_none_B25_K5A", "ernp_B25_K5A", "rpl_prior_none_B25_K5A", "rpl_retr_none_B25_K5A",
     ]
     df_retr = collect(MAIN7, retr_methods, seeds)
     if len(df_retr):
+        ben_apd, ben_dec, ben_flw = [], [], []
+        stream_meta = {}
+        for _, r_row in df_retr.iterrows():
+            sds = r_row["stream"]; s_val = int(r_row["seed"]); m_val = r_row["method"]
+            if sds not in stream_meta:
+                df_s = metric_labels(common.STREAMS + f"{sds}.parquet")
+                anc_s = df_s.t.to_numpy() < common.anchor_end(sds, df_s.t.min())
+                si_s = np.flatnonzero(~anc_s)
+                stream_meta[sds] = (df_s.fam.values[si_s] == "BENIGN", max(1, len(pd.unique(common.stream_periods(df_s, si_s, 24)))))
+            ben_mask, n_days = stream_meta[sds]
+            jf = common.RESULTS + f"{sds}__{m_val}__s{s_val}.json"
+            nf = common.RESULTS + f"{sds}__{m_val}__s{s_val}.npz"
+            au = json.load(open(jf, encoding="utf-8")).get("audit", []) if os.path.exists(jf) else []
+            fl_r = np.load(nf)["flag"].astype(bool) if os.path.exists(nf) else np.zeros(len(ben_mask), bool)
+            ben_apd.append(float((fl_r & ben_mask).sum()) / n_days)
+            ben_dec.append(float(sum(int(a[1]) for a in au)) if au else np.nan)
+            ben_flw.append(float(sum(int(a[2]) for a in au if int(a[1]))) if au else np.nan)
+        df_retr = df_retr.assign(benign_alerts_per_day=ben_apd, benign_decisions=ben_dec, benign_confirmed_flows=ben_flw)
         agg_r = df_retr.groupby(["dataset", "method"], as_index=False)[
-            ["F1", "MCC", "FPR", "AUROC", "macro_zero_day_recall", "macro_zd_recall_at1fpr", "labels"]
+            ["F1", "MCC", "precision", "FPR", "AUROC", "macro_zero_day_recall", "macro_zd_recall_at1fpr",
+             "benign_alerts_per_day", "benign_decisions", "benign_confirmed_flows", "labels"]
         ].agg(["mean", "std"]).reset_index()
         agg_r.columns = ["_".join(c).strip("_") for c in agg_r.columns]
         agg_r.to_csv(out_dir + "retraction_b25_b200.csv", index=False)
+    return df_fam
 
 
 def build_group_and_prob_audits(seeds, out_dir):
-    # Group purity, eps, P0 uniqueness, singleton vs duplicate groups, CIC18 day count
     grp_rows = []
     for base in MAIN7:
         for s in seeds:
@@ -400,15 +464,27 @@ def build_group_and_prob_audits(seeds, out_dir):
             p0_uniq_frac = len(np.unique(P0, axis=0)) / max(1, len(P0))
             days = common.stream_periods(df, s_idx, 24)
             n_cal_days = len(pd.unique(days))
-            aud = info.get("audit", [])  # (d, is_ben, len_mem, bad_sum, fam_rep, rad)
+            aud = info.get("audit", [])
             act_days = len({str(a[0]) for a in aud})
             ben_g = [a for a in aud if int(a[1]) == 1]
+            att_g = [a for a in aud if int(a[1]) == 0]
             sizes = np.array([int(a[2]) for a in aud], dtype=float) if aud else np.zeros(1)
             ben_sizes = np.array([int(a[2]) for a in ben_g], dtype=float) if ben_g else np.zeros(1)
             ben_rads = np.array([float(a[5]) for a in ben_g], dtype=float) if ben_g else np.zeros(1)
+            nf_p = common.RESULTS + f"{sds}__ernp_K5A__s{s}.npz"
+            fl_s = np.load(nf_p)["flag"].astype(bool) if os.path.exists(nf_p) else None
+            per_al_counts = [int(fl_s[days == d].sum()) for d in pd.unique(days)] if fl_s is not None else []
+            single_skip = info.get("single_alert_periods_skipped")
+            if single_skip is None:
+                single_skip = sum(int(c == 1) for c in per_al_counts)
+            zero_al_p = sum(int(c == 0) for c in per_al_counts)
+            sub_b_p = sum(int(2 <= c < 200) for c in per_al_counts)
             grp_rows.append(dict(
                 dataset=base, seed=s, eps=float(info["eps"]), p0_unique_frac=float(p0_uniq_frac),
                 calendar_dates=n_cal_days, active_decision_days=act_days,
+                zero_alert_periods=int(zero_al_p),
+                single_alert_periods_skipped=int(single_skip),
+                fewer_than_B_alert_periods=int(sub_b_p),
                 total_decisions=int(info["labels_used"]),
                 decisions_per_calendar_date=info["labels_used"] / max(1, n_cal_days),
                 decisions_per_active_day=info["labels_used"] / max(1, act_days),
@@ -417,31 +493,44 @@ def build_group_and_prob_audits(seeds, out_dir):
                 group_size_p90=float(np.quantile(sizes, 0.90)),
                 group_size_max=int(np.max(sizes)),
                 benign_groups=len(ben_g),
+                attack_groups=len(att_g),
                 singleton_benign_group_pct=100.0 * float((ben_sizes == 1).mean()) if len(ben_g) else 0.0,
                 multiflow_zero_rad_benign_group_pct=100.0 * float(((ben_sizes > 1) & (ben_rads <= 1e-6)).mean()) if len(ben_g) else 0.0,
                 impure_benign_group_pct=100.0 * float(np.mean([int(a[3]) > 0 for a in ben_g])) if len(ben_g) else 0.0,
                 benign_group_attack_flow_pct=100.0 * sum(int(a[3]) for a in ben_g) / max(1, sum(int(a[2]) for a in ben_g)),
+                impure_attack_group_pct=100.0 * float(np.mean([int(a[3]) > 0 for a in att_g])) if len(att_g) else 0.0,
+                attack_group_benign_flow_pct=100.0 * sum(int(a[3]) for a in att_g) / max(1, sum(int(a[2]) for a in att_g)),
                 incorrect_propagated_labels=int(sum(int(a[3]) for a in aud)),
-                single_alert_periods_skipped=int(info.get("single_alert_periods_skipped", 0)),
             ))
     df_grp = pd.DataFrame(grp_rows)
     if len(df_grp):
         df_grp.groupby("dataset", as_index=False).mean(numeric_only=True).to_csv(
             out_dir + "group_purity_and_eps_audit.csv", index=False
         )
+    if os.path.exists(common.STREAMS + "CIC18.parquet"):
+        df18 = pd.read_parquet(common.STREAMS + "CIC18.parquet", columns=["t", "fam"])
+        anc18 = df18["t"].values < common.anchor_end("CIC18", df18["t"].min())
+        anc_dates = sorted(pd.to_datetime(df18["t"].values[anc18], unit="s").strftime("%Y-%m-%d").unique())
+        str_dates = sorted(pd.to_datetime(df18["t"].values[~anc18], unit="s").strftime("%Y-%m-%d").unique())
+        with open(out_dir + "cic18_day_count_audit.json", "w", encoding="utf-8") as f18:
+            json.dump(dict(
+                anchor_utc_dates=anc_dates, n_anchor_utc_dates=len(anc_dates),
+                stream_utc_dates=str_dates, n_stream_utc_dates=len(str_dates),
+                explanation="Capture sessions in New Brunswick (UTC-4) cross 00:00 UTC, yielding 8 post-anchor UTC calendar dates.",
+            ), f18, indent=2)
 
-    # Probabilistic & Naive Analyst Audit on injvalid streams (R2-M7 & Critique #12)
     prob_rows = []
     inj_bases = ["CIDDS_ctx_injvalidinit_bf", "CIDDS_ctx_injvalidresp_bf"]
     base_ms = [
-        "ernp_K5A", "abl_evid_rep_K5A", "abl_retr_none_K5A", "abl_prior_none_K5A",
+        "ernp_K5A", "ernp_F200_K5A", "ernp_B25_S200_K5A", "abl_evid_rep_K5A", "ernp_topal_K5A",
+        "abl_retr_none_K5A", "abl_prior_none_K5A", "abl_self_K5A", "ernp_B0_K5A",
         "ernp_uncert_K5A", "gbm_al_uncert", "ssf_causal_mm", "ssf_causal",
         "gmm_ben_grp", "kde_ben_grp", "slad_ben_grp",
     ]
     all_pm = [m + sfx for m in base_ms for sfx in ("", "_R50", "_R100", "_PLin", "_PLog")]
     df_p = collect(inj_bases, all_pm, seeds)
     if len(df_p):
-        for idx_r, row in df_p.iterrows():
+        for _, row in df_p.iterrows():
             jf = common.RESULTS + f"{row['stream']}__{row['method']}__s{int(row['seed'])}.json"
             inf = json.load(open(jf, encoding="utf-8")) if os.path.exists(jf) else {}
             prob_rows.append(dict(
@@ -458,80 +547,368 @@ def build_group_and_prob_audits(seeds, out_dir):
         )
 
 
-def build_four_region_distance_audit(out_dir):
-    """Critique II.7 & R2-M6: Partition stream flows (Seed 0) by distance d(x, E_T) into 4 disjoint regions:
-      R0: d == 0 (<= 1e-6, exact duplicates of confirmed benign evidence E_T)
-      R1: 0 < d <= eps (non-duplicate retraction neighbourhood)
+def build_four_region_distance_audit(seeds, out_dir):
+    """R2-M6: Strictly CAUSAL pre-day distance audit across seeds.
+    For each day i >= 1 (Day 0 has E_0 = empty and zero retraction effect), stream flows of day i are partitioned by
+    distance d(x, E_{i-1}) to benign groups confirmed STRICTLY BEFORE day i:
+      R0: d <= 1e-6 (exact duplicates of previously confirmed benign evidence E_{i-1})
+      R1: 1e-6 < d <= eps (non-duplicate retraction neighbourhood)
       R2: eps < d <= 3*eps (Gaussian tail transition)
       R3: d > 3*eps (outside retraction footprint)
-    Separately measures: (i) prior mass reduction 1 - r_T(x), and (ii) fitted classifier score shift s_ERNP - s_no_retr."""
-    os.environ["EXP_SEED"] = "0"
-    rows = []
-    for ds in MAIN7:
-        jf = common.RESULTS + f"{ds}__ernp_K5A__s0.json"
-        nf_full = common.RESULTS + f"{ds}__ernp_K5A__s0.npz"
-        nf_noretr = common.RESULTS + f"{ds}__rpl_retr_none_K5A__s0.npz"
-        if not os.path.exists(nf_noretr):
-            nf_noretr = common.RESULTS + f"{ds}__abl_retr_none_K5A__s0.npz"
-        if not (os.path.exists(jf) and os.path.exists(nf_full) and os.path.exists(nf_noretr)):
-            continue
-        info = json.load(open(jf, encoding="utf-8"))
-        eps = float(info["eps"])
-        df, X, _, _, _, _, s_idx, _ = common.load(ds)
-        fam = df["fam"].values
-        day = common.stream_periods(df, s_idx, 24)
-        s_full = np.load(nf_full)["score"]
-        s_nr = np.load(nf_noretr)["score"]
-        tau = float(info["tau"])
-
-        # Reconstruct E_T from ERNP K5A's online decisions (s_full > tau -> k-means -> benign reps)
-        conf_list = []
-        from sklearn.cluster import MiniBatchKMeans
-        for d in dict.fromkeys(day):
-            idx = np.where(day == d)[0]
-            al = s_idx[idx][s_full[idx] > tau]
-            if len(al) < 2:
+    Separately measures: (i) prior mass reduction 1 - r_{i-1}(x), (ii) operating alert rate (FPR / recall) with vs
+    without retraction, and (iii) fitted classifier score shift s_ERNP - s_no_retr."""
+    seed_rows = []
+    for base in MAIN7:
+        for s in seeds:
+            os.environ["EXP_SEED"] = str(s)
+            ds = seeded_name(base, s)
+            jf = common.RESULTS + f"{ds}__ernp_K5A__s{s}.json"
+            nf_full = common.RESULTS + f"{ds}__ernp_K5A__s{s}.npz"
+            nf_noretr = common.RESULTS + f"{ds}__rpl_retr_none_K5A__s{s}.npz"
+            noretr_src = "rpl_retr_none_K5A"
+            if not os.path.exists(nf_noretr):
+                nf_noretr = common.RESULTS + f"{ds}__abl_retr_none_K5A__s{s}.npz"
+                noretr_src = "abl_retr_none_K5A"
+            if not (os.path.exists(jf) and os.path.exists(nf_full) and os.path.exists(nf_noretr)):
                 continue
-            k = min(200, len(al))
-            km = MiniBatchKMeans(k, random_state=0, n_init=3).fit(X[al])
-            for cl in range(k):
-                mem = al[km.labels_ == cl]
-                if not len(mem):
-                    continue
-                rep = mem[np.argmin(np.linalg.norm(X[mem] - km.cluster_centers_[cl], axis=1))]
-                if fam[rep] == "BENIGN":
-                    conf_list.append(X[mem])
-        if not conf_list:
-            continue
-        E_T = np.vstack(conf_list)
-        sub_n = min(50000, len(s_idx))
-        rng0 = np.random.default_rng(0)
-        sel = np.sort(rng0.choice(len(s_idx), sub_n, replace=False))
-        Z = X[s_idx[sel]]
-        y_sel = fam[s_idx[sel]] != "BENIGN"
-        dists = NearestNeighbors(n_neighbors=1).fit(E_T).kneighbors(Z)[0][:, 0]
-        prior_mass_reduction = np.exp(-(dists ** 2) / (2.0 * eps * eps))
-        score_shift = s_full[sel] - s_nr[sel]
+            info = json.load(open(jf, encoding="utf-8"))
+            eps = float(info["eps"])
+            df, X, _, _, _, _, s_idx, anc = common.load(ds)
+            fam_all = df["fam"].values
+            fam = fam_all[s_idx]
+            known = set(fam_all[anc & (fam_all != "BENIGN")])
+            day = common.stream_periods(df, s_idx, 24)
+            order = list(dict.fromkeys(day))
 
-        regions = [
-            ("d_eq_0_exact_dup", dists <= 1e-6),
-            ("0_lt_d_le_eps_nondup_neigh", (dists > 1e-6) & (dists <= eps)),
-            ("eps_lt_d_le_3eps_tail", (dists > eps) & (dists <= 3.0 * eps)),
-            ("d_gt_3eps_outside", dists > 3.0 * eps),
-        ]
-        for rname, rmask in regions:
-            for cls_tag, cmask in [("benign", ~y_sel), ("attack", y_sel)]:
-                m = rmask & cmask
-                rows.append(dict(
-                    dataset=ds, eps=eps, et_rows=len(E_T), et_unique_rows=len(np.unique(E_T, axis=0)),
-                    region=rname, traffic_class=cls_tag, n_flows=int(m.sum()),
-                    share_of_class_pct=100.0 * float(m.sum() / max(1, cmask.sum())),
-                    mean_prior_mass_reduction=float(prior_mass_reduction[m].mean()) if m.any() else np.nan,
-                    mean_fitted_score_shift=float(score_shift[m].mean()) if m.any() else np.nan,
-                    median_fitted_score_shift=float(np.median(score_shift[m])) if m.any() else np.nan,
+            r_full = np.load(nf_full); s_full, fl_full = r_full["score"], r_full["flag"].astype(bool)
+            r_nr = np.load(nf_noretr); s_nr, fl_nr = r_nr["score"], r_nr["flag"].astype(bool)
+            rng_s = np.random.default_rng(1000 + s)
+
+            # Reconstruct benign groups confirmed at the end of each day d
+            conf_by_day = {}
+            n_dec_replayed = 0
+            for d in order:
+                idx = np.where(day == d)[0]
+                al = s_idx[idx][fl_full[idx]]
+                if len(al) < 2:
+                    conf_by_day[d] = None
+                    continue
+                k = min(200, len(al))
+                km = MiniBatchKMeans(k, random_state=s, n_init=3).fit(X[al])
+                day_ben = []
+                for cl in range(k):
+                    mem = al[km.labels_ == cl]
+                    if not len(mem):
+                        continue
+                    rep = mem[np.argmin(np.linalg.norm(X[mem] - km.cluster_centers_[cl], axis=1))]
+                    n_dec_replayed += 1
+                    if fam_all[rep] == "BENIGN":
+                        day_ben.append(X[mem])
+                conf_by_day[d] = np.vstack(day_ben) if day_ben else None
+
+            # Accumulate causal E_{i-1} across days i >= 1
+            acc = {
+                (rname, ctag): dict(n=0, pmr=[], shf=[], fl_f=0, fl_n=0)
+                for rname in ("d_eq_0_exact_dup", "0_lt_d_le_eps_nondup_neigh", "eps_lt_d_le_3eps_tail", "d_gt_3eps_outside")
+                for ctag in ("benign", "zero_day_attack")
+            }
+            tot_cls = {"benign": 0, "zero_day_attack": 0}
+            prev_blocks = []
+            for i, d in enumerate(order):
+                if i > 0 and conf_by_day[order[i - 1]] is not None:
+                    prev_blocks.append(conf_by_day[order[i - 1]])
+                if i == 0 or not prev_blocks:
+                    continue
+                E_prev = np.vstack(prev_blocks)
+                nn_prev = NearestNeighbors(n_neighbors=1).fit(E_prev)
+
+                idx = np.where(day == d)[0]
+                ben_loc = idx[fam[idx] == "BENIGN"]
+                zd_loc = idx[(fam[idx] != "BENIGN") & ~np.isin(fam[idx], list(known))]
+                if len(ben_loc) > 15000:
+                    ben_loc = np.sort(rng_s.choice(ben_loc, 15000, replace=False))
+                if len(zd_loc) > 15000:
+                    zd_loc = np.sort(rng_s.choice(zd_loc, 15000, replace=False))
+                q_loc = np.r_[ben_loc, zd_loc]
+                if not len(q_loc):
+                    continue
+                is_zd = np.r_[np.zeros(len(ben_loc), bool), np.ones(len(zd_loc), bool)]
+                tot_cls["benign"] += len(ben_loc)
+                tot_cls["zero_day_attack"] += len(zd_loc)
+
+                dists = nn_prev.kneighbors(X[s_idx[q_loc]])[0][:, 0]
+                pmr = np.exp(-(dists ** 2) / (2.0 * eps * eps))
+                shf = s_full[q_loc] - s_nr[q_loc]
+
+                rmasks = [
+                    ("d_eq_0_exact_dup", dists <= 1e-6),
+                    ("0_lt_d_le_eps_nondup_neigh", (dists > 1e-6) & (dists <= eps)),
+                    ("eps_lt_d_le_3eps_tail", (dists > eps) & (dists <= 3.0 * eps)),
+                    ("d_gt_3eps_outside", dists > 3.0 * eps),
+                ]
+                for rname, rmask in rmasks:
+                    for ctag, cmask in [("benign", ~is_zd), ("zero_day_attack", is_zd)]:
+                        m = rmask & cmask
+                        if not m.any():
+                            continue
+                        bucket = acc[(rname, ctag)]
+                        bucket["n"] += int(m.sum())
+                        bucket["pmr"].append(pmr[m])
+                        bucket["shf"].append(shf[m])
+                        bucket["fl_f"] += int(fl_full[q_loc[m]].sum())
+                        bucket["fl_n"] += int(fl_nr[q_loc[m]].sum())
+
+            et_final = np.vstack(prev_blocks + ([conf_by_day[order[-1]]] if order and conf_by_day[order[-1]] is not None else [])) if (prev_blocks or (order and conf_by_day[order[-1]] is not None)) else np.zeros((0, X.shape[1]))
+            et_uniq = len(np.unique(et_final, axis=0)) if len(et_final) else 0
+            for (rname, ctag), bucket in acc.items():
+                n_b = bucket["n"]
+                pmr_all = np.concatenate(bucket["pmr"]) if n_b else np.zeros(0)
+                shf_all = np.concatenate(bucket["shf"]) if n_b else np.zeros(0)
+                seed_rows.append(dict(
+                    dataset=base, seed=s, no_retr_source=noretr_src, eps=eps,
+                    replayed_decisions=n_dec_replayed, logged_decisions=int(info["labels_used"]),
+                    et_final_rows=int(len(et_final)), et_final_unique_rows=int(et_uniq),
+                    region=rname, traffic_class=ctag, n_flows=n_b,
+                    share_of_class_pct=100.0 * float(n_b / max(1, tot_cls[ctag])),
+                    mean_prior_mass_reduction=(float(pmr_all.mean()) if n_b else np.nan),
+                    alert_rate_ernp=(float(bucket["fl_f"] / n_b) if n_b else np.nan),
+                    alert_rate_no_retr=(float(bucket["fl_n"] / n_b) if n_b else np.nan),
+                    mean_fitted_score_shift=(float(shf_all.mean()) if n_b else np.nan),
+                    median_fitted_score_shift=(float(np.median(shf_all)) if n_b else np.nan),
                 ))
-    if rows:
-        pd.DataFrame(rows).to_csv(out_dir + "retraction_distance_regions.csv", index=False)
+    df_dist = pd.DataFrame(seed_rows)
+    if len(df_dist):
+        df_dist.to_csv(out_dir + "retraction_distance_regions_runs.csv", index=False)
+        agg_cols = [
+            "eps", "et_final_rows", "et_final_unique_rows", "n_flows", "share_of_class_pct",
+            "mean_prior_mass_reduction", "alert_rate_ernp", "alert_rate_no_retr",
+            "mean_fitted_score_shift", "median_fitted_score_shift",
+        ]
+        agg = df_dist.groupby(["dataset", "region", "traffic_class"], as_index=False)[agg_cols].agg(["mean", "std"]).reset_index()
+        agg.columns = ["_".join(c).strip("_") for c in agg.columns]
+        agg.to_csv(out_dir + "retraction_distance_regions.csv", index=False)
+
+
+def build_ctu13_verified_normal_audit(methods, seeds, out_dir):
+    """R2-Minor 12: Separate evaluation on CTU-13 verified 'normal' flows vs unverified 'background' flows."""
+    rows = []
+    for s in seeds:
+        sds = seeded_name("CTU13", s)
+        p_parq = common.STREAMS + f"{sds}.parquet"
+        if not os.path.exists(p_parq):
+            continue
+        df = pd.read_parquet(p_parq, columns=["t", "fam", "lab"])
+        anc = df["t"].values < common.anchor_end(sds, df["t"].min())
+        s_idx = np.flatnonzero(~anc)
+        lab = df["lab"].values[s_idx]
+        m_norm = lab == "normal"
+        m_bg = lab == "background"
+        m_bot = lab == "botnet"
+        m_ver = m_norm | m_bot
+        y_ver = m_bot[m_ver]
+        for m in methods:
+            nf = common.RESULTS + f"{sds}__{m}__s{s}.npz"
+            if not os.path.exists(nf):
+                continue
+            r = np.load(nf); fl, sc = r["flag"].astype(bool), r["score"]
+            tp = int((fl & m_bot).sum()); fn = int((~fl & m_bot).sum())
+            fp_n = int((fl & m_norm).sum()); tn_n = int((~fl & m_norm).sum())
+            prec_n = tp / max(1, tp + fp_n); rec_b = tp / max(1, tp + fn)
+            f1_n = 2 * prec_n * rec_b / max(1e-9, prec_n + rec_b)
+            auc_n = float(roc_auc_score(y_ver, sc[m_ver])) if len(np.unique(y_ver)) > 1 else np.nan
+            rows.append(dict(
+                dataset="CTU13", method=m, seed=s,
+                n_verified_normal=int(m_norm.sum()), n_unverified_background=int(m_bg.sum()), n_botnet=int(m_bot.sum()),
+                FPR_verified_normal=float(fl[m_norm].mean()) if m_norm.any() else np.nan,
+                FPR_unverified_background=float(fl[m_bg].mean()) if m_bg.any() else np.nan,
+                FPR_combined_assumed_benign=float(fl[m_norm | m_bg].mean()),
+                F1_verified_normal_vs_botnet=float(f1_n),
+                AUROC_verified_normal_vs_botnet=auc_n,
+            ))
+    df_ctu = pd.DataFrame(rows)
+    if len(df_ctu):
+        agg = df_ctu.groupby(["dataset", "method"], as_index=False)[
+            ["n_verified_normal", "n_unverified_background", "FPR_verified_normal", "FPR_unverified_background",
+             "FPR_combined_assumed_benign", "F1_verified_normal_vs_botnet", "AUROC_verified_normal_vs_botnet"]
+        ].agg(["mean", "std"]).reset_index()
+        agg.columns = ["_".join(c).strip("_") for c in agg.columns]
+        agg.to_csv(out_dir + "ctu13_verified_normal_audit.csv", index=False)
+    return df_ctu
+
+
+def build_remaining_revision_tables(headline_methods, df_fam, seeds, out_dir):
+    """Exports complete CSV tables for R2-M8 realism/SIMARGL_all, R1-M3/R3-2 6-parameter sensitivity,
+    R3-3/R2-M6/R1-Min2 rapid-drift & mechanism checks, RQ2 poisoning/camouflage, and R2-Min8 5-seed secondary tables."""
+    key_m = ["F1", "MCC", "FPR", "AUROC", "macro_zero_day_recall", "macro_zd_recall_at1fpr", "macro_zd_first_period_recall", "labels"]
+
+    # 1. Realism streams & SIMARGL_all overall summary (R2-M8)
+    real_dss = ["CIC17", "CIC17_startctx", "CIC17_compctx", "CIC17_unif", "SIMARGL", "SIMARGL_all"]
+    df_real = collect(real_dss, headline_methods, seeds)
+    if len(df_real):
+        # Fixed-8-family macro recall on CIC17_unif (counting absent rare unseen families as 0 vs NaN)
+        if df_fam is not None and not df_fam.empty and (df_fam.dataset == "CIC17").any():
+            all_cic17_unseen = sorted(df_fam[(df_fam.dataset == "CIC17") & df_fam.is_unseen]["family"].unique())
+            if all_cic17_unseen:
+                f8_map = {}
+                sub_u = df_fam[(df_fam.dataset == "CIC17_unif") & df_fam.is_unseen]
+                for (m, s), grp in sub_u.groupby(["method", "seed"]):
+                    rec_d = dict(zip(grp["family"], grp["whole_stream_recall"]))
+                    f8_map[(m, int(s))] = float(np.mean([rec_d.get(z, 0.0) for z in all_cic17_unseen]))
+                df_real["fixed_all8_macro_zd_recall"] = [
+                    f8_map.get((r["method"], int(r["seed"])), np.nan) if r["dataset"] == "CIC17_unif" else np.nan
+                    for _, r in df_real.iterrows()
+                ]
+        cols_r = [c for c in key_m + ["fixed_all8_macro_zd_recall"] if c in df_real.columns]
+        agg_real = df_real.groupby(["dataset", "method"], as_index=False)[cols_r].agg(["mean", "std"]).reset_index()
+        agg_real.columns = ["_".join(c).strip("_") for c in agg_real.columns]
+        agg_real.to_csv(out_dir + "realism_and_simargl_summary.csv", index=False)
+
+    # 2. Full 6-parameter sensitivity + classifier & prior/retraction ablations across 7 datasets x 5 seeds (R1-M3, R2-Min1, R3-2)
+    sens_methods = [
+        "ernp_K5A", "ernp_K5",
+        "sens_rho0.1_K5A", "sens_rho0.2_K5A", "sens_rho0.5_K5A",
+        "sens_K1_A", "sens_K2_A", "sens_K3_A", "sens_K10_A",
+        "sens_mass0.25_K5A", "sens_mass0.5_K5A", "sens_mass2_K5A",
+        "sens_eps0.5_K5A", "sens_eps2_K5A",
+        "ernp_F002_K5A", "sens_fpr0.005_K5A", "sens_fpr0.02_K5A", "sens_rule_post_K5A",
+        "sens_drop0_K5A", "sens_drop1e4_K5A", "sens_drop1e2_K5A",
+        "sens_clf_rf_A", "sens_clf_mlp_A",
+        "ernp_B0_K5A", "abl_evid_rep_K5A", "abl_retr_none_K5A", "abl_retr_hard_K5A",
+        "abl_prior_none_K5A", "abl_prior_scarf_K5A", "abl_prior_uniform_K5A", "abl_prior_marginal_K5A",
+        "abl_feat_flow_K5A", "abl_self_K5A",
+    ]
+    df_sens = collect(MAIN7, sens_methods, seeds)
+    if len(df_sens):
+        piv_f1 = df_sens.pivot_table(index=["dataset", "seed"], columns="method", values="F1")
+        piv_mcc = df_sens.pivot_table(index=["dataset", "seed"], columns="method", values="MCC")
+        if "ernp_K5A" in piv_f1.columns:
+            df_sens["delta_F1_vs_K5A"] = [
+                r["F1"] - piv_f1.loc[(r["dataset"], r["seed"]), "ernp_K5A"]
+                if (r["dataset"], r["seed"]) in piv_f1.index and pd.notna(piv_f1.loc[(r["dataset"], r["seed"]), "ernp_K5A"]) else np.nan
+                for _, r in df_sens.iterrows()
+            ]
+            df_sens["delta_MCC_vs_K5A"] = [
+                r["MCC"] - piv_mcc.loc[(r["dataset"], r["seed"]), "ernp_K5A"]
+                if (r["dataset"], r["seed"]) in piv_mcc.index and pd.notna(piv_mcc.loc[(r["dataset"], r["seed"]), "ernp_K5A"]) else np.nan
+                for _, r in df_sens.iterrows()
+            ]
+        scols = [c for c in key_m + ["delta_F1_vs_K5A", "delta_MCC_vs_K5A"] if c in df_sens.columns]
+        agg_sens = df_sens.groupby(["dataset", "method"], as_index=False)[scols].agg(["mean", "std"]).reset_index()
+        agg_sens.columns = ["_".join(c).strip("_") for c in agg_sens.columns]
+        agg_sens.to_csv(out_dir + "hyperparameter_sensitivity_6params.csv", index=False)
+
+        # Explicit two-sided Wilcoxon + Holm + exact unrounded sign audit for Table 9 ablations (resolves R2-Minor 1)
+        abl_list = [
+            "ernp_B0_K5A", "abl_evid_rep_K5A", "abl_retr_none_K5A", "abl_retr_hard_K5A",
+            "abl_prior_scarf_K5A", "abl_prior_uniform_K5A", "abl_prior_marginal_K5A", "abl_prior_none_K5A",
+            "abl_feat_flow_K5A", "abl_self_K5A", "ernp_K5",
+        ]
+        rng_a = np.random.default_rng(2026)
+        abl_stat_rows = []
+        for met in ("F1", "MCC", "macro_zero_day_recall"):
+            if met not in df_sens.columns:
+                continue
+            dm = df_sens.groupby(["dataset", "method"])[met].mean().unstack("method")
+            if "ernp_K5A" not in dm.columns:
+                continue
+            raw_items = []
+            for ab in abl_list:
+                if ab not in dm.columns:
+                    continue
+                sub = dm[[ab, "ernp_K5A"]].dropna()
+                if len(sub) < 2:
+                    continue
+                d_ab = (sub[ab] - sub["ernp_K5A"]).values  # negative = ablation worse than ERNP
+                p2 = signed_rank(-d_ab, "two-sided")
+                p1 = signed_rank(-d_ab, "greater")
+                raw_items.append((ab, sub.index.tolist(), d_ab, p2, p1))
+            ab5_set = {"ernp_B0_K5A", "abl_evid_rep_K5A", "abl_retr_none_K5A", "abl_prior_scarf_K5A", "abl_prior_none_K5A"}
+            raw_ab5 = [x for x in raw_items if x[0] in ab5_set]
+            h5_2 = dict(zip([x[0] for x in raw_ab5], holm([x[3] for x in raw_ab5]))) if raw_ab5 else {}
+            h5_1 = dict(zip([x[0] for x in raw_ab5], holm([x[4] for x in raw_ab5]))) if raw_ab5 else {}
+            p2_h = holm([x[3] for x in raw_items]) if raw_items else []
+            p1_h = holm([x[4] for x in raw_items]) if raw_items else []
+            for (ab, dnames, d_ab, p2, p1), ph2, ph1 in zip(raw_items, p2_h, p1_h):
+                bs = rng_a.choice(d_ab, size=(10000, len(d_ab)), replace=True).mean(axis=1)
+                lo, hi = np.quantile(bs, [0.025, 0.975])
+                abl_stat_rows.append(dict(
+                    ablation=ab, metric=met, n_datasets=len(d_ab),
+                    mean_delta_vs_ERNP=float(d_ab.mean()),
+                    ci95_lo=float(lo), ci95_hi=float(hi),
+                    worse_unrounded_count=int((d_ab < 0).sum()),
+                    worse_rounded_3dec_count=int((np.round(d_ab, 3) < 0).sum()),
+                    min_abs_delta_dataset=dnames[int(np.argmin(np.abs(d_ab)))],
+                    min_abs_delta_unrounded=float(d_ab[int(np.argmin(np.abs(d_ab)))]),
+                    p_two_sided=p2,
+                    p_two_sided_holm5=h5_2.get(ab, np.nan),
+                    p_two_sided_holm_all=float(ph2),
+                    p_one_sided_historical=p1,
+                    p_one_sided_holm5_historical=h5_1.get(ab, np.nan),
+                    p_one_sided_holm_all_historical=float(ph1),
+                ))
+        if abl_stat_rows:
+            pd.DataFrame(abl_stat_rows).to_csv(out_dir + "ablation_tests_two_sided.csv", index=False)
+
+    # 3. Rapid benign drift explorations (R3-3) & duplicate/singleton/analytic checks (R1-Min2, R2-M6, R3-5)
+    drift_mech_methods = [
+        "ernp_K5A", "ernp_epsdrift_K5A", "ernp_shaped_K5A", "ernp_local_K5A",
+        "ernp_win10k_K5A", "ernp_surge_K5A", "ernp_P4_K5A", "ernp_P1_K5A",
+        "ernp_analytic_K5A", "ernp_dedup_K5A", "ernp_noexact_K5A", "ernp_min1_K5A", "ernp_benonly_K5A",
+    ]
+    df_dm = collect(MAIN7, drift_mech_methods, seeds)
+    if len(df_dm):
+        agg_dm = df_dm.groupby(["dataset", "method"], as_index=False)[key_m].agg(["mean", "std"]).reset_index()
+        agg_dm.columns = ["_".join(c).strip("_") for c in agg_dm.columns]
+        agg_dm.to_csv(out_dir + "rapid_drift_and_mechanism_checks.csv", index=False)
+
+    # 4. RQ2 Poisoning & Camouflage across updated baselines & ERNP controls (R1-M1, R2-M7)
+    rq2_dss = [
+        "CIDDS_ctx_injinit", "CIDDS_ctx_injresp", "CIDDS_ctx_injinit_bf", "CIDDS_ctx_injresp_bf",
+        "CIDDS_ctx_injvalidinit_bf", "CIDDS_ctx_injvalidresp_bf",
+        "CIDDS_ctx_injcamo1_bf", "CIDDS_ctx_injcamo3_bf",
+    ]
+    rq2_ms = [
+        "ernp_K5A", "ernp_F200_K5A", "ernp_B25_S200_K5A", "abl_evid_rep_K5A", "ernp_topal_K5A",
+        "ernp_uncert_K5A", "gbm_al_uncert", "abl_retr_none_K5A", "abl_prior_none_K5A",
+        "ernp_B0_K5A", "abl_self_K5A",
+        "ssf_causal_mm", "ssf_causal_mm_B25", "ssf_causal", "memstream_rnd", "memstream",
+        "owad_lr3", "owad", "cade_t1", "cade", "trident_t1", "trident",
+        "gmm_ben_grp", "kde_ben_grp", "slad", "slad_ben_grp",
+    ]
+    df_rq2 = collect(rq2_dss, rq2_ms, seeds)
+    if len(df_rq2):
+        pcols = [c for c in ["payload_recall", "rec::INJ_camo", "rec::INJ_ramp", "FPR", "F1", "MCC", "AUROC", "absorption_day", "labels"] if c in df_rq2.columns]
+        agg_rq2 = df_rq2.groupby(["dataset", "method"], as_index=False)[pcols].agg(["mean", "std"]).reset_index()
+        agg_rq2.columns = ["_".join(c).strip("_") for c in agg_rq2.columns]
+        agg_rq2.to_csv(out_dir + "poisoning_and_camouflage_summary.csv", index=False)
+
+    # 5. Completed 5-seed secondary tables: CIC17_full, CIC18_x10, RQ3 budget, RQ5 noise/delay/cadence (R2-Min8)
+    sec_rows = []
+    df_scale = collect(["CIC17_full", "CIC18_x10"], headline_methods, seeds)
+    if len(df_scale):
+        sec_rows.append(df_scale.assign(study="scale_full_and_x10"))
+    bud_ms = [f"{m}_B{B}" + ("_K5A" if m == "ernp" else "") for B in (25, 50, 100, 400) for m in ("ernp", "ssf_causal_mm", "ssf_causal", "owad_lr3", "owad")]
+    df_bud = collect(["ToN_ctx", "CIC18"], bud_ms, seeds)
+    if len(df_bud):
+        sec_rows.append(df_bud.assign(study="rq3_budget_sweep_5seeds"))
+    noi_ms = ["ernp_N5_K5A", "ernp_N10_K5A", "ernp_N20_K5A", "ssf_causal_mm_N10", "ssf_causal_N10", "owad_lr3_N10", "owad_N10"]
+    df_noi = collect(["CIDDS_ctx", "ToN_ctx", "CIC17", "CIC18"], noi_ms, seeds)
+    if len(df_noi):
+        sec_rows.append(df_noi.assign(study="rq5_label_noise_5seeds"))
+    del_ms = [
+        "ernp_D1_K5A", "ernp_D2_K5A", "ssf_causal_mm_D1", "ssf_causal_mm_D2", "ssf_causal_D1",
+        "owad_lr3_D1", "owad_lr3_D2", "owad_D1", "ssf_causal_mm_P4", "owad_lr3_P4", "ernp_P4_K5A",
+    ]
+    df_del = collect(MAIN7, del_ms, seeds)
+    if len(df_del):
+        sec_rows.append(df_del.assign(study="rq5_delay_and_cadence_5seeds"))
+    if sec_rows:
+        df_sec = pd.concat(sec_rows, ignore_index=True)
+        agg_sec = df_sec.groupby(["study", "dataset", "method"], as_index=False)[
+            [c for c in key_m + ["AUPRC"] if c in df_sec.columns]
+        ].agg(["mean", "std", "count"]).reset_index()
+        agg_sec.columns = ["_".join(c).strip("_") for c in agg_sec.columns]
+        agg_sec.to_csv(out_dir + "completed_5seed_secondary_tables.csv", index=False)
 
 
 def main():
@@ -544,7 +921,7 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
 
     headline_methods = [
-        "ernp_K5A", "ernp_F200_K5A", "abl_evid_rep_K5A", "ernp_B25_S200_K5A",
+        "ernp_K5A", "ernp_F200_K5A", "ernp_B25_S200_K5A", "abl_evid_rep_K5A", "ernp_topal_K5A",
         "ernp_uncert_K5A", "gbm_al_uncert", "ernp_benonly_K5A",
         "abl_prior_none_K5A", "abl_retr_none_K5A",
         "ssf_causal_mm", "ssf_causal", "ssf_causal_mm_W20000", "ssf_causal_mm_W20000_Bday", "ssf_causal_W20000",
@@ -552,36 +929,43 @@ def main():
         "owad_lr3", "owad_lr4", "owad",
         "memstream_rnd", "memstream_rnd_q50", "memstream_rnd_q90", "memstream", "memstream_fn",
         "cade_t1", "cade", "trident_t1", "trident", "trident_adapt",
-        "gmm_ben_grp", "gmm_ben_flow", "kde_ben_grp", "kde_ben_flow",
+        "gmm_ben_grp", "gmm_ben_flow", "gmm_static", "kde_ben_grp", "kde_ben_flow", "kde_static",
         "slad", "slad_ben_grp", "slad_ben_flow",
         "knn", "iforest", "ae_static",
     ]
-    print("1/6 Collecting main dataset metrics ...", flush=True)
+    print("1/7 Collecting main dataset metrics ...", flush=True)
     df_main = collect(MAIN7, headline_methods, args.seeds)
     if len(df_main):
         df_main.to_csv(out_dir + "baseline_before_after_runs.csv", index=False)
-        df_main.groupby(["dataset", "method"], as_index=False)[
+        agg_ba = df_main.groupby(["dataset", "method"], as_index=False)[
             ["F1", "MCC", "FPR", "AUROC", "macro_zero_day_recall", "macro_zd_recall_at1fpr",
-             "macro_zd_first_period_recall", "labels"]
-        ].mean().to_csv(out_dir + "baseline_before_after.csv", index=False)
+             "macro_zd_first_period_recall", "macro_zd_first_period_at1fpr", "labels"]
+        ].agg(["mean", "std", "count"]).reset_index()
+        agg_ba.columns = ["_".join(c).strip("_") for c in agg_ba.columns]
+        agg_ba.to_csv(out_dir + "baseline_before_after.csv", index=False)
 
-    print("2/6 Building 7-field label accounting audit ...", flush=True)
+    print("2/7 Building 7-field label accounting & CTU-13 verified-normal audits ...", flush=True)
     build_label_accounting(MAIN7 + ["SIMARGL_all"], headline_methods, args.seeds, out_dir)
+    build_ctu13_verified_normal_audit(headline_methods, args.seeds, out_dir)
 
-    print("3/6 Building Dev vs Excluded panels, 1% FPR comparison, two-sided stats & CIs ...", flush=True)
+    print("3/7 Building Dev vs Excluded panels, 1% FPR comparison, two-sided stats & CIs ...", flush=True)
     build_panels_and_stats(df_main, out_dir)
 
-    print("4/6 Running shared offline early time-slice calibration ...", flush=True)
+    print("4/7 Running shared offline early time-slice calibration ...", flush=True)
     build_early_slice_calibration(MAIN7, args.seeds, out_dir)
 
-    print("5/6 Building per-family recall, B=25/B=200 retraction, group & probabilistic analyst audits ...", flush=True)
-    build_per_family_and_retraction_tables(MAIN7 + ["CIC17_compctx", "CIC17_startctx", "CIC17_unif", "SIMARGL_all"],
-                                           headline_methods, args.seeds, out_dir)
+    print("5/7 Building per-family recall, B=25/B=200 retraction, group & probabilistic analyst audits ...", flush=True)
+    df_fam = build_per_family_and_retraction_tables(
+        MAIN7 + ["CIC17_compctx", "CIC17_startctx", "CIC17_unif", "SIMARGL_all"], headline_methods, args.seeds, out_dir
+    )
     build_group_and_prob_audits(args.seeds, out_dir)
 
+    print("6/7 Exporting realism, 6-param sensitivity, rapid-drift, RQ2 poisoning & 5-seed secondary tables ...", flush=True)
+    build_remaining_revision_tables(headline_methods, df_fam, args.seeds, out_dir)
+
     if not args.skip_distance:
-        print("6/6 Running 4-region retraction distance & duplicate audit ...", flush=True)
-        build_four_region_distance_audit(out_dir)
+        print("7/7 Running causal E_{t-1} 4-region retraction distance & duplicate audit ...", flush=True)
+        build_four_region_distance_audit(args.seeds, out_dir)
 
     print(f"ALL REVISION REPORTS WRITTEN TO {out_dir}", flush=True)
 

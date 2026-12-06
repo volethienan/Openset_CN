@@ -29,10 +29,21 @@ def seeded_name(base, s):
     return f"{base}_s{s}"
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=2)
 def metric_labels(path):
     """One stream at a time, shared by methods; no feature matrix or fitted preprocessing is needed."""
     return pd.read_parquet(path, columns=['t', 'fam'])
+
+
+@lru_cache(maxsize=4)
+def _cached_periods(path, ds, hours):
+    import common
+    df = metric_labels(path)
+    t_arr = df.t.to_numpy()
+    anc = t_arr < common.anchor_end(ds, t_arr.min())
+    s_idx = np.flatnonzero(~anc)
+    days = common.stream_periods(df, s_idx, hours)
+    return anc, s_idx, days
 
 def run_metrics(base, method, s):
     os.environ["EXP_SEED"] = str(s)
@@ -41,9 +52,9 @@ def run_metrics(base, method, s):
     f = RESULTS + f"{ds}__{method}__s{s}.npz"
     if not os.path.exists(f): return None
     # Metrics require labels/time only. Do not refit feature preprocessing or allocate full X.
-    df = metric_labels(common.STREAMS + f'{ds}.parquet')
-    anc = df.t.to_numpy() < common.anchor_end(ds, df.t.min())
-    s_idx = np.flatnonzero(~anc)
+    p_stream = common.STREAMS + f'{ds}.parquet'
+    df = metric_labels(p_stream)
+    anc, s_idx, _ = _cached_periods(p_stream, ds, 24)
     r = np.load(f); flag, score = r["flag"].astype(bool), r["score"]; info = json.load(open(f.replace(".npz", ".json")))
     fam = df["fam"].values[s_idx]; y = fam != "BENIGN"
     tp, fp = (flag & y).sum(), (flag & ~y).sum(); fn = (~flag & y).sum(); tn = (~flag & ~y).sum()
@@ -76,7 +87,7 @@ def run_metrics(base, method, s):
     hours = int(cfg.get('period', 24)) if isinstance(cfg, dict) else 24
     if cadence:
         hours = int(cadence[1])
-    days = common.stream_periods(df, s_idx, hours)
+    _, _, days = _cached_periods(p_stream, ds, hours)
     first_flags, first_roc, first_n = [], [], []
     for z in families:
         zi = np.flatnonzero(fam == z)

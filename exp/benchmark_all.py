@@ -30,12 +30,14 @@ from evaluate import seeded_name
 MAIN_DATASETS = ["CIDDS_ctx", "ToN_ctx", "CIC17", "CIC18", "CTU13", "SIMARGL", "APPRAISE"]
 
 BENCH_SPECS = [
-    ("ernp_K5A", "cpu", ["ernp.py", "{ds}", "--n_prior", "5", "--keep", "A", "--name", "ernp_K5A"]),
-    ("ernp_F200_K5A", "cpu", ["ernp.py", "{ds}", "--n_prior", "5", "--keep", "A", "--flow_cap", "200", "--strict_flow_budget", "200", "--name", "ernp_F200_K5A"]),
-    ("abl_evid_rep_K5A", "cpu", ["ernp.py", "{ds}", "--n_prior", "5", "--keep", "A", "--evidence", "rep", "--name", "abl_evid_rep_K5A"]),
-    ("ernp_dedup_K5A", "cpu", ["ernp.py", "{ds}", "--n_prior", "5", "--keep", "A", "--dedup_retr", "1", "--name", "ernp_dedup_K5A"]),
-    ("ernp_uncert_K5A", "cpu", ["ernp.py", "{ds}", "--n_prior", "5", "--keep", "A", "--uncertainty", "1", "--strict_flow_budget", "200", "--name", "ernp_uncert_K5A"]),
-    ("gbm_al_uncert", "cpu", ["ernp.py", "{ds}", "--prior", "none", "--keep", "A", "--uncertainty", "1", "--strict_flow_budget", "200", "--name", "gbm_al_uncert"]),
+    ("ernp_K5A", "cpu", ["ernp_rev.py", "{ds}", "--n_prior", "5", "--keep", "A", "--name", "ernp_K5A"]),
+    ("ernp_F200_K5A", "cpu", ["ernp_rev.py", "{ds}", "--n_prior", "5", "--keep", "A", "--strict_flow_budget", "200", "--strict_flow_mode", "seq", "--name", "ernp_F200_K5A"]),
+    ("ernp_B25_S200_K5A", "cpu", ["ernp_rev.py", "{ds}", "--n_prior", "5", "--keep", "A", "--budget", "25", "--flow_cap", "200", "--strict_flow_budget", "200", "--name", "ernp_B25_S200_K5A"]),
+    ("abl_evid_rep_K5A", "cpu", ["ernp_rev.py", "{ds}", "--n_prior", "5", "--keep", "A", "--evidence", "rep", "--name", "abl_evid_rep_K5A"]),
+    ("ernp_topal_K5A", "cpu", ["ernp_rev.py", "{ds}", "--n_prior", "5", "--keep", "A", "--perflow_alert", "1", "--strict_flow_budget", "200", "--name", "ernp_topal_K5A"]),
+    ("ernp_dedup_K5A", "cpu", ["ernp_rev.py", "{ds}", "--n_prior", "5", "--keep", "A", "--dedup_retr", "1", "--name", "ernp_dedup_K5A"]),
+    ("ernp_uncert_K5A", "cpu", ["ernp_rev.py", "{ds}", "--n_prior", "5", "--keep", "A", "--uncertainty", "1", "--strict_flow_budget", "200", "--name", "ernp_uncert_K5A"]),
+    ("gbm_al_uncert", "cpu", ["ernp_rev.py", "{ds}", "--prior", "none", "--keep", "A", "--uncertainty", "1", "--strict_flow_budget", "200", "--name", "gbm_al_uncert"]),
     ("ssf_causal_mm", "gpu", ["baselines/sota.py", "{ds}", "ssf_causal_mm"]),
     ("owad_lr3", "gpu", ["baselines/sota.py", "{ds}", "owad_lr3"]),
     ("memstream_rnd", "gpu", ["baselines/sota.py", "{ds}", "memstream_rnd"]),

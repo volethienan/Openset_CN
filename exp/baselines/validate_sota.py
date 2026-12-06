@@ -189,8 +189,8 @@ def check_memstream(dev, memstream_dir=None):
     syn_x = torch.FloatTensor(np.loadtxt(SOTA + "MemStream/data/syn.txt", delimiter=",")).reshape(-1, 1)
     syn_y = np.loadtxt(SOTA + "MemStream/data/synlabel.txt", delimiter=",")
     code_syn = open(SOTA + "MemStream/code/memstream-syn.py", encoding="utf-8").read()
-    ns_syn = {}
-    exec(code_syn[:code_syn.index("numeric =")], ns_syn)
+    ns_syn = dict(torch=torch, nn=nn, F=F, Variable=Variable, device=torch.device("cpu"), np=np)
+    exec(code_syn[code_syn.index("class MemStream"):code_syn.index("numeric =")], ns_syn)
     torch.manual_seed(0)
     ms_syn = ns_syn["MemStream"](1, {"beta": 1.0, "memory_len": 16, "batch_size": 1, "lr": 1e-2})
     ns_syn["model"] = ms_syn
@@ -640,6 +640,7 @@ def main():
     ap.add_argument("--memstream-dir", default="", help="Optional path containing MemStream nsl.txt / kdd.txt / unsw.txt")
     ap.add_argument("--ssf-epoch1", type=int, default=20, help="epoch_1 for SSF UNSW continual check (20 fast, 180 full)")
     args = ap.parse_args()
+    sys.argv = [sys.argv[0]]  # prevent exec'd third-party scripts (e.g. memstream-syn.py) from re-parsing our CLI flags
 
     os.environ["EXP_SEED"] = "0"
     dev = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")

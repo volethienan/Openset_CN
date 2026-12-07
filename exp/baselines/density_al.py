@@ -17,6 +17,11 @@ Protocol (matched to ERNP & SOTA causal protocol):
 Usage: EXP_SEED=s python baselines/density_al.py DS METHOD
 """
 import sys, os, re, time, math
+try:
+    # Import torch BEFORE numpy/pandas/pyarrow/sklearn on Linux to avoid glibc static TLS block exhaustion
+    import torch as _TORCH_MOD
+except Exception:
+    _TORCH_MOD = None
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common import (load, calib_upper, save, seed, stream_periods, period_budget,
@@ -92,14 +97,9 @@ class NonParametricKDE:
         self.rseed = rseed
         self.h = None
         self.ref = None
-        self._torch = None
-        self._dev = None
-        try:
-            import torch
-            self._torch = torch
-            self._dev = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-        except Exception:
-            pass
+        self._torch = _TORCH_MOD
+        self._dev = (_TORCH_MOD.device("cuda:0" if _TORCH_MOD.cuda.is_available() else "cpu")
+                     if _TORCH_MOD is not None else None)
 
     def fit(self, P):
         rng = np.random.default_rng(self.rseed)

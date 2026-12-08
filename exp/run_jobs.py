@@ -758,18 +758,26 @@ def run(job, seed):
     if pool == "cpu": env["CUDA_VISIBLE_DEVICES"] = ""
     if THREADS: env.update({v: str(THREADS) for v in _THREAD_VARS})   # cap BLAS/OpenMP/torch threads per job
     if pool == "gpu":
-        with _LAUNCH:                                   # check the cap and start the process atomically
-            while gpu_procs() >= MAX_GPU_PROCS: time.sleep(60)
-            if os.path.exists(out) or running_elsewhere(args, seed): return f"skip {ds} {name}"
-            dev_id = None
-            if GPU_IDS:                             # pin to the least-busy allowed GPU
-                dev_id = min(GPU_IDS, key=lambda g: _GPU_BUSY.get(g, 0)); _GPU_BUSY[dev_id] = _GPU_BUSY.get(dev_id, 0) + 1
-                env["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"; env["CUDA_VISIBLE_DEVICES"] = dev_id
-            f = open(log, "w"); t0 = time.time()
-            proc = subprocess.Popen([sys.executable] + args, cwd=EXP, env=env, stdout=f, stderr=subprocess.STDOUT)
-        rc = proc.wait(); f.close()
-        if dev_id is not None:
-            with _LAUNCH: _GPU_BUSY[dev_id] -= 1
+        for attempt in range(4):                        # retry up to 3x if shared GPU temporarily runs out of VRAM
+            with _LAUNCH:                               # check the cap and start the process atomically
+                while gpu_procs() >= MAX_GPU_PROCS: time.sleep(60)
+                if os.path.exists(out) or running_elsewhere(args, seed): return f"skip {ds} {name}"
+                dev_id = None
+                if GPU_IDS:                             # pin to the least-busy allowed GPU
+                    dev_id = min(GPU_IDS, key=lambda g: _GPU_BUSY.get(g, 0)); _GPU_BUSY[dev_id] = _GPU_BUSY.get(dev_id, 0) + 1
+                    env["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"; env["CUDA_VISIBLE_DEVICES"] = dev_id
+                f = open(log, "w"); t0 = time.time()
+                proc = subprocess.Popen([sys.executable] + args, cwd=EXP, env=env, stdout=f, stderr=subprocess.STDOUT)
+            rc = proc.wait(); f.close()
+            if dev_id is not None:
+                with _LAUNCH: _GPU_BUSY[dev_id] -= 1
+            if rc == 0 or os.path.exists(out):
+                break
+            err_txt = open(log, errors="ignore").read() if os.path.exists(log) else ""
+            if attempt < 3 and any(k in err_txt for k in ("OutOfMemoryError", "CUDA out of memory", "CUBLAS_STATUS_ALLOC_FAILED", "CUDA error: out of memory")):
+                time.sleep(120)
+                continue
+            break
         return f"{'OK ' if rc == 0 else 'ERR'} {ds} {name} s{seed} ({time.time() - t0:.0f}s)" + (f" [gpu {dev_id}]" if dev_id else "")
     else:
         f = open(log, "w"); t0 = time.time()

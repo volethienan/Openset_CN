@@ -34,6 +34,9 @@ python3 - "$SRC" "$FAST" << 'PYEOF'
 import os, shutil, sys
 src_res = os.path.join(sys.argv[1], "exp", "results")
 dst_res = os.path.join(sys.argv[2], "Openset_CN", "exp", "results")
+for fn in list(os.listdir(dst_res)):
+    if fn.endswith(".json") and os.path.getsize(os.path.join(dst_res, fn)) == 0 and os.path.exists(os.path.join(dst_res, fn[:-5] + ".npz")):
+        os.remove(os.path.join(dst_res, fn))  # remove interrupted mid-dump 0-byte json while keeping valid old 0-byte markers
 existing_dst = set(os.listdir(dst_res))
 names = os.listdir(src_res)  # single getdents64() read, zero stat() calls!
 n_mark = 0
@@ -160,11 +163,15 @@ echo "  -> 28 cores ranh nhat duoc khoa: $CORES"
 cd "$FAST/Openset_CN"
 export PYTHONUNBUFFERED=1
 export PATH="$FAST/ernp_env/bin:$PATH"
+GPU_W="${ERNP_GPU:-4}"
+CPU_W="${ERNP_CPU:-6}"
+TH_W="${ERNP_THREADS:-4}"
+echo "  -> Cau hinh worker: --gpu $GPU_W --cpu $CPU_W --threads $TH_W (MAX_GPU_PROCS=$GPU_W)"
 
 taskset -c "$CORES" bash -c "
   set -eo pipefail
   echo '=== [RUN] Starting run_jobs.py on RAMDisk (28 cores + GPU 0) ==='
-  MAX_GPU_PROCS=4 "$FAST_PY" exp/run_jobs.py       rev_p1_core+rev_p3_realism_poison+rev_p2_cal_mech+rev_p4_sens_fill       --seeds 0 1 2 3 4 --gpu 4 --cpu 6 --gpu-ids 0 --threads 4
+  MAX_GPU_PROCS=$GPU_W "$FAST_PY" exp/run_jobs.py       rev_p1_core+rev_p3_realism_poison+rev_p2_cal_mech+rev_p4_sens_fill       --seeds 0 1 2 3 4 --gpu $GPU_W --cpu $CPU_W --gpu-ids 0 --threads $TH_W
   echo '=== [BENCH] Starting isolated benchmark_all.py ==='
   "$FAST_PY" exp/benchmark_all.py --seeds 0 --threads 4 --gpu-id 0
   echo '=== [SYNC] Flushing all new results before building report tables ==='

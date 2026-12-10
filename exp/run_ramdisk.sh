@@ -166,12 +166,13 @@ export PATH="$FAST/ernp_env/bin:$PATH"
 GPU_W="${ERNP_GPU:-4}"
 CPU_W="${ERNP_CPU:-6}"
 TH_W="${ERNP_THREADS:-4}"
-echo "  -> Cau hinh worker: --gpu $GPU_W --cpu $CPU_W --threads $TH_W (MAX_GPU_PROCS=$GPU_W)"
+GIDS_W="${ERNP_GPU_IDS:-0}"
+echo "  -> Cau hinh worker: --gpu-ids $GIDS_W --gpu $GPU_W --cpu $CPU_W --threads $TH_W (MAX_GPU_PROCS=$GPU_W)"
 
 taskset -c "$CORES" bash -c "
   set -eo pipefail
-  echo '=== [RUN] Starting run_jobs.py on RAMDisk (28 cores + GPU 0) ==='
-  MAX_GPU_PROCS=$GPU_W "$FAST_PY" exp/run_jobs.py       rev_p1_core+rev_p3_realism_poison+rev_p2_cal_mech+rev_p4_sens_fill       --seeds 0 1 2 3 4 --gpu $GPU_W --cpu $CPU_W --gpu-ids 0 --threads $TH_W
+  echo '=== [RUN] Starting run_jobs.py on RAMDisk (28 cores + GPUs: '$GIDS_W') ==='
+  MAX_GPU_PROCS=$GPU_W "$FAST_PY" exp/run_jobs.py       rev_p1_core+rev_p3_realism_poison+rev_p2_cal_mech+rev_p4_sens_fill       --seeds 0 1 2 3 4 --gpu $GPU_W --cpu $CPU_W --gpu-ids $GIDS_W --threads $TH_W
   echo '=== [BENCH] Starting isolated benchmark_all.py ==='
   "$FAST_PY" exp/benchmark_all.py --seeds 0 --threads 4 --gpu-id 0
   echo '=== [SYNC] Flushing all new results before building report tables ==='

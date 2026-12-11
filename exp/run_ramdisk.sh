@@ -93,7 +93,8 @@ if ! ( [ -x "$FAST_PY" ] && "$FAST_PY" -c "import torch, sklearn, pyarrow, psuti
   "$FAST/ernp_env/bin/pip" install -r /tmp/req_no_torch_$$.txt pytest sympy
   rm -f /tmp/req_no_torch_$$.txt
 fi
-CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0 "$FAST_PY" -c     "import torch, sklearn, pyarrow; assert torch.cuda.is_available(); print('  -> RAM ENV OK -> GPU 0:', torch.cuda.get_device_name(0))"
+FIRST_GPU="${ERNP_GPU_IDS:-0}"; FIRST_GPU="${FIRST_GPU%%,*}"
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES="$FIRST_GPU" "$FAST_PY" -c     "import torch, sklearn, pyarrow; assert torch.cuda.is_available(); print('  -> RAM ENV OK -> GPU 0:', torch.cuda.get_device_name(0))"
 
 echo "=== [4/4] Bat luu ngam file moi ve $SRC (khong quet 5050 file cu) & Chay 28 cores + Card 0 ==="
 python3 - "$FAST" "$SRC" << 'PYEOF' &
@@ -174,7 +175,7 @@ taskset -c "$CORES" bash -c "
   echo '=== [RUN] Starting run_jobs.py on RAMDisk (28 cores + GPUs: '$GIDS_W') ==='
   MAX_GPU_PROCS=$GPU_W "$FAST_PY" exp/run_jobs.py       rev_p1_core+rev_p3_realism_poison+rev_p2_cal_mech+rev_p4_sens_fill       --seeds 0 1 2 3 4 --gpu $GPU_W --cpu $CPU_W --gpu-ids $GIDS_W --threads $TH_W
   echo '=== [BENCH] Starting isolated benchmark_all.py ==='
-  "$FAST_PY" exp/benchmark_all.py --seeds 0 --threads 4 --gpu-id 0
+  "$FAST_PY" exp/benchmark_all.py --seeds 0 --threads 4 --gpu-id "${GIDS_W%%,*}"
   echo '=== [SYNC] Flushing all new results before building report tables ==='
 " 2>&1 | tee -a "$FAST/Openset_CN/exp/logs/master_revision.log"
 

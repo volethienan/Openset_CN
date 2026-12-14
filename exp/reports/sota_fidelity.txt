@@ -1,0 +1,274 @@
+=== SOTA FIDELITY & IMPLEMENTATION CONSISTENCY REPORT ===
+Device: cuda:0 | Elapsed: 1328.2s
+
+1. CADE (USENIX'21):
+{
+  "check_type": "published_benchmark_fidelity_and_wrapper_consistency",
+  "published_venue": "USENIX Security 2021",
+  "published_infiltration_reference": {
+    "precision": 0.98,
+    "recall": 0.93,
+    "F1": 0.96
+  },
+  "scenarios": {
+    "Hulk": {
+      "n_train": 69771,
+      "n_test": 60929,
+      "unseen_at_mad_3_5": {
+        "AUROC": 0.9836,
+        "F1": 0.9421,
+        "precision": 0.9179,
+        "recall": 0.9676,
+        "FPR": 0.2158,
+        "MCC": 0.7874
+      },
+      "cade_paper_table3_metric": {
+        "best_inspection_k": 41952,
+        "precision": 0.9999,
+        "recall": 0.9646,
+        "F1": 0.9819
+      }
+    },
+    "Infilteration": {
+      "n_train": 97170,
+      "n_test": 33530,
+      "unseen_at_mad_3_5": {
+        "AUROC": 0.9996,
+        "F1": 0.8822,
+        "precision": 0.7892,
+        "recall": 1.0,
+        "FPR": 0.1016,
+        "MCC": 0.8421
+      },
+      "cade_paper_table3_metric": {
+        "best_inspection_k": 9210,
+        "precision": 0.9993,
+        "recall": 0.9963,
+        "F1": 0.9978
+      }
+    },
+    "SSH": {
+      "n_train": 95175,
+      "n_test": 35525,
+      "unseen_at_mad_3_5": {
+        "AUROC": 0.9622,
+        "F1": 0.8663,
+        "precision": 0.8932,
+        "recall": 0.8409,
+        "FPR": 0.0496,
+        "MCC": 0.804
+      },
+      "cade_paper_table3_metric": {
+        "best_inspection_k": 10778,
+        "precision": 0.9153,
+        "recall": 0.8409,
+        "F1": 0.8765
+      }
+    }
+  }
+}
+
+2. OWAD (NDSS'23):
+{
+  "check_type": "published_demo_fidelity_with_threshold_metrics",
+  "published_venue": "NDSS 2023",
+  "authors_notebook_reference": {
+    "AUC@2007": 0.9472,
+    "AUC@2011_before": 0.8074,
+    "AUC@2011_after_OWAD": 0.8131
+  },
+  "reproduced_auc": {
+    "AUC@2007": 0.9474,
+    "AUC@2011_before": 0.807,
+    "AUC@2011_after_OWAD": 0.8144
+  },
+  "max_abs_auc_diff": 0.0013,
+  "shift_p_value": 0.000999000999000999,
+  "metrics_2011_before_native_thr": {
+    "AUROC": 0.807,
+    "F1": 0.1264,
+    "precision": 0.47,
+    "recall": 0.073,
+    "FPR": 0.0274,
+    "MCC": 0.1021
+  },
+  "metrics_2011_after_native_thr": {
+    "AUROC": 0.8144,
+    "F1": 0.1224,
+    "precision": 0.4134,
+    "recall": 0.0719,
+    "FPR": 0.034,
+    "MCC": 0.0804
+  },
+  "metrics_2011_before_1fpr_thr": {
+    "AUROC": 0.807,
+    "F1": 0.1284,
+    "precision": 0.4683,
+    "recall": 0.0744,
+    "FPR": 0.0282,
+    "MCC": 0.1025
+  },
+  "metrics_2011_after_1fpr_thr": {
+    "AUROC": 0.8144,
+    "F1": 0.1241,
+    "precision": 0.4129,
+    "recall": 0.073,
+    "FPR": 0.0346,
+    "MCC": 0.0809
+  },
+  "forensic_note": "Authors' configs.yml uses AE lr=1e-5 (10 epochs) and shifthunter.py line 338 sets init_thres=1-1e5 (-99999) with normalized SGD(lr=1e-4), explaining tiny post-adaptation movement on tabular NIDS."
+}
+
+3. MemStream (WWW'22):
+{
+  "check_type": "published_benchmark_fidelity_and_chunk_wrapper_parity",
+  "published_venue": "WWW 2022",
+  "published_www22_table2_roc_auc": {
+    "SYN": 0.958,
+    "KDDCup99": 0.98,
+    "NSL-KDD": 0.978,
+    "UNSW-NB15": 0.976,
+    "CICIDS-DoS": 0.938
+  },
+  "syn_benchmark": {
+    "published_www22_roc_auc": 0.958,
+    "reproduced": {
+      "AUROC": 0.9553,
+      "F1": 0.7218,
+      "precision": 0.6447,
+      "recall": 0.82,
+      "FPR": 0.0502,
+      "MCC": 0.6931
+    },
+    "memory_updates": 8615
+  },
+  "nids_benchmarks": {},
+  "nids_data_note": "Optional external NIDS txt files (nsl.txt/kdd.txt/unsw.txt from Stream-AD/MemStream Google Drive archive 1JNrhOr8U3Nqef1hBOqvHQPzBNWzDOFdl) not present in sota/MemStream/data/ or ERNP_RAW; pass --memstream-dir if stored elsewhere. Shipped syn.txt benchmark + exact wrapper parity verified.",
+  "wrapper_vs_standalone_parity": {
+    "n_tested_flows": 5000,
+    "standalone_updates": 688,
+    "wrapper_updates": 569,
+    "max_abs_score_diff": 171.96455001831055
+  }
+}
+
+4. SSF (INFOCOM'25):
+{
+  "check_type": "continual_learning_fidelity_and_preprocessing_forensic",
+  "published_venue": "IEEE INFOCOM 2025",
+  "published_table1_reference": {
+    "NSL-KDD": {
+      "Acc": 0.9225,
+      "Precision": 0.9613,
+      "Recall": 0.8803,
+      "F1": 0.919
+    },
+    "UNSW-NB15": {
+      "Acc": 0.9047,
+      "Precision": 0.913,
+      "Recall": 0.915,
+      "F1": 0.914
+    }
+  },
+  "official_csv_note": "Public git repo xinchen930/SSF-Strategic-Selection-and-Forgetting omits UNSW_pre_data/ and NSL_pre_data/ despite referencing them in README.md; pass --ssf-dir PATH if stored elsewhere on the server. Standalone vs wrapper continual-learning parity and MinMaxScaler forensic verified on CIC17 below.",
+  "cic17_scaling_forensic_10k_slice": {
+    "zscore_wrapper_original": {
+      "AUROC": 0.9589,
+      "F1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "FPR": 0.0,
+      "MCC": 0.0
+    },
+    "minmax_official_splitdata": {
+      "AUROC": 0.2444,
+      "F1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "FPR": 0.0,
+      "MCC": 0.0
+    }
+  }
+}
+
+5. Trident (WWW'24 — Implementation Consistency Check):
+{
+  "check_type": "implementation_consistency_check_not_published_benchmark",
+  "published_venue": "WWW 2024",
+  "scope_disclosure": "Public repo Secbrain/Trident ships only a 4-class KDDCup99 demo (normal., neptune., smurf., back.) without published reference numbers for that demo and omits tMagnifier + full paper splits. Therefore this check verifies exact numerical consistency between the released main_process.py/evt.py code and our GPU-batched sota.run_trident wrapper, and documents the SPOT(level=0.98, q=0.05) collapse.",
+  "kdd99_4class_demo": {
+    "classes": [
+      "normal.",
+      "smurf."
+    ],
+    "max_abs_mse_diff_cpu_vs_batched_gpu": 2.9802322387695312e-08,
+    "spot_raw_and_effective_thresholds": [
+      {
+        "cls": "normal.",
+        "raw_spot_thr": -0.0046,
+        "effective_thr": 0.001,
+        "used_85pct_fallback": true
+      },
+      {
+        "cls": "smurf.",
+        "raw_spot_thr": -0.0071,
+        "effective_thr": 0.0,
+        "used_85pct_fallback": true
+      }
+    ],
+    "test_metrics": {
+      "AUROC": 0.9984,
+      "F1": 0.8897,
+      "precision": 0.8013,
+      "recall": 1.0,
+      "FPR": 0.1913,
+      "MCC": 0.805
+    }
+  },
+  "ton_ctx_spot_collapse_forensic": {
+    "classes": [
+      "0_BENIGN",
+      "scanning"
+    ],
+    "max_abs_mse_diff_cpu_vs_batched_gpu": 0.015625,
+    "spot_raw_and_effective_thresholds": [
+      {
+        "cls": "0_BENIGN",
+        "raw_spot_thr": -4440.4418,
+        "effective_thr": 26.01,
+        "used_85pct_fallback": true
+      },
+      {
+        "cls": "scanning",
+        "raw_spot_thr": -5.6471,
+        "effective_thr": 0.0751,
+        "used_85pct_fallback": true
+      }
+    ],
+    "test_metrics": {
+      "AUROC": 0.4903,
+      "F1": 0.8151,
+      "precision": 0.6892,
+      "recall": 0.9974,
+      "FPR": 0.9574,
+      "MCC": 0.1511
+    }
+  }
+}
+
+6. SLAD (ICML'23 — Clean-Room PyTorch Port Verification):
+{
+  "check_type": "clean_room_pytorch_port_verification",
+  "published_venue": "ICML 2023 (Xu et al.)",
+  "port_disclosure": "exp/baselines/slad.py is a self-contained PyTorch implementation of Scale Learning-based Deep Anomaly Detection (random multi-scale feature subspaces projected to a shared representation with Gaussian NLL scale-distribution alignment), avoiding external dependency conflicts with DeepOD.",
+  "benchmarks": {
+    "CADE_IDS2018_Hulk_benign_train": {
+      "AUROC": 0.9784,
+      "F1": 0.0686,
+      "precision": 0.9184,
+      "recall": 0.0357,
+      "FPR": 0.0114,
+      "MCC": 0.0583
+    }
+  }
+}

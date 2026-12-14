@@ -1,0 +1,6972 @@
+{
+  "protocol": "shared_offline_early_slice_validation_locked_on_disjoint_future_stream",
+  "validation_slice_rule": "first ceil(20% of post-anchor days), min 1 day, extended minimally if 0 attacks in slice, strictly < total days",
+  "cic17_two_day_note": "CIC17 has 2 post-anchor days: Day 1 (Thursday) serves as S_val and Day 2 (Friday) as disjoint S_test.",
+  "selections": {
+    "CIDDS_ctx::ERNP_grp": {
+      "dataset": "CIDDS_ctx",
+      "seed": 0,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_eps2_K5A",
+        "sens_K2_A",
+        "sens_rho0.1_K5A",
+        "sens_rho0.5_K5A",
+        "sens_K3_A",
+        "sens_mass0.5_K5A",
+        "sens_rho0.2_K5A",
+        "sens_K1_A",
+        "sens_eps0.5_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_K10_A",
+        "sens_mass0.25_K5A",
+        "sens_mass2_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9822,
+      "val_MCC": 0.9785
+    },
+    "CIDDS_ctx::ERNP_strict200": {
+      "dataset": "CIDDS_ctx",
+      "seed": 0,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "ernp_topal_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_F200_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9766,
+      "val_MCC": 0.9718
+    },
+    "CIDDS_ctx::SSF_daily": {
+      "dataset": "CIDDS_ctx",
+      "seed": 0,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal_mm_E50"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9858,
+      "val_MCC": 0.9829
+    },
+    "CIDDS_ctx::OWAD": {
+      "dataset": "CIDDS_ctx",
+      "seed": 0,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad_lr4",
+        "owad"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.9414,
+      "val_MCC": 0.9298
+    },
+    "CIDDS_ctx::MemStream": {
+      "dataset": "CIDDS_ctx",
+      "seed": 0,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_fn",
+        "memstream",
+        "memstream_rnd",
+        "memstream_rnd_q90",
+        "memstream_rnd_q50"
+      ],
+      "selected_method": "memstream_fn",
+      "val_F1": 0.9748,
+      "val_MCC": 0.9695
+    },
+    "CIDDS_ctx::CADE": {
+      "dataset": "CIDDS_ctx",
+      "seed": 0,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade",
+        "cade_t1"
+      ],
+      "selected_method": "cade",
+      "val_F1": 0.9752,
+      "val_MCC": 0.97
+    },
+    "CIDDS_ctx::Trident_static": {
+      "dataset": "CIDDS_ctx",
+      "seed": 0,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.9184,
+      "val_MCC": 0.9031
+    },
+    "CIDDS_ctx::Trident_all": {
+      "dataset": "CIDDS_ctx",
+      "seed": 0,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident_t1",
+        "trident_adapt",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.9184,
+      "val_MCC": 0.9031
+    },
+    "CIDDS_ctx::GMM_ben": {
+      "dataset": "CIDDS_ctx",
+      "seed": 0,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm32_ben_grp",
+        "gmm_ben_flow",
+        "gmm_ben_grp",
+        "gmm8_ben_grp",
+        "gmmdiag_ben_grp"
+      ],
+      "selected_method": "gmm32_ben_grp",
+      "val_F1": 0.9792,
+      "val_MCC": 0.9748
+    },
+    "CIDDS_ctx::KDE_ben": {
+      "dataset": "CIDDS_ctx",
+      "seed": 0,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_flow",
+        "kde05_ben_grp",
+        "kde_ben_grp",
+        "kde20_ben_grp"
+      ],
+      "selected_method": "kde_ben_flow",
+      "val_F1": 0.9737,
+      "val_MCC": 0.9682
+    },
+    "CIDDS_ctx::SLAD_static": {
+      "dataset": "CIDDS_ctx",
+      "seed": 0,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c40",
+        "slad_h64",
+        "slad_h256",
+        "slad",
+        "slad_c10"
+      ],
+      "selected_method": "slad_c40",
+      "val_F1": 0.9702,
+      "val_MCC": 0.964
+    },
+    "CIDDS_ctx::SLAD_ben": {
+      "dataset": "CIDDS_ctx",
+      "seed": 0,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.9617,
+      "val_MCC": 0.9537
+    },
+    "CIDDS_ctx_s1::ERNP_grp": {
+      "dataset": "CIDDS_ctx",
+      "seed": 1,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_eps2_K5A",
+        "sens_rho0.2_K5A",
+        "sens_mass0.25_K5A",
+        "sens_mass0.5_K5A",
+        "sens_rho0.1_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_mass2_K5A",
+        "sens_K2_A",
+        "sens_K3_A",
+        "sens_K10_A",
+        "sens_rho0.5_K5A",
+        "sens_eps0.5_K5A",
+        "sens_K1_A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9831,
+      "val_MCC": 0.9796
+    },
+    "CIDDS_ctx_s1::ERNP_strict200": {
+      "dataset": "CIDDS_ctx",
+      "seed": 1,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_F200_K5A",
+        "ernp_topal_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9758,
+      "val_MCC": 0.9708
+    },
+    "CIDDS_ctx_s1::SSF_daily": {
+      "dataset": "CIDDS_ctx",
+      "seed": 1,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal_mm_E50"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9871,
+      "val_MCC": 0.9846
+    },
+    "CIDDS_ctx_s1::OWAD": {
+      "dataset": "CIDDS_ctx",
+      "seed": 1,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad_lr4",
+        "owad"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.9377,
+      "val_MCC": 0.9251
+    },
+    "CIDDS_ctx_s1::MemStream": {
+      "dataset": "CIDDS_ctx",
+      "seed": 1,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd",
+        "memstream_fn",
+        "memstream",
+        "memstream_rnd_q90",
+        "memstream_rnd_q50"
+      ],
+      "selected_method": "memstream_rnd",
+      "val_F1": 0.9671,
+      "val_MCC": 0.9603
+    },
+    "CIDDS_ctx_s1::CADE": {
+      "dataset": "CIDDS_ctx",
+      "seed": 1,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.968,
+      "val_MCC": 0.9615
+    },
+    "CIDDS_ctx_s1::Trident_static": {
+      "dataset": "CIDDS_ctx",
+      "seed": 1,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.9625,
+      "val_MCC": 0.9547
+    },
+    "CIDDS_ctx_s1::Trident_all": {
+      "dataset": "CIDDS_ctx",
+      "seed": 1,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident_adapt",
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_adapt",
+      "val_F1": 0.9748,
+      "val_MCC": 0.9697
+    },
+    "CIDDS_ctx_s1::GMM_ben": {
+      "dataset": "CIDDS_ctx",
+      "seed": 1,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm8_ben_grp",
+        "gmm32_ben_grp",
+        "gmmdiag_ben_grp"
+      ],
+      "selected_method": "gmm_ben_grp",
+      "val_F1": 0.9804,
+      "val_MCC": 0.9763
+    },
+    "CIDDS_ctx_s1::KDE_ben": {
+      "dataset": "CIDDS_ctx",
+      "seed": 1,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde05_ben_grp",
+        "kde_ben_flow",
+        "kde_ben_grp",
+        "kde20_ben_grp"
+      ],
+      "selected_method": "kde05_ben_grp",
+      "val_F1": 0.9712,
+      "val_MCC": 0.9653
+    },
+    "CIDDS_ctx_s1::SLAD_static": {
+      "dataset": "CIDDS_ctx",
+      "seed": 1,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c40",
+        "slad_h64",
+        "slad_c10",
+        "slad",
+        "slad_h256"
+      ],
+      "selected_method": "slad_c40",
+      "val_F1": 0.9651,
+      "val_MCC": 0.958
+    },
+    "CIDDS_ctx_s1::SLAD_ben": {
+      "dataset": "CIDDS_ctx",
+      "seed": 1,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_flow",
+        "slad_ben_grp"
+      ],
+      "selected_method": "slad_ben_flow",
+      "val_F1": 0.9713,
+      "val_MCC": 0.9654
+    },
+    "CIDDS_ctx_s2::ERNP_grp": {
+      "dataset": "CIDDS_ctx",
+      "seed": 2,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_rho0.1_K5A",
+        "sens_rho0.5_K5A",
+        "sens_eps2_K5A",
+        "sens_K1_A",
+        "sens_rho0.2_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_mass0.5_K5A",
+        "sens_K10_A",
+        "sens_mass2_K5A",
+        "sens_K2_A",
+        "sens_K3_A",
+        "sens_mass0.25_K5A",
+        "sens_eps0.5_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.982,
+      "val_MCC": 0.9783
+    },
+    "CIDDS_ctx_s2::ERNP_strict200": {
+      "dataset": "CIDDS_ctx",
+      "seed": 2,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "ernp_topal_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_B25_S200_K5A",
+        "ernp_F200_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9749,
+      "val_MCC": 0.9696
+    },
+    "CIDDS_ctx_s2::SSF_daily": {
+      "dataset": "CIDDS_ctx",
+      "seed": 2,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9867,
+      "val_MCC": 0.984
+    },
+    "CIDDS_ctx_s2::OWAD": {
+      "dataset": "CIDDS_ctx",
+      "seed": 2,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad_lr4",
+        "owad"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.9369,
+      "val_MCC": 0.9245
+    },
+    "CIDDS_ctx_s2::MemStream": {
+      "dataset": "CIDDS_ctx",
+      "seed": 2,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd",
+        "memstream_fn",
+        "memstream",
+        "memstream_rnd_q90",
+        "memstream_rnd_q50"
+      ],
+      "selected_method": "memstream_rnd",
+      "val_F1": 0.9675,
+      "val_MCC": 0.9608
+    },
+    "CIDDS_ctx_s2::CADE": {
+      "dataset": "CIDDS_ctx",
+      "seed": 2,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.962,
+      "val_MCC": 0.9542
+    },
+    "CIDDS_ctx_s2::Trident_static": {
+      "dataset": "CIDDS_ctx",
+      "seed": 2,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.9351,
+      "val_MCC": 0.9218
+    },
+    "CIDDS_ctx_s2::Trident_all": {
+      "dataset": "CIDDS_ctx",
+      "seed": 2,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident_t1",
+        "trident",
+        "trident_adapt"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.9351,
+      "val_MCC": 0.9218
+    },
+    "CIDDS_ctx_s2::GMM_ben": {
+      "dataset": "CIDDS_ctx",
+      "seed": 2,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm8_ben_grp",
+        "gmm32_ben_grp",
+        "gmmdiag_ben_grp"
+      ],
+      "selected_method": "gmm_ben_grp",
+      "val_F1": 0.9791,
+      "val_MCC": 0.9748
+    },
+    "CIDDS_ctx_s2::KDE_ben": {
+      "dataset": "CIDDS_ctx",
+      "seed": 2,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_flow",
+        "kde_ben_grp",
+        "kde05_ben_grp",
+        "kde20_ben_grp"
+      ],
+      "selected_method": "kde_ben_flow",
+      "val_F1": 0.9698,
+      "val_MCC": 0.9635
+    },
+    "CIDDS_ctx_s2::SLAD_static": {
+      "dataset": "CIDDS_ctx",
+      "seed": 2,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c40",
+        "slad_h256",
+        "slad_h64",
+        "slad",
+        "slad_c10"
+      ],
+      "selected_method": "slad_c40",
+      "val_F1": 0.9676,
+      "val_MCC": 0.9608
+    },
+    "CIDDS_ctx_s2::SLAD_ben": {
+      "dataset": "CIDDS_ctx",
+      "seed": 2,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.9618,
+      "val_MCC": 0.9542
+    },
+    "CIDDS_ctx_s3::ERNP_grp": {
+      "dataset": "CIDDS_ctx",
+      "seed": 3,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_eps2_K5A",
+        "sens_rho0.5_K5A",
+        "sens_K10_A",
+        "sens_K3_A",
+        "sens_K2_A",
+        "sens_K1_A",
+        "sens_rho0.1_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_mass0.5_K5A",
+        "sens_mass2_K5A",
+        "sens_eps0.5_K5A",
+        "sens_rho0.2_K5A",
+        "sens_mass0.25_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9827,
+      "val_MCC": 0.9791
+    },
+    "CIDDS_ctx_s3::ERNP_strict200": {
+      "dataset": "CIDDS_ctx",
+      "seed": 3,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_F200_K5A",
+        "ernp_topal_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9738,
+      "val_MCC": 0.9683
+    },
+    "CIDDS_ctx_s3::SSF_daily": {
+      "dataset": "CIDDS_ctx",
+      "seed": 3,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal_mm"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9842,
+      "val_MCC": 0.9809
+    },
+    "CIDDS_ctx_s3::OWAD": {
+      "dataset": "CIDDS_ctx",
+      "seed": 3,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad_lr4",
+        "owad"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.9385,
+      "val_MCC": 0.9264
+    },
+    "CIDDS_ctx_s3::MemStream": {
+      "dataset": "CIDDS_ctx",
+      "seed": 3,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream",
+        "memstream_fn",
+        "memstream_rnd",
+        "memstream_rnd_q90",
+        "memstream_rnd_q50"
+      ],
+      "selected_method": "memstream",
+      "val_F1": 0.9691,
+      "val_MCC": 0.9627
+    },
+    "CIDDS_ctx_s3::CADE": {
+      "dataset": "CIDDS_ctx",
+      "seed": 3,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.9531,
+      "val_MCC": 0.9438
+    },
+    "CIDDS_ctx_s3::Trident_static": {
+      "dataset": "CIDDS_ctx",
+      "seed": 3,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.5723,
+      "val_MCC": 0.5245
+    },
+    "CIDDS_ctx_s3::Trident_all": {
+      "dataset": "CIDDS_ctx",
+      "seed": 3,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_t1",
+        "trident_adapt"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.5723,
+      "val_MCC": 0.5245
+    },
+    "CIDDS_ctx_s3::GMM_ben": {
+      "dataset": "CIDDS_ctx",
+      "seed": 3,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm_ben_flow",
+        "gmm8_ben_grp",
+        "gmm_ben_grp",
+        "gmm32_ben_grp",
+        "gmmdiag_ben_grp"
+      ],
+      "selected_method": "gmm_ben_flow",
+      "val_F1": 0.9786,
+      "val_MCC": 0.9741
+    },
+    "CIDDS_ctx_s3::KDE_ben": {
+      "dataset": "CIDDS_ctx",
+      "seed": 3,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde05_ben_grp",
+        "kde_ben_flow",
+        "kde_ben_grp",
+        "kde20_ben_grp"
+      ],
+      "selected_method": "kde05_ben_grp",
+      "val_F1": 0.9729,
+      "val_MCC": 0.9672
+    },
+    "CIDDS_ctx_s3::SLAD_static": {
+      "dataset": "CIDDS_ctx",
+      "seed": 3,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad",
+        "slad_c40",
+        "slad_h64",
+        "slad_c10",
+        "slad_h256"
+      ],
+      "selected_method": "slad",
+      "val_F1": 0.9715,
+      "val_MCC": 0.9656
+    },
+    "CIDDS_ctx_s3::SLAD_ben": {
+      "dataset": "CIDDS_ctx",
+      "seed": 3,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_flow",
+        "slad_ben_grp"
+      ],
+      "selected_method": "slad_ben_flow",
+      "val_F1": 0.9691,
+      "val_MCC": 0.9627
+    },
+    "CIDDS_ctx_s4::ERNP_grp": {
+      "dataset": "CIDDS_ctx",
+      "seed": 4,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_rho0.2_K5A",
+        "sens_eps2_K5A",
+        "sens_rho0.5_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_eps0.5_K5A",
+        "sens_mass0.25_K5A",
+        "sens_K10_A",
+        "sens_mass2_K5A",
+        "sens_rho0.1_K5A",
+        "sens_mass0.5_K5A",
+        "sens_K3_A",
+        "sens_K1_A",
+        "sens_K2_A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9838,
+      "val_MCC": 0.9805
+    },
+    "CIDDS_ctx_s4::ERNP_strict200": {
+      "dataset": "CIDDS_ctx",
+      "seed": 4,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "ernp_topal_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_F200_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.977,
+      "val_MCC": 0.9723
+    },
+    "CIDDS_ctx_s4::SSF_daily": {
+      "dataset": "CIDDS_ctx",
+      "seed": 4,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal_mm"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9863,
+      "val_MCC": 0.9834
+    },
+    "CIDDS_ctx_s4::OWAD": {
+      "dataset": "CIDDS_ctx",
+      "seed": 4,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad_lr4",
+        "owad"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.9357,
+      "val_MCC": 0.9229
+    },
+    "CIDDS_ctx_s4::MemStream": {
+      "dataset": "CIDDS_ctx",
+      "seed": 4,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_fn",
+        "memstream",
+        "memstream_rnd",
+        "memstream_rnd_q90",
+        "memstream_rnd_q50"
+      ],
+      "selected_method": "memstream_fn",
+      "val_F1": 0.9751,
+      "val_MCC": 0.9699
+    },
+    "CIDDS_ctx_s4::CADE": {
+      "dataset": "CIDDS_ctx",
+      "seed": 4,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.9669,
+      "val_MCC": 0.9602
+    },
+    "CIDDS_ctx_s4::Trident_static": {
+      "dataset": "CIDDS_ctx",
+      "seed": 4,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.931,
+      "val_MCC": 0.9173
+    },
+    "CIDDS_ctx_s4::Trident_all": {
+      "dataset": "CIDDS_ctx",
+      "seed": 4,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident_t1",
+        "trident",
+        "trident_adapt"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.931,
+      "val_MCC": 0.9173
+    },
+    "CIDDS_ctx_s4::GMM_ben": {
+      "dataset": "CIDDS_ctx",
+      "seed": 4,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm8_ben_grp",
+        "gmm32_ben_grp",
+        "gmm_ben_flow",
+        "gmm_ben_grp",
+        "gmmdiag_ben_grp"
+      ],
+      "selected_method": "gmm8_ben_grp",
+      "val_F1": 0.9777,
+      "val_MCC": 0.9731
+    },
+    "CIDDS_ctx_s4::KDE_ben": {
+      "dataset": "CIDDS_ctx",
+      "seed": 4,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_flow",
+        "kde05_ben_grp",
+        "kde_ben_grp",
+        "kde20_ben_grp"
+      ],
+      "selected_method": "kde_ben_flow",
+      "val_F1": 0.9726,
+      "val_MCC": 0.9669
+    },
+    "CIDDS_ctx_s4::SLAD_static": {
+      "dataset": "CIDDS_ctx",
+      "seed": 4,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c40",
+        "slad_h256",
+        "slad",
+        "slad_c10",
+        "slad_h64"
+      ],
+      "selected_method": "slad_c40",
+      "val_F1": 0.9726,
+      "val_MCC": 0.9669
+    },
+    "CIDDS_ctx_s4::SLAD_ben": {
+      "dataset": "CIDDS_ctx",
+      "seed": 4,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_flow",
+        "slad_ben_grp"
+      ],
+      "selected_method": "slad_ben_flow",
+      "val_F1": 0.9565,
+      "val_MCC": 0.9478
+    },
+    "ToN_ctx::ERNP_grp": {
+      "dataset": "ToN_ctx",
+      "seed": 0,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_mass0.5_K5A",
+        "sens_rho0.1_K5A",
+        "sens_rho0.5_K5A",
+        "sens_mass2_K5A",
+        "sens_K1_A",
+        "sens_eps2_K5A",
+        "sens_K10_A",
+        "sens_mass0.25_K5A",
+        "sens_K3_A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_rho0.2_K5A",
+        "sens_eps0.5_K5A",
+        "sens_K2_A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.5943,
+      "val_MCC": 0.0188
+    },
+    "ToN_ctx::ERNP_strict200": {
+      "dataset": "ToN_ctx",
+      "seed": 0,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "ernp_topal_K5A",
+        "ernp_F200_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.4899,
+      "val_MCC": 0.0719
+    },
+    "ToN_ctx::SSF_daily": {
+      "dataset": "ToN_ctx",
+      "seed": 0,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal",
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm"
+      ],
+      "selected_method": "ssf_causal_mm_W20000_Bday",
+      "val_F1": 0.7238,
+      "val_MCC": 0.6363
+    },
+    "ToN_ctx::OWAD": {
+      "dataset": "ToN_ctx",
+      "seed": 0,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad",
+        "owad_lr4",
+        "owad_lr3"
+      ],
+      "selected_method": "owad",
+      "val_F1": 0.3421,
+      "val_MCC": 0.2387
+    },
+    "ToN_ctx::MemStream": {
+      "dataset": "ToN_ctx",
+      "seed": 0,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd",
+        "memstream_rnd_q50",
+        "memstream_rnd_q90",
+        "memstream_fn",
+        "memstream"
+      ],
+      "selected_method": "memstream_rnd",
+      "val_F1": 0.4529,
+      "val_MCC": -0.3419
+    },
+    "ToN_ctx::CADE": {
+      "dataset": "ToN_ctx",
+      "seed": 0,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.2769,
+      "val_MCC": 0.3021
+    },
+    "ToN_ctx::Trident_static": {
+      "dataset": "ToN_ctx",
+      "seed": 0,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6352,
+      "val_MCC": 0.0
+    },
+    "ToN_ctx::Trident_all": {
+      "dataset": "ToN_ctx",
+      "seed": 0,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_t1",
+        "trident_adapt"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6352,
+      "val_MCC": 0.0
+    },
+    "ToN_ctx::GMM_ben": {
+      "dataset": "ToN_ctx",
+      "seed": 0,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmmdiag_ben_grp",
+        "gmm8_ben_grp",
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm32_ben_grp"
+      ],
+      "selected_method": "gmmdiag_ben_grp",
+      "val_F1": 0.7134,
+      "val_MCC": 0.4051
+    },
+    "ToN_ctx::KDE_ben": {
+      "dataset": "ToN_ctx",
+      "seed": 0,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_flow",
+        "kde20_ben_grp",
+        "kde05_ben_grp",
+        "kde_ben_grp"
+      ],
+      "selected_method": "kde_ben_flow",
+      "val_F1": 0.5593,
+      "val_MCC": -0.1431
+    },
+    "ToN_ctx::SLAD_static": {
+      "dataset": "ToN_ctx",
+      "seed": 0,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c40",
+        "slad_c10",
+        "slad",
+        "slad_h64",
+        "slad_h256"
+      ],
+      "selected_method": "slad_c40",
+      "val_F1": 0.5639,
+      "val_MCC": -0.1659
+    },
+    "ToN_ctx::SLAD_ben": {
+      "dataset": "ToN_ctx",
+      "seed": 0,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_flow",
+        "slad_ben_grp"
+      ],
+      "selected_method": "slad_ben_flow",
+      "val_F1": 0.5375,
+      "val_MCC": -0.213
+    },
+    "ToN_ctx_s1::ERNP_grp": {
+      "dataset": "ToN_ctx",
+      "seed": 1,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_K10_A",
+        "sens_K2_A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_rho0.5_K5A",
+        "sens_rho0.1_K5A",
+        "sens_eps2_K5A",
+        "sens_mass2_K5A",
+        "sens_mass0.5_K5A",
+        "sens_eps0.5_K5A",
+        "sens_K3_A",
+        "sens_mass0.25_K5A",
+        "sens_K1_A",
+        "sens_rho0.2_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.5488,
+      "val_MCC": -0.0644
+    },
+    "ToN_ctx_s1::ERNP_strict200": {
+      "dataset": "ToN_ctx",
+      "seed": 1,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_F200_K5A",
+        "ernp_topal_K5A",
+        "ernp_B25_S200_K5A",
+        "ernp_uncert_K5A",
+        "abl_evid_rep_K5A"
+      ],
+      "selected_method": "ernp_F200_K5A",
+      "val_F1": 0.4217,
+      "val_MCC": 0.075
+    },
+    "ToN_ctx_s1::SSF_daily": {
+      "dataset": "ToN_ctx",
+      "seed": 1,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50",
+        "ssf_causal",
+        "ssf_causal_mm_W20000_Bday"
+      ],
+      "selected_method": "ssf_causal_mm",
+      "val_F1": 0.7882,
+      "val_MCC": 0.6407
+    },
+    "ToN_ctx_s1::OWAD": {
+      "dataset": "ToN_ctx",
+      "seed": 1,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad",
+        "owad_lr4",
+        "owad_lr3"
+      ],
+      "selected_method": "owad",
+      "val_F1": 0.3304,
+      "val_MCC": 0.2299
+    },
+    "ToN_ctx_s1::MemStream": {
+      "dataset": "ToN_ctx",
+      "seed": 1,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd_q50",
+        "memstream_rnd",
+        "memstream_rnd_q90",
+        "memstream_fn",
+        "memstream"
+      ],
+      "selected_method": "memstream_rnd_q50",
+      "val_F1": 0.4398,
+      "val_MCC": -0.3385
+    },
+    "ToN_ctx_s1::CADE": {
+      "dataset": "ToN_ctx",
+      "seed": 1,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade",
+        "cade_t1"
+      ],
+      "selected_method": "cade",
+      "val_F1": 0.1316,
+      "val_MCC": -0.5046
+    },
+    "ToN_ctx_s1::Trident_static": {
+      "dataset": "ToN_ctx",
+      "seed": 1,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6345,
+      "val_MCC": -0.004
+    },
+    "ToN_ctx_s1::Trident_all": {
+      "dataset": "ToN_ctx",
+      "seed": 1,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_t1",
+        "trident_adapt"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6345,
+      "val_MCC": -0.004
+    },
+    "ToN_ctx_s1::GMM_ben": {
+      "dataset": "ToN_ctx",
+      "seed": 1,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmmdiag_ben_grp",
+        "gmm_ben_flow",
+        "gmm8_ben_grp",
+        "gmm_ben_grp",
+        "gmm32_ben_grp"
+      ],
+      "selected_method": "gmmdiag_ben_grp",
+      "val_F1": 0.6156,
+      "val_MCC": 0.1044
+    },
+    "ToN_ctx_s1::KDE_ben": {
+      "dataset": "ToN_ctx",
+      "seed": 1,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_grp",
+        "kde20_ben_grp",
+        "kde05_ben_grp",
+        "kde_ben_flow"
+      ],
+      "selected_method": "kde_ben_grp",
+      "val_F1": 0.4661,
+      "val_MCC": -0.3716
+    },
+    "ToN_ctx_s1::SLAD_static": {
+      "dataset": "ToN_ctx",
+      "seed": 1,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c10",
+        "slad_h64",
+        "slad_h256",
+        "slad_c40",
+        "slad"
+      ],
+      "selected_method": "slad_c10",
+      "val_F1": 0.5661,
+      "val_MCC": -0.1181
+    },
+    "ToN_ctx_s1::SLAD_ben": {
+      "dataset": "ToN_ctx",
+      "seed": 1,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.5232,
+      "val_MCC": -0.2673
+    },
+    "ToN_ctx_s2::ERNP_grp": {
+      "dataset": "ToN_ctx",
+      "seed": 2,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_K1_A",
+        "sens_rho0.2_K5A",
+        "sens_eps0.5_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_mass2_K5A",
+        "sens_eps2_K5A",
+        "sens_rho0.5_K5A",
+        "sens_rho0.1_K5A",
+        "sens_K10_A",
+        "sens_K2_A",
+        "sens_mass0.25_K5A",
+        "sens_K3_A",
+        "sens_mass0.5_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.501,
+      "val_MCC": -0.143
+    },
+    "ToN_ctx_s2::ERNP_strict200": {
+      "dataset": "ToN_ctx",
+      "seed": 2,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_F200_K5A",
+        "ernp_uncert_K5A",
+        "ernp_B25_S200_K5A",
+        "ernp_topal_K5A",
+        "abl_evid_rep_K5A"
+      ],
+      "selected_method": "ernp_F200_K5A",
+      "val_F1": 0.306,
+      "val_MCC": -0.106
+    },
+    "ToN_ctx_s2::SSF_daily": {
+      "dataset": "ToN_ctx",
+      "seed": 2,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm",
+        "ssf_causal",
+        "ssf_causal_mm_W20000_Bday"
+      ],
+      "selected_method": "ssf_causal_mm_E50",
+      "val_F1": 0.7467,
+      "val_MCC": 0.5232
+    },
+    "ToN_ctx_s2::OWAD": {
+      "dataset": "ToN_ctx",
+      "seed": 2,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad",
+        "owad_lr4",
+        "owad_lr3"
+      ],
+      "selected_method": "owad",
+      "val_F1": 0.3192,
+      "val_MCC": 0.2207
+    },
+    "ToN_ctx_s2::MemStream": {
+      "dataset": "ToN_ctx",
+      "seed": 2,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd_q90",
+        "memstream_rnd",
+        "memstream_rnd_q50",
+        "memstream",
+        "memstream_fn"
+      ],
+      "selected_method": "memstream_rnd_q90",
+      "val_F1": 0.2507,
+      "val_MCC": -0.6015
+    },
+    "ToN_ctx_s2::CADE": {
+      "dataset": "ToN_ctx",
+      "seed": 2,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade",
+        "cade_t1"
+      ],
+      "selected_method": "cade",
+      "val_F1": 0.541,
+      "val_MCC": -0.0485
+    },
+    "ToN_ctx_s2::Trident_static": {
+      "dataset": "ToN_ctx",
+      "seed": 2,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6379,
+      "val_MCC": -0.0089
+    },
+    "ToN_ctx_s2::Trident_all": {
+      "dataset": "ToN_ctx",
+      "seed": 2,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_t1",
+        "trident_adapt"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6379,
+      "val_MCC": -0.0089
+    },
+    "ToN_ctx_s2::GMM_ben": {
+      "dataset": "ToN_ctx",
+      "seed": 2,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm32_ben_grp",
+        "gmm_ben_flow",
+        "gmmdiag_ben_grp",
+        "gmm_ben_grp",
+        "gmm8_ben_grp"
+      ],
+      "selected_method": "gmm32_ben_grp",
+      "val_F1": 0.6409,
+      "val_MCC": 0.1063
+    },
+    "ToN_ctx_s2::KDE_ben": {
+      "dataset": "ToN_ctx",
+      "seed": 2,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde20_ben_grp",
+        "kde_ben_flow",
+        "kde05_ben_grp",
+        "kde_ben_grp"
+      ],
+      "selected_method": "kde20_ben_grp",
+      "val_F1": 0.5225,
+      "val_MCC": -0.2629
+    },
+    "ToN_ctx_s2::SLAD_static": {
+      "dataset": "ToN_ctx",
+      "seed": 2,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c40",
+        "slad",
+        "slad_h64",
+        "slad_c10",
+        "slad_h256"
+      ],
+      "selected_method": "slad_c40",
+      "val_F1": 0.5478,
+      "val_MCC": -0.1922
+    },
+    "ToN_ctx_s2::SLAD_ben": {
+      "dataset": "ToN_ctx",
+      "seed": 2,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_flow",
+        "slad_ben_grp"
+      ],
+      "selected_method": "slad_ben_flow",
+      "val_F1": 0.5385,
+      "val_MCC": -0.2503
+    },
+    "ToN_ctx_s3::ERNP_grp": {
+      "dataset": "ToN_ctx",
+      "seed": 3,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_rho0.1_K5A",
+        "sens_rho0.5_K5A",
+        "sens_K1_A",
+        "sens_mass2_K5A",
+        "sens_K10_A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_K2_A",
+        "sens_eps2_K5A",
+        "sens_mass0.5_K5A",
+        "sens_eps0.5_K5A",
+        "sens_mass0.25_K5A",
+        "sens_K3_A",
+        "sens_rho0.2_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.6,
+      "val_MCC": 0.0558
+    },
+    "ToN_ctx_s3::ERNP_strict200": {
+      "dataset": "ToN_ctx",
+      "seed": 3,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_B25_S200_K5A",
+        "ernp_F200_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.3374,
+      "val_MCC": -0.044
+    },
+    "ToN_ctx_s3::SSF_daily": {
+      "dataset": "ToN_ctx",
+      "seed": 3,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal"
+      ],
+      "selected_method": "ssf_causal_mm",
+      "val_F1": 0.6788,
+      "val_MCC": 0.2773
+    },
+    "ToN_ctx_s3::OWAD": {
+      "dataset": "ToN_ctx",
+      "seed": 3,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad",
+        "owad_lr4",
+        "owad_lr3"
+      ],
+      "selected_method": "owad",
+      "val_F1": 0.3547,
+      "val_MCC": 0.252
+    },
+    "ToN_ctx_s3::MemStream": {
+      "dataset": "ToN_ctx",
+      "seed": 3,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd_q90",
+        "memstream_rnd_q50",
+        "memstream_rnd",
+        "memstream",
+        "memstream_fn"
+      ],
+      "selected_method": "memstream_rnd_q90",
+      "val_F1": 0.158,
+      "val_MCC": -0.6855
+    },
+    "ToN_ctx_s3::CADE": {
+      "dataset": "ToN_ctx",
+      "seed": 3,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade",
+        "cade_t1"
+      ],
+      "selected_method": "cade",
+      "val_F1": 0.4914,
+      "val_MCC": -0.0078
+    },
+    "ToN_ctx_s3::Trident_static": {
+      "dataset": "ToN_ctx",
+      "seed": 3,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6401,
+      "val_MCC": 0.0
+    },
+    "ToN_ctx_s3::Trident_all": {
+      "dataset": "ToN_ctx",
+      "seed": 3,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_t1",
+        "trident_adapt"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6401,
+      "val_MCC": 0.0
+    },
+    "ToN_ctx_s3::GMM_ben": {
+      "dataset": "ToN_ctx",
+      "seed": 3,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm_ben_flow",
+        "gmm_ben_grp",
+        "gmm8_ben_grp",
+        "gmm32_ben_grp",
+        "gmmdiag_ben_grp"
+      ],
+      "selected_method": "gmm_ben_flow",
+      "val_F1": 0.6371,
+      "val_MCC": 0.0721
+    },
+    "ToN_ctx_s3::KDE_ben": {
+      "dataset": "ToN_ctx",
+      "seed": 3,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde05_ben_grp",
+        "kde_ben_grp",
+        "kde_ben_flow",
+        "kde20_ben_grp"
+      ],
+      "selected_method": "kde05_ben_grp",
+      "val_F1": 0.4708,
+      "val_MCC": -0.3562
+    },
+    "ToN_ctx_s3::SLAD_static": {
+      "dataset": "ToN_ctx",
+      "seed": 3,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c40",
+        "slad",
+        "slad_h256",
+        "slad_h64",
+        "slad_c10"
+      ],
+      "selected_method": "slad_c40",
+      "val_F1": 0.5612,
+      "val_MCC": -0.1724
+    },
+    "ToN_ctx_s3::SLAD_ben": {
+      "dataset": "ToN_ctx",
+      "seed": 3,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.5822,
+      "val_MCC": -0.092
+    },
+    "ToN_ctx_s4::ERNP_grp": {
+      "dataset": "ToN_ctx",
+      "seed": 4,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_mass2_K5A",
+        "sens_rho0.2_K5A",
+        "sens_K3_A",
+        "sens_mass0.5_K5A",
+        "sens_K10_A",
+        "sens_rho0.1_K5A",
+        "sens_mass0.25_K5A",
+        "sens_eps0.5_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_rho0.5_K5A",
+        "sens_K2_A",
+        "sens_K1_A",
+        "sens_eps2_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.5646,
+      "val_MCC": -0.0643
+    },
+    "ToN_ctx_s4::ERNP_strict200": {
+      "dataset": "ToN_ctx",
+      "seed": 4,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_topal_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_F200_K5A",
+        "ernp_B25_S200_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_topal_K5A",
+      "val_F1": 0.3089,
+      "val_MCC": -0.159
+    },
+    "ToN_ctx_s4::SSF_daily": {
+      "dataset": "ToN_ctx",
+      "seed": 4,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm",
+        "ssf_causal",
+        "ssf_causal_mm_W20000_Bday"
+      ],
+      "selected_method": "ssf_causal_mm_E50",
+      "val_F1": 0.786,
+      "val_MCC": 0.6095
+    },
+    "ToN_ctx_s4::OWAD": {
+      "dataset": "ToN_ctx",
+      "seed": 4,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad",
+        "owad_lr4",
+        "owad_lr3"
+      ],
+      "selected_method": "owad",
+      "val_F1": 0.3417,
+      "val_MCC": 0.2423
+    },
+    "ToN_ctx_s4::MemStream": {
+      "dataset": "ToN_ctx",
+      "seed": 4,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd_q90",
+        "memstream_rnd_q50",
+        "memstream_rnd",
+        "memstream",
+        "memstream_fn"
+      ],
+      "selected_method": "memstream_rnd_q90",
+      "val_F1": 0.2242,
+      "val_MCC": -0.6299
+    },
+    "ToN_ctx_s4::CADE": {
+      "dataset": "ToN_ctx",
+      "seed": 4,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade",
+        "cade_t1"
+      ],
+      "selected_method": "cade",
+      "val_F1": 0.3899,
+      "val_MCC": -0.1955
+    },
+    "ToN_ctx_s4::Trident_static": {
+      "dataset": "ToN_ctx",
+      "seed": 4,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6339,
+      "val_MCC": 0.0012
+    },
+    "ToN_ctx_s4::Trident_all": {
+      "dataset": "ToN_ctx",
+      "seed": 4,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_t1",
+        "trident_adapt"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6339,
+      "val_MCC": 0.0012
+    },
+    "ToN_ctx_s4::GMM_ben": {
+      "dataset": "ToN_ctx",
+      "seed": 4,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm32_ben_grp",
+        "gmm8_ben_grp",
+        "gmmdiag_ben_grp"
+      ],
+      "selected_method": "gmm_ben_grp",
+      "val_F1": 0.6543,
+      "val_MCC": 0.2069
+    },
+    "ToN_ctx_s4::KDE_ben": {
+      "dataset": "ToN_ctx",
+      "seed": 4,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_grp",
+        "kde05_ben_grp",
+        "kde20_ben_grp",
+        "kde_ben_flow"
+      ],
+      "selected_method": "kde_ben_grp",
+      "val_F1": 0.5644,
+      "val_MCC": -0.111
+    },
+    "ToN_ctx_s4::SLAD_static": {
+      "dataset": "ToN_ctx",
+      "seed": 4,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_h64",
+        "slad_c40",
+        "slad_h256",
+        "slad_c10",
+        "slad"
+      ],
+      "selected_method": "slad_h64",
+      "val_F1": 0.4819,
+      "val_MCC": -0.2714
+    },
+    "ToN_ctx_s4::SLAD_ben": {
+      "dataset": "ToN_ctx",
+      "seed": 4,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.3888,
+      "val_MCC": -0.4904
+    },
+    "CIC17::ERNP_grp": {
+      "dataset": "CIC17",
+      "seed": 0,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_mass0.25_K5A",
+        "sens_K3_A",
+        "sens_K1_A",
+        "sens_K2_A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_eps0.5_K5A",
+        "sens_eps2_K5A",
+        "sens_rule_post_K5A",
+        "sens_K10_A",
+        "sens_mass0.5_K5A",
+        "sens_rho0.2_K5A",
+        "sens_rho0.1_K5A",
+        "sens_mass2_K5A",
+        "sens_rho0.5_K5A"
+      ],
+      "selected_method": "sens_mass0.25_K5A",
+      "val_F1": 0.9395,
+      "val_MCC": 0.9253
+    },
+    "CIC17::ERNP_strict200": {
+      "dataset": "CIC17",
+      "seed": 0,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_F200_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_F200_K5A",
+      "val_F1": 0.936,
+      "val_MCC": 0.9214
+    },
+    "CIC17::SSF_daily": {
+      "dataset": "CIC17",
+      "seed": 0,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal",
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50"
+      ],
+      "selected_method": "ssf_causal_mm_W20000_Bday",
+      "val_F1": 0.342,
+      "val_MCC": 0.4126
+    },
+    "CIC17::OWAD": {
+      "dataset": "CIC17",
+      "seed": 0,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad_lr4",
+        "owad"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.9375,
+      "val_MCC": 0.9221
+    },
+    "CIC17::MemStream": {
+      "dataset": "CIC17",
+      "seed": 0,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd_q90",
+        "memstream_rnd",
+        "memstream_rnd_q50",
+        "memstream",
+        "memstream_fn"
+      ],
+      "selected_method": "memstream_rnd_q90",
+      "val_F1": 0.9156,
+      "val_MCC": 0.8961
+    },
+    "CIC17::CADE": {
+      "dataset": "CIC17",
+      "seed": 0,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.96,
+      "val_MCC": 0.9501
+    },
+    "CIC17::Trident_static": {
+      "dataset": "CIC17",
+      "seed": 0,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.774,
+      "val_MCC": 0.7409
+    },
+    "CIC17::Trident_all": {
+      "dataset": "CIC17",
+      "seed": 0,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident_t1",
+        "trident_adapt",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.774,
+      "val_MCC": 0.7409
+    },
+    "CIC17::GMM_ben": {
+      "dataset": "CIC17",
+      "seed": 0,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm32_ben_grp",
+        "gmm8_ben_grp",
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmmdiag_ben_grp"
+      ],
+      "selected_method": "gmm32_ben_grp",
+      "val_F1": 0.9688,
+      "val_MCC": 0.9612
+    },
+    "CIC17::KDE_ben": {
+      "dataset": "CIC17",
+      "seed": 0,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde20_ben_grp",
+        "kde_ben_grp",
+        "kde_ben_flow",
+        "kde05_ben_grp"
+      ],
+      "selected_method": "kde20_ben_grp",
+      "val_F1": 0.9684,
+      "val_MCC": 0.9607
+    },
+    "CIC17::SLAD_static": {
+      "dataset": "CIC17",
+      "seed": 0,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c10",
+        "slad_c40",
+        "slad",
+        "slad_h256",
+        "slad_h64"
+      ],
+      "selected_method": "slad_c10",
+      "val_F1": 0.9691,
+      "val_MCC": 0.9616
+    },
+    "CIC17::SLAD_ben": {
+      "dataset": "CIC17",
+      "seed": 0,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.9433,
+      "val_MCC": 0.9291
+    },
+    "CIC17_s1::ERNP_grp": {
+      "dataset": "CIC17",
+      "seed": 1,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_mass0.25_K5A",
+        "sens_rho0.2_K5A",
+        "sens_mass0.5_K5A",
+        "sens_K2_A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_eps0.5_K5A",
+        "sens_eps2_K5A",
+        "sens_K10_A",
+        "sens_rho0.1_K5A",
+        "sens_K3_A",
+        "sens_mass2_K5A",
+        "sens_rho0.5_K5A",
+        "sens_rule_post_K5A",
+        "sens_K1_A"
+      ],
+      "selected_method": "sens_mass0.25_K5A",
+      "val_F1": 0.9464,
+      "val_MCC": 0.9338
+    },
+    "CIC17_s1::ERNP_strict200": {
+      "dataset": "CIC17",
+      "seed": 1,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_F200_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_F200_K5A",
+      "val_F1": 0.9353,
+      "val_MCC": 0.9205
+    },
+    "CIC17_s1::SSF_daily": {
+      "dataset": "CIC17",
+      "seed": 1,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.0239,
+      "val_MCC": 0.0974
+    },
+    "CIC17_s1::OWAD": {
+      "dataset": "CIC17",
+      "seed": 1,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad_lr4",
+        "owad"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.941,
+      "val_MCC": 0.9263
+    },
+    "CIC17_s1::MemStream": {
+      "dataset": "CIC17",
+      "seed": 1,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream",
+        "memstream_fn",
+        "memstream_rnd_q90",
+        "memstream_rnd_q50",
+        "memstream_rnd"
+      ],
+      "selected_method": "memstream",
+      "val_F1": 0.96,
+      "val_MCC": 0.9503
+    },
+    "CIC17_s1::CADE": {
+      "dataset": "CIC17",
+      "seed": 1,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade",
+        "cade_t1"
+      ],
+      "selected_method": "cade",
+      "val_F1": 0.8579,
+      "val_MCC": 0.8294
+    },
+    "CIC17_s1::Trident_static": {
+      "dataset": "CIC17",
+      "seed": 1,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.761,
+      "val_MCC": 0.7193
+    },
+    "CIC17_s1::Trident_all": {
+      "dataset": "CIC17",
+      "seed": 1,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_t1",
+        "trident_adapt"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.761,
+      "val_MCC": 0.7193
+    },
+    "CIC17_s1::GMM_ben": {
+      "dataset": "CIC17",
+      "seed": 1,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm32_ben_grp",
+        "gmm8_ben_grp",
+        "gmmdiag_ben_grp"
+      ],
+      "selected_method": "gmm_ben_grp",
+      "val_F1": 0.9665,
+      "val_MCC": 0.9584
+    },
+    "CIC17_s1::KDE_ben": {
+      "dataset": "CIC17",
+      "seed": 1,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_grp",
+        "kde_ben_flow",
+        "kde05_ben_grp",
+        "kde20_ben_grp"
+      ],
+      "selected_method": "kde_ben_grp",
+      "val_F1": 0.9675,
+      "val_MCC": 0.9597
+    },
+    "CIC17_s1::SLAD_static": {
+      "dataset": "CIC17",
+      "seed": 1,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c40",
+        "slad",
+        "slad_h64",
+        "slad_c10",
+        "slad_h256"
+      ],
+      "selected_method": "slad_c40",
+      "val_F1": 0.9671,
+      "val_MCC": 0.9592
+    },
+    "CIC17_s1::SLAD_ben": {
+      "dataset": "CIC17",
+      "seed": 1,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.9628,
+      "val_MCC": 0.9539
+    },
+    "CIC17_s2::ERNP_grp": {
+      "dataset": "CIC17",
+      "seed": 2,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rho0.5_K5A",
+        "sens_mass0.25_K5A",
+        "sens_K10_A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_eps0.5_K5A",
+        "sens_eps2_K5A",
+        "sens_mass0.5_K5A",
+        "sens_K3_A",
+        "sens_K2_A",
+        "sens_rule_post_K5A",
+        "sens_rho0.2_K5A",
+        "sens_rho0.1_K5A",
+        "sens_K1_A",
+        "sens_mass2_K5A"
+      ],
+      "selected_method": "sens_rho0.5_K5A",
+      "val_F1": 0.9438,
+      "val_MCC": 0.9306
+    },
+    "CIC17_s2::ERNP_strict200": {
+      "dataset": "CIC17",
+      "seed": 2,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_F200_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_F200_K5A",
+      "val_F1": 0.9404,
+      "val_MCC": 0.9268
+    },
+    "CIC17_s2::SSF_daily": {
+      "dataset": "CIC17",
+      "seed": 2,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal",
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50"
+      ],
+      "selected_method": "ssf_causal_mm_W20000_Bday",
+      "val_F1": 0.2881,
+      "val_MCC": 0.3731
+    },
+    "CIC17_s2::OWAD": {
+      "dataset": "CIC17",
+      "seed": 2,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad_lr4",
+        "owad"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.9387,
+      "val_MCC": 0.9237
+    },
+    "CIC17_s2::MemStream": {
+      "dataset": "CIC17",
+      "seed": 2,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd",
+        "memstream_rnd_q90",
+        "memstream",
+        "memstream_fn",
+        "memstream_rnd_q50"
+      ],
+      "selected_method": "memstream_rnd",
+      "val_F1": 0.9513,
+      "val_MCC": 0.9391
+    },
+    "CIC17_s2::CADE": {
+      "dataset": "CIC17",
+      "seed": 2,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade",
+        "cade_t1"
+      ],
+      "selected_method": "cade",
+      "val_F1": 0.9258,
+      "val_MCC": 0.9091
+    },
+    "CIC17_s2::Trident_static": {
+      "dataset": "CIC17",
+      "seed": 2,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.9515,
+      "val_MCC": 0.9393
+    },
+    "CIC17_s2::Trident_all": {
+      "dataset": "CIC17",
+      "seed": 2,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident_t1",
+        "trident_adapt",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.9515,
+      "val_MCC": 0.9393
+    },
+    "CIC17_s2::GMM_ben": {
+      "dataset": "CIC17",
+      "seed": 2,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm32_ben_grp",
+        "gmmdiag_ben_grp",
+        "gmm8_ben_grp"
+      ],
+      "selected_method": "gmm_ben_grp",
+      "val_F1": 0.968,
+      "val_MCC": 0.9603
+    },
+    "CIC17_s2::KDE_ben": {
+      "dataset": "CIC17",
+      "seed": 2,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde20_ben_grp",
+        "kde_ben_grp",
+        "kde_ben_flow",
+        "kde05_ben_grp"
+      ],
+      "selected_method": "kde20_ben_grp",
+      "val_F1": 0.9688,
+      "val_MCC": 0.9612
+    },
+    "CIC17_s2::SLAD_static": {
+      "dataset": "CIC17",
+      "seed": 2,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c40",
+        "slad",
+        "slad_h64",
+        "slad_c10",
+        "slad_h256"
+      ],
+      "selected_method": "slad_c40",
+      "val_F1": 0.9664,
+      "val_MCC": 0.9582
+    },
+    "CIC17_s2::SLAD_ben": {
+      "dataset": "CIC17",
+      "seed": 2,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.9653,
+      "val_MCC": 0.9568
+    },
+    "CIC17_s3::ERNP_grp": {
+      "dataset": "CIC17",
+      "seed": 3,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_mass0.5_K5A",
+        "sens_K3_A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_eps0.5_K5A",
+        "sens_eps2_K5A",
+        "sens_K10_A",
+        "sens_rho0.2_K5A",
+        "sens_K2_A",
+        "sens_rho0.1_K5A",
+        "sens_mass0.25_K5A",
+        "sens_mass2_K5A",
+        "sens_rho0.5_K5A",
+        "sens_K1_A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9474,
+      "val_MCC": 0.9354
+    },
+    "CIC17_s3::ERNP_strict200": {
+      "dataset": "CIC17",
+      "seed": 3,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_F200_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_F200_K5A",
+      "val_F1": 0.9295,
+      "val_MCC": 0.9138
+    },
+    "CIC17_s3::SSF_daily": {
+      "dataset": "CIC17",
+      "seed": 3,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal",
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50"
+      ],
+      "selected_method": "ssf_causal_mm_W20000_Bday",
+      "val_F1": 0.0537,
+      "val_MCC": 0.1479
+    },
+    "CIC17_s3::OWAD": {
+      "dataset": "CIC17",
+      "seed": 3,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad_lr4",
+        "owad"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.9074,
+      "val_MCC": 0.8859
+    },
+    "CIC17_s3::MemStream": {
+      "dataset": "CIC17",
+      "seed": 3,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd",
+        "memstream_rnd_q90",
+        "memstream_rnd_q50",
+        "memstream_fn",
+        "memstream"
+      ],
+      "selected_method": "memstream_rnd",
+      "val_F1": 0.9448,
+      "val_MCC": 0.9311
+    },
+    "CIC17_s3::CADE": {
+      "dataset": "CIC17",
+      "seed": 3,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.9371,
+      "val_MCC": 0.9212
+    },
+    "CIC17_s3::Trident_static": {
+      "dataset": "CIC17",
+      "seed": 3,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.9401,
+      "val_MCC": 0.9252
+    },
+    "CIC17_s3::Trident_all": {
+      "dataset": "CIC17",
+      "seed": 3,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident_t1",
+        "trident_adapt",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.9401,
+      "val_MCC": 0.9252
+    },
+    "CIC17_s3::GMM_ben": {
+      "dataset": "CIC17",
+      "seed": 3,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm32_ben_grp",
+        "gmmdiag_ben_grp",
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm8_ben_grp"
+      ],
+      "selected_method": "gmm32_ben_grp",
+      "val_F1": 0.9626,
+      "val_MCC": 0.9536
+    },
+    "CIC17_s3::KDE_ben": {
+      "dataset": "CIC17",
+      "seed": 3,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde05_ben_grp",
+        "kde20_ben_grp",
+        "kde_ben_grp",
+        "kde_ben_flow"
+      ],
+      "selected_method": "kde05_ben_grp",
+      "val_F1": 0.9672,
+      "val_MCC": 0.9595
+    },
+    "CIC17_s3::SLAD_static": {
+      "dataset": "CIC17",
+      "seed": 3,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad",
+        "slad_h64",
+        "slad_h256",
+        "slad_c40",
+        "slad_c10"
+      ],
+      "selected_method": "slad",
+      "val_F1": 0.9626,
+      "val_MCC": 0.9537
+    },
+    "CIC17_s3::SLAD_ben": {
+      "dataset": "CIC17",
+      "seed": 3,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.9626,
+      "val_MCC": 0.9537
+    },
+    "CIC17_s4::ERNP_grp": {
+      "dataset": "CIC17",
+      "seed": 4,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_mass0.25_K5A",
+        "sens_rho0.5_K5A",
+        "sens_mass0.5_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_eps0.5_K5A",
+        "sens_eps2_K5A",
+        "sens_K2_A",
+        "sens_K3_A",
+        "sens_K10_A",
+        "sens_rho0.2_K5A",
+        "sens_K1_A",
+        "sens_rho0.1_K5A",
+        "sens_mass2_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9551,
+      "val_MCC": 0.9443
+    },
+    "CIC17_s4::ERNP_strict200": {
+      "dataset": "CIC17",
+      "seed": 4,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_F200_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_F200_K5A",
+      "val_F1": 0.9309,
+      "val_MCC": 0.9154
+    },
+    "CIC17_s4::SSF_daily": {
+      "dataset": "CIC17",
+      "seed": 4,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal",
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50"
+      ],
+      "selected_method": "ssf_causal_mm_W20000_Bday",
+      "val_F1": 0.219,
+      "val_MCC": 0.3153
+    },
+    "CIC17_s4::OWAD": {
+      "dataset": "CIC17",
+      "seed": 4,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad_lr4",
+        "owad"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.9544,
+      "val_MCC": 0.9429
+    },
+    "CIC17_s4::MemStream": {
+      "dataset": "CIC17",
+      "seed": 4,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd",
+        "memstream_rnd_q90",
+        "memstream_fn",
+        "memstream",
+        "memstream_rnd_q50"
+      ],
+      "selected_method": "memstream_rnd",
+      "val_F1": 0.9478,
+      "val_MCC": 0.935
+    },
+    "CIC17_s4::CADE": {
+      "dataset": "CIC17",
+      "seed": 4,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade",
+        "cade_t1"
+      ],
+      "selected_method": "cade",
+      "val_F1": 0.8489,
+      "val_MCC": 0.8184
+    },
+    "CIC17_s4::Trident_static": {
+      "dataset": "CIC17",
+      "seed": 4,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.8584,
+      "val_MCC": 0.8299
+    },
+    "CIC17_s4::Trident_all": {
+      "dataset": "CIC17",
+      "seed": 4,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident_adapt",
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_adapt",
+      "val_F1": 0.8584,
+      "val_MCC": 0.8299
+    },
+    "CIC17_s4::GMM_ben": {
+      "dataset": "CIC17",
+      "seed": 4,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm32_ben_grp",
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm8_ben_grp",
+        "gmmdiag_ben_grp"
+      ],
+      "selected_method": "gmm32_ben_grp",
+      "val_F1": 0.9666,
+      "val_MCC": 0.9586
+    },
+    "CIC17_s4::KDE_ben": {
+      "dataset": "CIC17",
+      "seed": 4,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_grp",
+        "kde_ben_flow",
+        "kde05_ben_grp",
+        "kde20_ben_grp"
+      ],
+      "selected_method": "kde_ben_grp",
+      "val_F1": 0.9664,
+      "val_MCC": 0.9584
+    },
+    "CIC17_s4::SLAD_static": {
+      "dataset": "CIC17",
+      "seed": 4,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad",
+        "slad_h64",
+        "slad_c10",
+        "slad_h256",
+        "slad_c40"
+      ],
+      "selected_method": "slad",
+      "val_F1": 0.9648,
+      "val_MCC": 0.9563
+    },
+    "CIC17_s4::SLAD_ben": {
+      "dataset": "CIC17",
+      "seed": 4,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.9648,
+      "val_MCC": 0.9563
+    },
+    "CIC18::ERNP_grp": {
+      "dataset": "CIC18",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_K3_A",
+        "sens_rho0.5_K5A",
+        "sens_mass2_K5A",
+        "sens_eps2_K5A",
+        "sens_K1_A",
+        "sens_K2_A",
+        "sens_K10_A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_mass0.5_K5A",
+        "sens_rho0.2_K5A",
+        "sens_rho0.1_K5A",
+        "sens_mass0.25_K5A",
+        "sens_eps0.5_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.997,
+      "val_MCC": 0.9967
+    },
+    "CIC18::ERNP_strict200": {
+      "dataset": "CIC18",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_B25_S200_K5A",
+        "ernp_uncert_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_F200_K5A",
+        "ernp_topal_K5A"
+      ],
+      "selected_method": "ernp_B25_S200_K5A",
+      "val_F1": 0.9689,
+      "val_MCC": 0.9655
+    },
+    "CIC18::SSF_daily": {
+      "dataset": "CIC18",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9519,
+      "val_MCC": 0.9475
+    },
+    "CIC18::OWAD": {
+      "dataset": "CIC18",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad",
+        "owad_lr4"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.1123,
+      "val_MCC": 0.134
+    },
+    "CIC18::MemStream": {
+      "dataset": "CIC18",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd",
+        "memstream_rnd_q90",
+        "memstream_rnd_q50",
+        "memstream_fn",
+        "memstream"
+      ],
+      "selected_method": "memstream_rnd",
+      "val_F1": 0.9572,
+      "val_MCC": 0.9526
+    },
+    "CIC18::CADE": {
+      "dataset": "CIC18",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.9572,
+      "val_MCC": 0.9527
+    },
+    "CIC18::Trident_static": {
+      "dataset": "CIC18",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6196,
+      "val_MCC": 0.6164
+    },
+    "CIC18::Trident_all": {
+      "dataset": "CIC18",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_t1",
+        "trident_adapt"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6196,
+      "val_MCC": 0.6164
+    },
+    "CIC18::GMM_ben": {
+      "dataset": "CIC18",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmmdiag_ben_grp",
+        "gmm32_ben_grp",
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm8_ben_grp"
+      ],
+      "selected_method": "gmmdiag_ben_grp",
+      "val_F1": 0.9646,
+      "val_MCC": 0.9607
+    },
+    "CIC18::KDE_ben": {
+      "dataset": "CIC18",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde20_ben_grp",
+        "kde_ben_flow",
+        "kde05_ben_grp",
+        "kde_ben_grp"
+      ],
+      "selected_method": "kde20_ben_grp",
+      "val_F1": 0.9562,
+      "val_MCC": 0.9515
+    },
+    "CIC18::SLAD_static": {
+      "dataset": "CIC18",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c10",
+        "slad_h64",
+        "slad_c40",
+        "slad",
+        "slad_h256"
+      ],
+      "selected_method": "slad_c10",
+      "val_F1": 0.9528,
+      "val_MCC": 0.9478
+    },
+    "CIC18::SLAD_ben": {
+      "dataset": "CIC18",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_flow",
+        "slad_ben_grp"
+      ],
+      "selected_method": "slad_ben_flow",
+      "val_F1": 0.9441,
+      "val_MCC": 0.9386
+    },
+    "CIC18_s1::ERNP_grp": {
+      "dataset": "CIC18",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_rho0.5_K5A",
+        "sens_mass0.25_K5A",
+        "sens_eps2_K5A",
+        "sens_mass2_K5A",
+        "sens_mass0.5_K5A",
+        "sens_rho0.2_K5A",
+        "sens_K10_A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_rho0.1_K5A",
+        "sens_K3_A",
+        "sens_K2_A",
+        "sens_K1_A",
+        "sens_eps0.5_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9968,
+      "val_MCC": 0.9964
+    },
+    "CIC18_s1::ERNP_strict200": {
+      "dataset": "CIC18",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_F200_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9595,
+      "val_MCC": 0.9552
+    },
+    "CIC18_s1::SSF_daily": {
+      "dataset": "CIC18",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9478,
+      "val_MCC": 0.9432
+    },
+    "CIC18_s1::OWAD": {
+      "dataset": "CIC18",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad",
+        "owad_lr4"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.5161,
+      "val_MCC": 0.5185
+    },
+    "CIC18_s1::MemStream": {
+      "dataset": "CIC18",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd",
+        "memstream",
+        "memstream_rnd_q90",
+        "memstream_rnd_q50",
+        "memstream_fn"
+      ],
+      "selected_method": "memstream_rnd",
+      "val_F1": 0.8606,
+      "val_MCC": 0.8449
+    },
+    "CIC18_s1::CADE": {
+      "dataset": "CIC18",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.953,
+      "val_MCC": 0.9482
+    },
+    "CIC18_s1::Trident_static": {
+      "dataset": "CIC18",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6218,
+      "val_MCC": 0.6183
+    },
+    "CIC18_s1::Trident_all": {
+      "dataset": "CIC18",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident_adapt",
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident_adapt",
+      "val_F1": 0.8052,
+      "val_MCC": 0.7923
+    },
+    "CIC18_s1::GMM_ben": {
+      "dataset": "CIC18",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm32_ben_grp",
+        "gmmdiag_ben_grp",
+        "gmm_ben_flow",
+        "gmm_ben_grp",
+        "gmm8_ben_grp"
+      ],
+      "selected_method": "gmm32_ben_grp",
+      "val_F1": 0.9541,
+      "val_MCC": 0.9492
+    },
+    "CIC18_s1::KDE_ben": {
+      "dataset": "CIC18",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_grp",
+        "kde20_ben_grp",
+        "kde05_ben_grp",
+        "kde_ben_flow"
+      ],
+      "selected_method": "kde_ben_grp",
+      "val_F1": 0.9518,
+      "val_MCC": 0.9468
+    },
+    "CIC18_s1::SLAD_static": {
+      "dataset": "CIC18",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_h256",
+        "slad_c40",
+        "slad_h64",
+        "slad",
+        "slad_c10"
+      ],
+      "selected_method": "slad_h256",
+      "val_F1": 0.9524,
+      "val_MCC": 0.9473
+    },
+    "CIC18_s1::SLAD_ben": {
+      "dataset": "CIC18",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.8506,
+      "val_MCC": 0.8353
+    },
+    "CIC18_s2::ERNP_grp": {
+      "dataset": "CIC18",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_eps2_K5A",
+        "sens_mass0.5_K5A",
+        "sens_rho0.2_K5A",
+        "sens_rho0.5_K5A",
+        "sens_rho0.1_K5A",
+        "sens_eps0.5_K5A",
+        "sens_K2_A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_K3_A",
+        "sens_K10_A",
+        "sens_mass2_K5A",
+        "sens_mass0.25_K5A",
+        "sens_K1_A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9959,
+      "val_MCC": 0.9953
+    },
+    "CIC18_s2::ERNP_strict200": {
+      "dataset": "CIC18",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_B25_S200_K5A",
+        "ernp_F200_K5A",
+        "ernp_topal_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.967,
+      "val_MCC": 0.9632
+    },
+    "CIC18_s2::SSF_daily": {
+      "dataset": "CIC18",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9486,
+      "val_MCC": 0.9439
+    },
+    "CIC18_s2::OWAD": {
+      "dataset": "CIC18",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad",
+        "owad_lr4"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.1592,
+      "val_MCC": 0.1866
+    },
+    "CIC18_s2::MemStream": {
+      "dataset": "CIC18",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd",
+        "memstream_rnd_q90",
+        "memstream_rnd_q50",
+        "memstream",
+        "memstream_fn"
+      ],
+      "selected_method": "memstream_rnd",
+      "val_F1": 0.8351,
+      "val_MCC": 0.8187
+    },
+    "CIC18_s2::CADE": {
+      "dataset": "CIC18",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.9621,
+      "val_MCC": 0.9579
+    },
+    "CIC18_s2::Trident_static": {
+      "dataset": "CIC18",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6219,
+      "val_MCC": 0.6169
+    },
+    "CIC18_s2::Trident_all": {
+      "dataset": "CIC18",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_adapt",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6219,
+      "val_MCC": 0.6169
+    },
+    "CIC18_s2::GMM_ben": {
+      "dataset": "CIC18",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm_ben_grp",
+        "gmm32_ben_grp",
+        "gmm_ben_flow",
+        "gmm8_ben_grp",
+        "gmmdiag_ben_grp"
+      ],
+      "selected_method": "gmm_ben_grp",
+      "val_F1": 0.9578,
+      "val_MCC": 0.9531
+    },
+    "CIC18_s2::KDE_ben": {
+      "dataset": "CIC18",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde20_ben_grp",
+        "kde_ben_grp",
+        "kde_ben_flow",
+        "kde05_ben_grp"
+      ],
+      "selected_method": "kde20_ben_grp",
+      "val_F1": 0.9531,
+      "val_MCC": 0.9478
+    },
+    "CIC18_s2::SLAD_static": {
+      "dataset": "CIC18",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_h64",
+        "slad_c40",
+        "slad",
+        "slad_c10",
+        "slad_h256"
+      ],
+      "selected_method": "slad_h64",
+      "val_F1": 0.9539,
+      "val_MCC": 0.9489
+    },
+    "CIC18_s2::SLAD_ben": {
+      "dataset": "CIC18",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.9624,
+      "val_MCC": 0.9582
+    },
+    "CIC18_s3::ERNP_grp": {
+      "dataset": "CIC18",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_rho0.2_K5A",
+        "sens_eps2_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_mass0.25_K5A",
+        "sens_rho0.5_K5A",
+        "sens_K10_A",
+        "sens_K2_A",
+        "sens_mass2_K5A",
+        "sens_mass0.5_K5A",
+        "sens_K1_A",
+        "sens_K3_A",
+        "sens_eps0.5_K5A",
+        "sens_rho0.1_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9964,
+      "val_MCC": 0.996
+    },
+    "CIC18_s3::ERNP_strict200": {
+      "dataset": "CIC18",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_B25_S200_K5A",
+        "ernp_F200_K5A",
+        "ernp_topal_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9646,
+      "val_MCC": 0.9607
+    },
+    "CIC18_s3::SSF_daily": {
+      "dataset": "CIC18",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm",
+        "ssf_causal_mm_W20000_Bday"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9517,
+      "val_MCC": 0.9473
+    },
+    "CIC18_s3::OWAD": {
+      "dataset": "CIC18",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad_lr4",
+        "owad"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.6515,
+      "val_MCC": 0.6441
+    },
+    "CIC18_s3::MemStream": {
+      "dataset": "CIC18",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd",
+        "memstream_rnd_q90",
+        "memstream_rnd_q50",
+        "memstream",
+        "memstream_fn"
+      ],
+      "selected_method": "memstream_rnd",
+      "val_F1": 0.9301,
+      "val_MCC": 0.9213
+    },
+    "CIC18_s3::CADE": {
+      "dataset": "CIC18",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.9621,
+      "val_MCC": 0.958
+    },
+    "CIC18_s3::Trident_static": {
+      "dataset": "CIC18",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.5394,
+      "val_MCC": 0.4978
+    },
+    "CIC18_s3::Trident_all": {
+      "dataset": "CIC18",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_t1",
+        "trident_adapt"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.5394,
+      "val_MCC": 0.4978
+    },
+    "CIC18_s3::GMM_ben": {
+      "dataset": "CIC18",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm32_ben_grp",
+        "gmmdiag_ben_grp",
+        "gmm8_ben_grp"
+      ],
+      "selected_method": "gmm_ben_grp",
+      "val_F1": 0.9614,
+      "val_MCC": 0.9572
+    },
+    "CIC18_s3::KDE_ben": {
+      "dataset": "CIC18",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_grp",
+        "kde20_ben_grp",
+        "kde_ben_flow",
+        "kde05_ben_grp"
+      ],
+      "selected_method": "kde_ben_grp",
+      "val_F1": 0.9521,
+      "val_MCC": 0.9471
+    },
+    "CIC18_s3::SLAD_static": {
+      "dataset": "CIC18",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_h64",
+        "slad_c40",
+        "slad_c10",
+        "slad",
+        "slad_h256"
+      ],
+      "selected_method": "slad_h64",
+      "val_F1": 0.956,
+      "val_MCC": 0.9512
+    },
+    "CIC18_s3::SLAD_ben": {
+      "dataset": "CIC18",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.9577,
+      "val_MCC": 0.9532
+    },
+    "CIC18_s4::ERNP_grp": {
+      "dataset": "CIC18",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_K3_A",
+        "sens_K1_A",
+        "sens_rho0.5_K5A",
+        "sens_K2_A",
+        "sens_mass2_K5A",
+        "sens_eps2_K5A",
+        "sens_mass0.25_K5A",
+        "sens_eps0.5_K5A",
+        "sens_mass0.5_K5A",
+        "sens_K10_A",
+        "sens_rho0.2_K5A",
+        "sens_rho0.1_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9946,
+      "val_MCC": 0.994
+    },
+    "CIC18_s4::ERNP_strict200": {
+      "dataset": "CIC18",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_B25_S200_K5A",
+        "ernp_uncert_K5A",
+        "ernp_topal_K5A",
+        "ernp_F200_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.971,
+      "val_MCC": 0.9678
+    },
+    "CIC18_s4::SSF_daily": {
+      "dataset": "CIC18",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm",
+        "ssf_causal_mm_W20000_Bday"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9512,
+      "val_MCC": 0.9468
+    },
+    "CIC18_s4::OWAD": {
+      "dataset": "CIC18",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr4",
+        "owad",
+        "owad_lr3"
+      ],
+      "selected_method": "owad_lr4",
+      "val_F1": 0.1146,
+      "val_MCC": 0.1404
+    },
+    "CIC18_s4::MemStream": {
+      "dataset": "CIC18",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd",
+        "memstream_fn",
+        "memstream",
+        "memstream_rnd_q90",
+        "memstream_rnd_q50"
+      ],
+      "selected_method": "memstream_rnd",
+      "val_F1": 0.9479,
+      "val_MCC": 0.9425
+    },
+    "CIC18_s4::CADE": {
+      "dataset": "CIC18",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.9507,
+      "val_MCC": 0.9456
+    },
+    "CIC18_s4::Trident_static": {
+      "dataset": "CIC18",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6157,
+      "val_MCC": 0.6127
+    },
+    "CIC18_s4::Trident_all": {
+      "dataset": "CIC18",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_adapt",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.6157,
+      "val_MCC": 0.6127
+    },
+    "CIC18_s4::GMM_ben": {
+      "dataset": "CIC18",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm_ben_flow",
+        "gmm32_ben_grp",
+        "gmm8_ben_grp",
+        "gmm_ben_grp",
+        "gmmdiag_ben_grp"
+      ],
+      "selected_method": "gmm_ben_flow",
+      "val_F1": 0.9484,
+      "val_MCC": 0.9428
+    },
+    "CIC18_s4::KDE_ben": {
+      "dataset": "CIC18",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde20_ben_grp",
+        "kde_ben_grp",
+        "kde05_ben_grp",
+        "kde_ben_flow"
+      ],
+      "selected_method": "kde20_ben_grp",
+      "val_F1": 0.9468,
+      "val_MCC": 0.9413
+    },
+    "CIC18_s4::SLAD_static": {
+      "dataset": "CIC18",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_h64",
+        "slad_c10",
+        "slad",
+        "slad_c40",
+        "slad_h256"
+      ],
+      "selected_method": "slad_h64",
+      "val_F1": 0.9533,
+      "val_MCC": 0.9484
+    },
+    "CIC18_s4::SLAD_ben": {
+      "dataset": "CIC18",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_flow",
+        "slad_ben_grp"
+      ],
+      "selected_method": "slad_ben_flow",
+      "val_F1": 0.9692,
+      "val_MCC": 0.9658
+    },
+    "CTU13::ERNP_grp": {
+      "dataset": "CTU13",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_mass0.25_K5A",
+        "sens_K1_A",
+        "sens_eps2_K5A",
+        "sens_rho0.5_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_mass2_K5A",
+        "sens_K3_A",
+        "sens_mass0.5_K5A",
+        "sens_K10_A",
+        "sens_rho0.2_K5A",
+        "sens_eps0.5_K5A",
+        "sens_K2_A",
+        "sens_rho0.1_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.302,
+      "val_MCC": 0.4176
+    },
+    "CTU13::ERNP_strict200": {
+      "dataset": "CTU13",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_F200_K5A",
+        "ernp_uncert_K5A",
+        "ernp_B25_S200_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.2234,
+      "val_MCC": 0.3502
+    },
+    "CTU13::SSF_daily": {
+      "dataset": "CTU13",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal_mm_E50"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.7453,
+      "val_MCC": 0.7629
+    },
+    "CTU13::OWAD": {
+      "dataset": "CTU13",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad",
+        "owad_lr4"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.0,
+      "val_MCC": -0.0078
+    },
+    "CTU13::MemStream": {
+      "dataset": "CTU13",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd_q50",
+        "memstream_rnd_q90",
+        "memstream_rnd",
+        "memstream",
+        "memstream_fn"
+      ],
+      "selected_method": "memstream_rnd_q50",
+      "val_F1": 0.0273,
+      "val_MCC": 0.1087
+    },
+    "CTU13::CADE": {
+      "dataset": "CTU13",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.2063,
+      "val_MCC": 0.3346
+    },
+    "CTU13::Trident_static": {
+      "dataset": "CTU13",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.0166,
+      "val_MCC": 0.0793
+    },
+    "CTU13::Trident_all": {
+      "dataset": "CTU13",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_adapt",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.0166,
+      "val_MCC": 0.0793
+    },
+    "CTU13::GMM_ben": {
+      "dataset": "CTU13",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm8_ben_grp",
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmmdiag_ben_grp",
+        "gmm32_ben_grp"
+      ],
+      "selected_method": "gmm8_ben_grp",
+      "val_F1": 0.0,
+      "val_MCC": -0.0049
+    },
+    "CTU13::KDE_ben": {
+      "dataset": "CTU13",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_flow",
+        "kde05_ben_grp",
+        "kde_ben_grp",
+        "kde20_ben_grp"
+      ],
+      "selected_method": "kde_ben_flow",
+      "val_F1": 0.0,
+      "val_MCC": -0.0079
+    },
+    "CTU13::SLAD_static": {
+      "dataset": "CTU13",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_h256",
+        "slad_c40",
+        "slad",
+        "slad_c10",
+        "slad_h64"
+      ],
+      "selected_method": "slad_h256",
+      "val_F1": 0.0,
+      "val_MCC": -0.0053
+    },
+    "CTU13::SLAD_ben": {
+      "dataset": "CTU13",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.0,
+      "val_MCC": -0.0047
+    },
+    "CTU13_s1::ERNP_grp": {
+      "dataset": "CTU13",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_eps2_K5A",
+        "sens_mass0.25_K5A",
+        "sens_K3_A",
+        "sens_mass0.5_K5A",
+        "sens_K10_A",
+        "sens_rho0.5_K5A",
+        "sens_K2_A",
+        "sens_rho0.2_K5A",
+        "sens_mass2_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_K1_A",
+        "sens_eps0.5_K5A",
+        "sens_rho0.1_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.384,
+      "val_MCC": 0.4819
+    },
+    "CTU13_s1::ERNP_strict200": {
+      "dataset": "CTU13",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_F200_K5A",
+        "ernp_uncert_K5A",
+        "ernp_B25_S200_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.3146,
+      "val_MCC": 0.4263
+    },
+    "CTU13_s1::SSF_daily": {
+      "dataset": "CTU13",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm_W20000_Bday"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.7379,
+      "val_MCC": 0.7598
+    },
+    "CTU13_s1::OWAD": {
+      "dataset": "CTU13",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad",
+        "owad_lr3",
+        "owad_lr4"
+      ],
+      "selected_method": "owad",
+      "val_F1": 0.0,
+      "val_MCC": -0.0094
+    },
+    "CTU13_s1::MemStream": {
+      "dataset": "CTU13",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd_q50",
+        "memstream_rnd_q90",
+        "memstream_rnd",
+        "memstream_fn",
+        "memstream"
+      ],
+      "selected_method": "memstream_rnd_q50",
+      "val_F1": 0.0312,
+      "val_MCC": 0.1132
+    },
+    "CTU13_s1::CADE": {
+      "dataset": "CTU13",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.2349,
+      "val_MCC": 0.3586
+    },
+    "CTU13_s1::Trident_static": {
+      "dataset": "CTU13",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.0634,
+      "val_MCC": 0.1729
+    },
+    "CTU13_s1::Trident_all": {
+      "dataset": "CTU13",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_adapt",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.0634,
+      "val_MCC": 0.1729
+    },
+    "CTU13_s1::GMM_ben": {
+      "dataset": "CTU13",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmmdiag_ben_grp",
+        "gmm_ben_grp",
+        "gmm8_ben_grp",
+        "gmm_ben_flow",
+        "gmm32_ben_grp"
+      ],
+      "selected_method": "gmmdiag_ben_grp",
+      "val_F1": 0.0044,
+      "val_MCC": -0.0009
+    },
+    "CTU13_s1::KDE_ben": {
+      "dataset": "CTU13",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_flow",
+        "kde20_ben_grp",
+        "kde05_ben_grp",
+        "kde_ben_grp"
+      ],
+      "selected_method": "kde_ben_flow",
+      "val_F1": 0.0027,
+      "val_MCC": -0.0051
+    },
+    "CTU13_s1::SLAD_static": {
+      "dataset": "CTU13",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_h256",
+        "slad_h64",
+        "slad",
+        "slad_c40",
+        "slad_c10"
+      ],
+      "selected_method": "slad_h256",
+      "val_F1": 0.0033,
+      "val_MCC": -0.0034
+    },
+    "CTU13_s1::SLAD_ben": {
+      "dataset": "CTU13",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_flow",
+        "slad_ben_grp"
+      ],
+      "selected_method": "slad_ben_flow",
+      "val_F1": 0.0081,
+      "val_MCC": 0.0338
+    },
+    "CTU13_s2::ERNP_grp": {
+      "dataset": "CTU13",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_mass0.25_K5A",
+        "sens_K1_A",
+        "sens_rho0.5_K5A",
+        "sens_eps2_K5A",
+        "sens_rho0.2_K5A",
+        "sens_K10_A",
+        "sens_mass0.5_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_K3_A",
+        "sens_K2_A",
+        "sens_eps0.5_K5A",
+        "sens_mass2_K5A",
+        "sens_rho0.1_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.3131,
+      "val_MCC": 0.4266
+    },
+    "CTU13_s2::ERNP_strict200": {
+      "dataset": "CTU13",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_B25_S200_K5A",
+        "ernp_F200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_B25_S200_K5A",
+      "val_F1": 0.2647,
+      "val_MCC": 0.386
+    },
+    "CTU13_s2::SSF_daily": {
+      "dataset": "CTU13",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal_mm_E50"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.7,
+      "val_MCC": 0.7103
+    },
+    "CTU13_s2::OWAD": {
+      "dataset": "CTU13",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad",
+        "owad_lr3",
+        "owad_lr4"
+      ],
+      "selected_method": "owad",
+      "val_F1": 0.0,
+      "val_MCC": -0.0088
+    },
+    "CTU13_s2::MemStream": {
+      "dataset": "CTU13",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd_q50",
+        "memstream_rnd_q90",
+        "memstream_rnd",
+        "memstream",
+        "memstream_fn"
+      ],
+      "selected_method": "memstream_rnd_q50",
+      "val_F1": 0.0307,
+      "val_MCC": 0.1125
+    },
+    "CTU13_s2::CADE": {
+      "dataset": "CTU13",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.3414,
+      "val_MCC": 0.4496
+    },
+    "CTU13_s2::Trident_static": {
+      "dataset": "CTU13",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.0182,
+      "val_MCC": 0.0808
+    },
+    "CTU13_s2::Trident_all": {
+      "dataset": "CTU13",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_adapt",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.0182,
+      "val_MCC": 0.0808
+    },
+    "CTU13_s2::GMM_ben": {
+      "dataset": "CTU13",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm8_ben_grp",
+        "gmm_ben_flow",
+        "gmmdiag_ben_grp",
+        "gmm_ben_grp",
+        "gmm32_ben_grp"
+      ],
+      "selected_method": "gmm8_ben_grp",
+      "val_F1": 0.0,
+      "val_MCC": -0.0058
+    },
+    "CTU13_s2::KDE_ben": {
+      "dataset": "CTU13",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde20_ben_grp",
+        "kde_ben_grp",
+        "kde05_ben_grp",
+        "kde_ben_flow"
+      ],
+      "selected_method": "kde20_ben_grp",
+      "val_F1": 0.0,
+      "val_MCC": -0.0093
+    },
+    "CTU13_s2::SLAD_static": {
+      "dataset": "CTU13",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c10",
+        "slad_h64",
+        "slad",
+        "slad_h256",
+        "slad_c40"
+      ],
+      "selected_method": "slad_c10",
+      "val_F1": 0.0227,
+      "val_MCC": 0.0341
+    },
+    "CTU13_s2::SLAD_ben": {
+      "dataset": "CTU13",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.0,
+      "val_MCC": -0.0014
+    },
+    "CTU13_s3::ERNP_grp": {
+      "dataset": "CTU13",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_rho0.5_K5A",
+        "sens_mass0.5_K5A",
+        "sens_mass0.25_K5A",
+        "sens_eps2_K5A",
+        "sens_K10_A",
+        "sens_mass2_K5A",
+        "sens_K1_A",
+        "sens_K3_A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_K2_A",
+        "sens_eps0.5_K5A",
+        "sens_rho0.2_K5A",
+        "sens_rho0.1_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.32,
+      "val_MCC": 0.4323
+    },
+    "CTU13_s3::ERNP_strict200": {
+      "dataset": "CTU13",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_topal_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_F200_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_topal_K5A",
+      "val_F1": 0.2297,
+      "val_MCC": 0.3557
+    },
+    "CTU13_s3::SSF_daily": {
+      "dataset": "CTU13",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm",
+        "ssf_causal_mm_W20000_Bday"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.7087,
+      "val_MCC": 0.7348
+    },
+    "CTU13_s3::OWAD": {
+      "dataset": "CTU13",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad",
+        "owad_lr3",
+        "owad_lr4"
+      ],
+      "selected_method": "owad",
+      "val_F1": 0.0,
+      "val_MCC": -0.0083
+    },
+    "CTU13_s3::MemStream": {
+      "dataset": "CTU13",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd_q50",
+        "memstream_rnd_q90",
+        "memstream_rnd",
+        "memstream_fn",
+        "memstream"
+      ],
+      "selected_method": "memstream_rnd_q50",
+      "val_F1": 0.0337,
+      "val_MCC": 0.121
+    },
+    "CTU13_s3::CADE": {
+      "dataset": "CTU13",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.1849,
+      "val_MCC": 0.3143
+    },
+    "CTU13_s3::Trident_static": {
+      "dataset": "CTU13",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.0157,
+      "val_MCC": 0.074
+    },
+    "CTU13_s3::Trident_all": {
+      "dataset": "CTU13",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_adapt",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.0157,
+      "val_MCC": 0.074
+    },
+    "CTU13_s3::GMM_ben": {
+      "dataset": "CTU13",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmmdiag_ben_grp",
+        "gmm_ben_grp",
+        "gmm8_ben_grp",
+        "gmm_ben_flow",
+        "gmm32_ben_grp"
+      ],
+      "selected_method": "gmmdiag_ben_grp",
+      "val_F1": 0.0,
+      "val_MCC": -0.0053
+    },
+    "CTU13_s3::KDE_ben": {
+      "dataset": "CTU13",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_grp",
+        "kde05_ben_grp",
+        "kde20_ben_grp",
+        "kde_ben_flow"
+      ],
+      "selected_method": "kde_ben_grp",
+      "val_F1": 0.0,
+      "val_MCC": -0.0086
+    },
+    "CTU13_s3::SLAD_static": {
+      "dataset": "CTU13",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_h256",
+        "slad_c10",
+        "slad",
+        "slad_c40",
+        "slad_h64"
+      ],
+      "selected_method": "slad_h256",
+      "val_F1": 0.0,
+      "val_MCC": -0.0074
+    },
+    "CTU13_s3::SLAD_ben": {
+      "dataset": "CTU13",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.0,
+      "val_MCC": -0.0106
+    },
+    "CTU13_s4::ERNP_grp": {
+      "dataset": "CTU13",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_mass0.25_K5A",
+        "sens_rho0.5_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_eps2_K5A",
+        "sens_K2_A",
+        "sens_mass0.5_K5A",
+        "sens_K1_A",
+        "sens_K10_A",
+        "sens_eps0.5_K5A",
+        "sens_mass2_K5A",
+        "sens_K3_A",
+        "sens_rho0.2_K5A",
+        "sens_rho0.1_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.2418,
+      "val_MCC": 0.3684
+    },
+    "CTU13_s4::ERNP_strict200": {
+      "dataset": "CTU13",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_B25_S200_K5A",
+        "ernp_F200_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.1745,
+      "val_MCC": 0.3061
+    },
+    "CTU13_s4::SSF_daily": {
+      "dataset": "CTU13",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm_W20000_Bday"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.783,
+      "val_MCC": 0.7984
+    },
+    "CTU13_s4::OWAD": {
+      "dataset": "CTU13",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad",
+        "owad_lr4"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.0,
+      "val_MCC": -0.008
+    },
+    "CTU13_s4::MemStream": {
+      "dataset": "CTU13",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd_q50",
+        "memstream_rnd_q90",
+        "memstream_rnd",
+        "memstream",
+        "memstream_fn"
+      ],
+      "selected_method": "memstream_rnd_q50",
+      "val_F1": 0.0211,
+      "val_MCC": 0.0925
+    },
+    "CTU13_s4::CADE": {
+      "dataset": "CTU13",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.1472,
+      "val_MCC": 0.2783
+    },
+    "CTU13_s4::Trident_static": {
+      "dataset": "CTU13",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.0232,
+      "val_MCC": 0.098
+    },
+    "CTU13_s4::Trident_all": {
+      "dataset": "CTU13",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_adapt",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.0232,
+      "val_MCC": 0.098
+    },
+    "CTU13_s4::GMM_ben": {
+      "dataset": "CTU13",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm_ben_flow",
+        "gmm8_ben_grp",
+        "gmm_ben_grp",
+        "gmm32_ben_grp",
+        "gmmdiag_ben_grp"
+      ],
+      "selected_method": "gmm_ben_flow",
+      "val_F1": 0.0031,
+      "val_MCC": -0.0009
+    },
+    "CTU13_s4::KDE_ben": {
+      "dataset": "CTU13",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde05_ben_grp",
+        "kde_ben_grp",
+        "kde_ben_flow",
+        "kde20_ben_grp"
+      ],
+      "selected_method": "kde05_ben_grp",
+      "val_F1": 0.0017,
+      "val_MCC": -0.0043
+    },
+    "CTU13_s4::SLAD_static": {
+      "dataset": "CTU13",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c40",
+        "slad",
+        "slad_h64",
+        "slad_h256",
+        "slad_c10"
+      ],
+      "selected_method": "slad_c40",
+      "val_F1": 0.0015,
+      "val_MCC": -0.005
+    },
+    "CTU13_s4::SLAD_ben": {
+      "dataset": "CTU13",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.0,
+      "val_MCC": -0.0051
+    },
+    "SIMARGL::ERNP_grp": {
+      "dataset": "SIMARGL",
+      "seed": 0,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_mass0.25_K5A",
+        "sens_K3_A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_eps0.5_K5A",
+        "sens_eps2_K5A",
+        "sens_K10_A",
+        "sens_rho0.5_K5A",
+        "sens_mass0.5_K5A",
+        "sens_K2_A",
+        "sens_mass2_K5A",
+        "sens_rho0.2_K5A",
+        "sens_rho0.1_K5A",
+        "sens_K1_A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.942,
+      "val_MCC": 0.9078
+    },
+    "SIMARGL::ERNP_strict200": {
+      "dataset": "SIMARGL",
+      "seed": 0,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_F200_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_F200_K5A",
+      "val_F1": 0.9256,
+      "val_MCC": 0.8818
+    },
+    "SIMARGL::SSF_daily": {
+      "dataset": "SIMARGL",
+      "seed": 0,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm_W20000_Bday"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9675,
+      "val_MCC": 0.948
+    },
+    "SIMARGL::OWAD": {
+      "dataset": "SIMARGL",
+      "seed": 0,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad_lr4",
+        "owad"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.7833,
+      "val_MCC": 0.7224
+    },
+    "SIMARGL::MemStream": {
+      "dataset": "SIMARGL",
+      "seed": 0,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd_q90",
+        "memstream_rnd_q50",
+        "memstream_rnd",
+        "memstream_fn",
+        "memstream"
+      ],
+      "selected_method": "memstream_rnd_q90",
+      "val_F1": 0.8628,
+      "val_MCC": 0.7804
+    },
+    "SIMARGL::CADE": {
+      "dataset": "SIMARGL",
+      "seed": 0,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.0011,
+      "val_MCC": -0.152
+    },
+    "SIMARGL::Trident_static": {
+      "dataset": "SIMARGL",
+      "seed": 0,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.8385,
+      "val_MCC": 0.7441
+    },
+    "SIMARGL::Trident_all": {
+      "dataset": "SIMARGL",
+      "seed": 0,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_t1",
+        "trident_adapt"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.8385,
+      "val_MCC": 0.7441
+    },
+    "SIMARGL::GMM_ben": {
+      "dataset": "SIMARGL",
+      "seed": 0,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmmdiag_ben_grp",
+        "gmm32_ben_grp",
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm8_ben_grp"
+      ],
+      "selected_method": "gmmdiag_ben_grp",
+      "val_F1": 0.9851,
+      "val_MCC": 0.9761
+    },
+    "SIMARGL::KDE_ben": {
+      "dataset": "SIMARGL",
+      "seed": 0,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde20_ben_grp",
+        "kde_ben_grp",
+        "kde_ben_flow",
+        "kde05_ben_grp"
+      ],
+      "selected_method": "kde20_ben_grp",
+      "val_F1": 0.9426,
+      "val_MCC": 0.9085
+    },
+    "SIMARGL::SLAD_static": {
+      "dataset": "SIMARGL",
+      "seed": 0,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c40",
+        "slad_h64",
+        "slad_h256",
+        "slad",
+        "slad_c10"
+      ],
+      "selected_method": "slad_c40",
+      "val_F1": 0.9319,
+      "val_MCC": 0.8918
+    },
+    "SIMARGL::SLAD_ben": {
+      "dataset": "SIMARGL",
+      "seed": 0,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.9207,
+      "val_MCC": 0.8741
+    },
+    "SIMARGL_s1::ERNP_grp": {
+      "dataset": "SIMARGL",
+      "seed": 1,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_mass0.25_K5A",
+        "sens_rho0.5_K5A",
+        "sens_K10_A",
+        "sens_mass2_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_eps0.5_K5A",
+        "sens_eps2_K5A",
+        "sens_K3_A",
+        "sens_K2_A",
+        "sens_rho0.2_K5A",
+        "sens_rho0.1_K5A",
+        "sens_mass0.5_K5A",
+        "sens_K1_A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9413,
+      "val_MCC": 0.9063
+    },
+    "SIMARGL_s1::ERNP_strict200": {
+      "dataset": "SIMARGL",
+      "seed": 1,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_F200_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_F200_K5A",
+      "val_F1": 0.9186,
+      "val_MCC": 0.8704
+    },
+    "SIMARGL_s1::SSF_daily": {
+      "dataset": "SIMARGL",
+      "seed": 1,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm_W20000_Bday"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9861,
+      "val_MCC": 0.9776
+    },
+    "SIMARGL_s1::OWAD": {
+      "dataset": "SIMARGL",
+      "seed": 1,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad",
+        "owad_lr4"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.7685,
+      "val_MCC": 0.7071
+    },
+    "SIMARGL_s1::MemStream": {
+      "dataset": "SIMARGL",
+      "seed": 1,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd_q90",
+        "memstream_rnd_q50",
+        "memstream_rnd",
+        "memstream_fn",
+        "memstream"
+      ],
+      "selected_method": "memstream_rnd_q90",
+      "val_F1": 0.868,
+      "val_MCC": 0.7872
+    },
+    "SIMARGL_s1::CADE": {
+      "dataset": "SIMARGL",
+      "seed": 1,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade",
+        "cade_t1"
+      ],
+      "selected_method": "cade",
+      "val_F1": 0.877,
+      "val_MCC": 0.807
+    },
+    "SIMARGL_s1::Trident_static": {
+      "dataset": "SIMARGL",
+      "seed": 1,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.858,
+      "val_MCC": 0.7744
+    },
+    "SIMARGL_s1::Trident_all": {
+      "dataset": "SIMARGL",
+      "seed": 1,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_t1",
+        "trident_adapt"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.858,
+      "val_MCC": 0.7744
+    },
+    "SIMARGL_s1::GMM_ben": {
+      "dataset": "SIMARGL",
+      "seed": 1,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm32_ben_grp",
+        "gmm8_ben_grp",
+        "gmmdiag_ben_grp"
+      ],
+      "selected_method": "gmm_ben_grp",
+      "val_F1": 0.9278,
+      "val_MCC": 0.8847
+    },
+    "SIMARGL_s1::KDE_ben": {
+      "dataset": "SIMARGL",
+      "seed": 1,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde20_ben_grp",
+        "kde_ben_grp",
+        "kde_ben_flow",
+        "kde05_ben_grp"
+      ],
+      "selected_method": "kde20_ben_grp",
+      "val_F1": 0.942,
+      "val_MCC": 0.9072
+    },
+    "SIMARGL_s1::SLAD_static": {
+      "dataset": "SIMARGL",
+      "seed": 1,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c40",
+        "slad_c10",
+        "slad_h64",
+        "slad",
+        "slad_h256"
+      ],
+      "selected_method": "slad_c40",
+      "val_F1": 0.9288,
+      "val_MCC": 0.8866
+    },
+    "SIMARGL_s1::SLAD_ben": {
+      "dataset": "SIMARGL",
+      "seed": 1,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.6582,
+      "val_MCC": 0.6049
+    },
+    "SIMARGL_s2::ERNP_grp": {
+      "dataset": "SIMARGL",
+      "seed": 2,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_mass0.25_K5A",
+        "sens_K1_A",
+        "sens_rho0.5_K5A",
+        "sens_mass2_K5A",
+        "sens_K10_A",
+        "sens_K3_A",
+        "sens_mass0.5_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_eps0.5_K5A",
+        "sens_eps2_K5A",
+        "sens_K2_A",
+        "sens_rho0.2_K5A",
+        "sens_rho0.1_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9434,
+      "val_MCC": 0.9097
+    },
+    "SIMARGL_s2::ERNP_strict200": {
+      "dataset": "SIMARGL",
+      "seed": 2,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_F200_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_F200_K5A",
+      "val_F1": 0.9183,
+      "val_MCC": 0.8699
+    },
+    "SIMARGL_s2::SSF_daily": {
+      "dataset": "SIMARGL",
+      "seed": 2,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm_W20000_Bday"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9749,
+      "val_MCC": 0.9598
+    },
+    "SIMARGL_s2::OWAD": {
+      "dataset": "SIMARGL",
+      "seed": 2,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad",
+        "owad_lr4"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.7787,
+      "val_MCC": 0.7176
+    },
+    "SIMARGL_s2::MemStream": {
+      "dataset": "SIMARGL",
+      "seed": 2,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd",
+        "memstream_rnd_q90",
+        "memstream_rnd_q50",
+        "memstream",
+        "memstream_fn"
+      ],
+      "selected_method": "memstream_rnd",
+      "val_F1": 0.8947,
+      "val_MCC": 0.829
+    },
+    "SIMARGL_s2::CADE": {
+      "dataset": "SIMARGL",
+      "seed": 2,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.7966,
+      "val_MCC": 0.6875
+    },
+    "SIMARGL_s2::Trident_static": {
+      "dataset": "SIMARGL",
+      "seed": 2,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.8321,
+      "val_MCC": 0.7327
+    },
+    "SIMARGL_s2::Trident_all": {
+      "dataset": "SIMARGL",
+      "seed": 2,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_adapt",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.8321,
+      "val_MCC": 0.7327
+    },
+    "SIMARGL_s2::GMM_ben": {
+      "dataset": "SIMARGL",
+      "seed": 2,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm32_ben_grp",
+        "gmm8_ben_grp",
+        "gmmdiag_ben_grp"
+      ],
+      "selected_method": "gmm_ben_grp",
+      "val_F1": 0.9189,
+      "val_MCC": 0.8693
+    },
+    "SIMARGL_s2::KDE_ben": {
+      "dataset": "SIMARGL",
+      "seed": 2,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde20_ben_grp",
+        "kde_ben_grp",
+        "kde_ben_flow",
+        "kde05_ben_grp"
+      ],
+      "selected_method": "kde20_ben_grp",
+      "val_F1": 0.9349,
+      "val_MCC": 0.8961
+    },
+    "SIMARGL_s2::SLAD_static": {
+      "dataset": "SIMARGL",
+      "seed": 2,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c40",
+        "slad_c10",
+        "slad_h64",
+        "slad",
+        "slad_h256"
+      ],
+      "selected_method": "slad_c40",
+      "val_F1": 0.9446,
+      "val_MCC": 0.9116
+    },
+    "SIMARGL_s2::SLAD_ben": {
+      "dataset": "SIMARGL",
+      "seed": 2,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.9254,
+      "val_MCC": 0.8811
+    },
+    "SIMARGL_s3::ERNP_grp": {
+      "dataset": "SIMARGL",
+      "seed": 3,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_rho0.5_K5A",
+        "sens_mass0.25_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_eps0.5_K5A",
+        "sens_eps2_K5A",
+        "sens_K10_A",
+        "sens_rho0.2_K5A",
+        "sens_mass2_K5A",
+        "sens_mass0.5_K5A",
+        "sens_K3_A",
+        "sens_K2_A",
+        "sens_rho0.1_K5A",
+        "sens_K1_A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9382,
+      "val_MCC": 0.9013
+    },
+    "SIMARGL_s3::ERNP_strict200": {
+      "dataset": "SIMARGL",
+      "seed": 3,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_F200_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_F200_K5A",
+      "val_F1": 0.9194,
+      "val_MCC": 0.8715
+    },
+    "SIMARGL_s3::SSF_daily": {
+      "dataset": "SIMARGL",
+      "seed": 3,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9772,
+      "val_MCC": 0.9634
+    },
+    "SIMARGL_s3::OWAD": {
+      "dataset": "SIMARGL",
+      "seed": 3,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad_lr4",
+        "owad"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.7893,
+      "val_MCC": 0.7271
+    },
+    "SIMARGL_s3::MemStream": {
+      "dataset": "SIMARGL",
+      "seed": 3,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd_q90",
+        "memstream_rnd_q50",
+        "memstream_rnd",
+        "memstream",
+        "memstream_fn"
+      ],
+      "selected_method": "memstream_rnd_q90",
+      "val_F1": 0.907,
+      "val_MCC": 0.8508
+    },
+    "SIMARGL_s3::CADE": {
+      "dataset": "SIMARGL",
+      "seed": 3,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.5534,
+      "val_MCC": 0.4165
+    },
+    "SIMARGL_s3::Trident_static": {
+      "dataset": "SIMARGL",
+      "seed": 3,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.969,
+      "val_MCC": 0.9503
+    },
+    "SIMARGL_s3::Trident_all": {
+      "dataset": "SIMARGL",
+      "seed": 3,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident_t1",
+        "trident",
+        "trident_adapt"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.969,
+      "val_MCC": 0.9503
+    },
+    "SIMARGL_s3::GMM_ben": {
+      "dataset": "SIMARGL",
+      "seed": 3,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmmdiag_ben_grp",
+        "gmm8_ben_grp",
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm32_ben_grp"
+      ],
+      "selected_method": "gmmdiag_ben_grp",
+      "val_F1": 0.8741,
+      "val_MCC": 0.8184
+    },
+    "SIMARGL_s3::KDE_ben": {
+      "dataset": "SIMARGL",
+      "seed": 3,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde20_ben_grp",
+        "kde_ben_grp",
+        "kde_ben_flow",
+        "kde05_ben_grp"
+      ],
+      "selected_method": "kde20_ben_grp",
+      "val_F1": 0.9421,
+      "val_MCC": 0.9074
+    },
+    "SIMARGL_s3::SLAD_static": {
+      "dataset": "SIMARGL",
+      "seed": 3,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_h256",
+        "slad_c10",
+        "slad_h64",
+        "slad",
+        "slad_c40"
+      ],
+      "selected_method": "slad_h256",
+      "val_F1": 0.9414,
+      "val_MCC": 0.9064
+    },
+    "SIMARGL_s3::SLAD_ben": {
+      "dataset": "SIMARGL",
+      "seed": 3,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.9315,
+      "val_MCC": 0.8908
+    },
+    "SIMARGL_s4::ERNP_grp": {
+      "dataset": "SIMARGL",
+      "seed": 4,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_rho0.5_K5A",
+        "sens_mass0.25_K5A",
+        "sens_mass0.5_K5A",
+        "sens_K1_A",
+        "sens_K10_A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_eps0.5_K5A",
+        "sens_eps2_K5A",
+        "sens_K3_A",
+        "sens_rho0.2_K5A",
+        "sens_K2_A",
+        "sens_mass2_K5A",
+        "sens_rho0.1_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9413,
+      "val_MCC": 0.9064
+    },
+    "SIMARGL_s4::ERNP_strict200": {
+      "dataset": "SIMARGL",
+      "seed": 4,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_F200_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_F200_K5A",
+      "val_F1": 0.9213,
+      "val_MCC": 0.8747
+    },
+    "SIMARGL_s4::SSF_daily": {
+      "dataset": "SIMARGL",
+      "seed": 4,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9864,
+      "val_MCC": 0.9782
+    },
+    "SIMARGL_s4::OWAD": {
+      "dataset": "SIMARGL",
+      "seed": 4,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr3",
+        "owad",
+        "owad_lr4"
+      ],
+      "selected_method": "owad_lr3",
+      "val_F1": 0.7729,
+      "val_MCC": 0.712
+    },
+    "SIMARGL_s4::MemStream": {
+      "dataset": "SIMARGL",
+      "seed": 4,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream_rnd_q90",
+        "memstream_rnd_q50",
+        "memstream_rnd",
+        "memstream_fn",
+        "memstream"
+      ],
+      "selected_method": "memstream_rnd_q90",
+      "val_F1": 0.8732,
+      "val_MCC": 0.7954
+    },
+    "SIMARGL_s4::CADE": {
+      "dataset": "SIMARGL",
+      "seed": 4,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.8334,
+      "val_MCC": 0.7435
+    },
+    "SIMARGL_s4::Trident_static": {
+      "dataset": "SIMARGL",
+      "seed": 4,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.8333,
+      "val_MCC": 0.7333
+    },
+    "SIMARGL_s4::Trident_all": {
+      "dataset": "SIMARGL",
+      "seed": 4,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident",
+        "trident_adapt",
+        "trident_t1"
+      ],
+      "selected_method": "trident",
+      "val_F1": 0.8333,
+      "val_MCC": 0.7333
+    },
+    "SIMARGL_s4::GMM_ben": {
+      "dataset": "SIMARGL",
+      "seed": 4,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm8_ben_grp",
+        "gmmdiag_ben_grp",
+        "gmm32_ben_grp",
+        "gmm_ben_grp",
+        "gmm_ben_flow"
+      ],
+      "selected_method": "gmm8_ben_grp",
+      "val_F1": 0.8538,
+      "val_MCC": 0.7884
+    },
+    "SIMARGL_s4::KDE_ben": {
+      "dataset": "SIMARGL",
+      "seed": 4,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde20_ben_grp",
+        "kde05_ben_grp",
+        "kde_ben_grp",
+        "kde_ben_flow"
+      ],
+      "selected_method": "kde20_ben_grp",
+      "val_F1": 0.9517,
+      "val_MCC": 0.9225
+    },
+    "SIMARGL_s4::SLAD_static": {
+      "dataset": "SIMARGL",
+      "seed": 4,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c40",
+        "slad_c10",
+        "slad",
+        "slad_h256",
+        "slad_h64"
+      ],
+      "selected_method": "slad_c40",
+      "val_F1": 0.9463,
+      "val_MCC": 0.9143
+    },
+    "SIMARGL_s4::SLAD_ben": {
+      "dataset": "SIMARGL",
+      "seed": 4,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.9382,
+      "val_MCC": 0.9014
+    },
+    "APPRAISE::ERNP_grp": {
+      "dataset": "APPRAISE",
+      "seed": 0,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_eps2_K5A",
+        "sens_mass0.25_K5A",
+        "sens_mass0.5_K5A",
+        "sens_mass2_K5A",
+        "sens_K10_A",
+        "sens_rho0.2_K5A",
+        "sens_rho0.1_K5A",
+        "sens_rho0.5_K5A",
+        "sens_K2_A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_eps0.5_K5A",
+        "sens_K3_A",
+        "sens_K1_A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9911,
+      "val_MCC": 0.9897
+    },
+    "APPRAISE::ERNP_strict200": {
+      "dataset": "APPRAISE",
+      "seed": 0,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "ernp_B25_S200_K5A",
+        "ernp_F200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9787,
+      "val_MCC": 0.9757
+    },
+    "APPRAISE::SSF_daily": {
+      "dataset": "APPRAISE",
+      "seed": 0,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal",
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal_mm"
+      ],
+      "selected_method": "ssf_causal",
+      "val_F1": 0.9806,
+      "val_MCC": 0.978
+    },
+    "APPRAISE::OWAD": {
+      "dataset": "APPRAISE",
+      "seed": 0,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr4",
+        "owad",
+        "owad_lr3"
+      ],
+      "selected_method": "owad_lr4",
+      "val_F1": 0.9173,
+      "val_MCC": 0.9052
+    },
+    "APPRAISE::MemStream": {
+      "dataset": "APPRAISE",
+      "seed": 0,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream",
+        "memstream_rnd",
+        "memstream_rnd_q90",
+        "memstream_fn",
+        "memstream_rnd_q50"
+      ],
+      "selected_method": "memstream",
+      "val_F1": 0.9908,
+      "val_MCC": 0.9894
+    },
+    "APPRAISE::CADE": {
+      "dataset": "APPRAISE",
+      "seed": 0,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.9866,
+      "val_MCC": 0.9847
+    },
+    "APPRAISE::Trident_static": {
+      "dataset": "APPRAISE",
+      "seed": 0,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.9339,
+      "val_MCC": 0.9239
+    },
+    "APPRAISE::Trident_all": {
+      "dataset": "APPRAISE",
+      "seed": 0,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident_t1",
+        "trident_adapt",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.9339,
+      "val_MCC": 0.9239
+    },
+    "APPRAISE::GMM_ben": {
+      "dataset": "APPRAISE",
+      "seed": 0,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmm_ben_flow",
+        "gmm32_ben_grp",
+        "gmm_ben_grp",
+        "gmmdiag_ben_grp",
+        "gmm8_ben_grp"
+      ],
+      "selected_method": "gmm_ben_flow",
+      "val_F1": 0.964,
+      "val_MCC": 0.9586
+    },
+    "APPRAISE::KDE_ben": {
+      "dataset": "APPRAISE",
+      "seed": 0,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde20_ben_grp",
+        "kde_ben_flow",
+        "kde_ben_grp",
+        "kde05_ben_grp"
+      ],
+      "selected_method": "kde20_ben_grp",
+      "val_F1": 0.9535,
+      "val_MCC": 0.9466
+    },
+    "APPRAISE::SLAD_static": {
+      "dataset": "APPRAISE",
+      "seed": 0,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad",
+        "slad_c40",
+        "slad_h64",
+        "slad_c10",
+        "slad_h256"
+      ],
+      "selected_method": "slad",
+      "val_F1": 0.946,
+      "val_MCC": 0.9381
+    },
+    "APPRAISE::SLAD_ben": {
+      "dataset": "APPRAISE",
+      "seed": 0,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.9757,
+      "val_MCC": 0.9721
+    },
+    "APPRAISE_s1::ERNP_grp": {
+      "dataset": "APPRAISE",
+      "seed": 1,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_eps2_K5A",
+        "sens_mass0.25_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_rho0.1_K5A",
+        "sens_mass0.5_K5A",
+        "sens_K10_A",
+        "sens_K3_A",
+        "sens_eps0.5_K5A",
+        "sens_K2_A",
+        "sens_rho0.2_K5A",
+        "sens_K1_A",
+        "sens_mass2_K5A",
+        "sens_rho0.5_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9905,
+      "val_MCC": 0.9891
+    },
+    "APPRAISE_s1::ERNP_strict200": {
+      "dataset": "APPRAISE",
+      "seed": 1,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "ernp_B25_S200_K5A",
+        "ernp_topal_K5A",
+        "ernp_F200_K5A",
+        "abl_evid_rep_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9797,
+      "val_MCC": 0.9768
+    },
+    "APPRAISE_s1::SSF_daily": {
+      "dataset": "APPRAISE",
+      "seed": 1,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm",
+        "ssf_causal",
+        "ssf_causal_mm_W20000_Bday"
+      ],
+      "selected_method": "ssf_causal_mm_E50",
+      "val_F1": 0.9833,
+      "val_MCC": 0.9809
+    },
+    "APPRAISE_s1::OWAD": {
+      "dataset": "APPRAISE",
+      "seed": 1,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr4",
+        "owad",
+        "owad_lr3"
+      ],
+      "selected_method": "owad_lr4",
+      "val_F1": 0.9162,
+      "val_MCC": 0.9037
+    },
+    "APPRAISE_s1::MemStream": {
+      "dataset": "APPRAISE",
+      "seed": 1,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream",
+        "memstream_rnd",
+        "memstream_fn",
+        "memstream_rnd_q90",
+        "memstream_rnd_q50"
+      ],
+      "selected_method": "memstream",
+      "val_F1": 0.9962,
+      "val_MCC": 0.9956
+    },
+    "APPRAISE_s1::CADE": {
+      "dataset": "APPRAISE",
+      "seed": 1,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade",
+        "cade_t1"
+      ],
+      "selected_method": "cade",
+      "val_F1": 0.989,
+      "val_MCC": 0.9873
+    },
+    "APPRAISE_s1::Trident_static": {
+      "dataset": "APPRAISE",
+      "seed": 1,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.9327,
+      "val_MCC": 0.9225
+    },
+    "APPRAISE_s1::Trident_all": {
+      "dataset": "APPRAISE",
+      "seed": 1,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident_adapt",
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_adapt",
+      "val_F1": 0.9416,
+      "val_MCC": 0.9346
+    },
+    "APPRAISE_s1::GMM_ben": {
+      "dataset": "APPRAISE",
+      "seed": 1,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmmdiag_ben_grp",
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm8_ben_grp",
+        "gmm32_ben_grp"
+      ],
+      "selected_method": "gmmdiag_ben_grp",
+      "val_F1": 0.9725,
+      "val_MCC": 0.9683
+    },
+    "APPRAISE_s1::KDE_ben": {
+      "dataset": "APPRAISE",
+      "seed": 1,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_flow",
+        "kde_ben_grp",
+        "kde05_ben_grp",
+        "kde20_ben_grp"
+      ],
+      "selected_method": "kde_ben_flow",
+      "val_F1": 0.9602,
+      "val_MCC": 0.9541
+    },
+    "APPRAISE_s1::SLAD_static": {
+      "dataset": "APPRAISE",
+      "seed": 1,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_h256",
+        "slad",
+        "slad_h64",
+        "slad_c10",
+        "slad_c40"
+      ],
+      "selected_method": "slad_h256",
+      "val_F1": 0.9553,
+      "val_MCC": 0.9485
+    },
+    "APPRAISE_s1::SLAD_ben": {
+      "dataset": "APPRAISE",
+      "seed": 1,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_grp",
+        "slad_ben_flow"
+      ],
+      "selected_method": "slad_ben_grp",
+      "val_F1": 0.9691,
+      "val_MCC": 0.9644
+    },
+    "APPRAISE_s2::ERNP_grp": {
+      "dataset": "APPRAISE",
+      "seed": 2,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_eps2_K5A",
+        "sens_mass0.25_K5A",
+        "sens_rho0.1_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_K3_A",
+        "sens_mass0.5_K5A",
+        "sens_rho0.5_K5A",
+        "sens_rho0.2_K5A",
+        "sens_eps0.5_K5A",
+        "sens_mass2_K5A",
+        "sens_K10_A",
+        "sens_K2_A",
+        "sens_K1_A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9906,
+      "val_MCC": 0.9892
+    },
+    "APPRAISE_s2::ERNP_strict200": {
+      "dataset": "APPRAISE",
+      "seed": 2,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_B25_S200_K5A",
+        "ernp_topal_K5A",
+        "ernp_F200_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.98,
+      "val_MCC": 0.9772
+    },
+    "APPRAISE_s2::SSF_daily": {
+      "dataset": "APPRAISE",
+      "seed": 2,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal_mm",
+        "ssf_causal_mm_E50",
+        "ssf_causal",
+        "ssf_causal_mm_W20000_Bday"
+      ],
+      "selected_method": "ssf_causal_mm",
+      "val_F1": 0.9852,
+      "val_MCC": 0.9832
+    },
+    "APPRAISE_s2::OWAD": {
+      "dataset": "APPRAISE",
+      "seed": 2,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad",
+        "owad_lr4",
+        "owad_lr3"
+      ],
+      "selected_method": "owad",
+      "val_F1": 0.9171,
+      "val_MCC": 0.905
+    },
+    "APPRAISE_s2::MemStream": {
+      "dataset": "APPRAISE",
+      "seed": 2,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream",
+        "memstream_rnd",
+        "memstream_rnd_q90",
+        "memstream_fn",
+        "memstream_rnd_q50"
+      ],
+      "selected_method": "memstream",
+      "val_F1": 0.9904,
+      "val_MCC": 0.9889
+    },
+    "APPRAISE_s2::CADE": {
+      "dataset": "APPRAISE",
+      "seed": 2,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade",
+        "cade_t1"
+      ],
+      "selected_method": "cade",
+      "val_F1": 0.9898,
+      "val_MCC": 0.9883
+    },
+    "APPRAISE_s2::Trident_static": {
+      "dataset": "APPRAISE",
+      "seed": 2,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.9163,
+      "val_MCC": 0.9041
+    },
+    "APPRAISE_s2::Trident_all": {
+      "dataset": "APPRAISE",
+      "seed": 2,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident_adapt",
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_adapt",
+      "val_F1": 0.9396,
+      "val_MCC": 0.933
+    },
+    "APPRAISE_s2::GMM_ben": {
+      "dataset": "APPRAISE",
+      "seed": 2,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmmdiag_ben_grp",
+        "gmm32_ben_grp",
+        "gmm_ben_flow",
+        "gmm_ben_grp",
+        "gmm8_ben_grp"
+      ],
+      "selected_method": "gmmdiag_ben_grp",
+      "val_F1": 0.9596,
+      "val_MCC": 0.9535
+    },
+    "APPRAISE_s2::KDE_ben": {
+      "dataset": "APPRAISE",
+      "seed": 2,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_flow",
+        "kde20_ben_grp",
+        "kde_ben_grp",
+        "kde05_ben_grp"
+      ],
+      "selected_method": "kde_ben_flow",
+      "val_F1": 0.9502,
+      "val_MCC": 0.9428
+    },
+    "APPRAISE_s2::SLAD_static": {
+      "dataset": "APPRAISE",
+      "seed": 2,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_c10",
+        "slad",
+        "slad_h256",
+        "slad_h64",
+        "slad_c40"
+      ],
+      "selected_method": "slad_c10",
+      "val_F1": 0.9705,
+      "val_MCC": 0.9662
+    },
+    "APPRAISE_s2::SLAD_ben": {
+      "dataset": "APPRAISE",
+      "seed": 2,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_flow",
+        "slad_ben_grp"
+      ],
+      "selected_method": "slad_ben_flow",
+      "val_F1": 0.9682,
+      "val_MCC": 0.9633
+    },
+    "APPRAISE_s3::ERNP_grp": {
+      "dataset": "APPRAISE",
+      "seed": 3,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_eps2_K5A",
+        "sens_mass0.25_K5A",
+        "sens_rho0.1_K5A",
+        "sens_rho0.5_K5A",
+        "sens_rho0.2_K5A",
+        "sens_mass0.5_K5A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_K10_A",
+        "sens_K3_A",
+        "sens_eps0.5_K5A",
+        "sens_K2_A",
+        "sens_K1_A",
+        "sens_mass2_K5A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9899,
+      "val_MCC": 0.9884
+    },
+    "APPRAISE_s3::ERNP_strict200": {
+      "dataset": "APPRAISE",
+      "seed": 3,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "ernp_B25_S200_K5A",
+        "ernp_F200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9796,
+      "val_MCC": 0.9767
+    },
+    "APPRAISE_s3::SSF_daily": {
+      "dataset": "APPRAISE",
+      "seed": 3,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal_mm",
+        "ssf_causal_mm_W20000_Bday",
+        "ssf_causal_mm_E50",
+        "ssf_causal"
+      ],
+      "selected_method": "ssf_causal_mm",
+      "val_F1": 0.9789,
+      "val_MCC": 0.976
+    },
+    "APPRAISE_s3::OWAD": {
+      "dataset": "APPRAISE",
+      "seed": 3,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr4",
+        "owad",
+        "owad_lr3"
+      ],
+      "selected_method": "owad_lr4",
+      "val_F1": 0.9244,
+      "val_MCC": 0.9135
+    },
+    "APPRAISE_s3::MemStream": {
+      "dataset": "APPRAISE",
+      "seed": 3,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream",
+        "memstream_rnd",
+        "memstream_rnd_q90",
+        "memstream_fn",
+        "memstream_rnd_q50"
+      ],
+      "selected_method": "memstream",
+      "val_F1": 0.9962,
+      "val_MCC": 0.9957
+    },
+    "APPRAISE_s3::CADE": {
+      "dataset": "APPRAISE",
+      "seed": 3,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade",
+        "cade_t1"
+      ],
+      "selected_method": "cade",
+      "val_F1": 0.9883,
+      "val_MCC": 0.9865
+    },
+    "APPRAISE_s3::Trident_static": {
+      "dataset": "APPRAISE",
+      "seed": 3,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.9408,
+      "val_MCC": 0.9319
+    },
+    "APPRAISE_s3::Trident_all": {
+      "dataset": "APPRAISE",
+      "seed": 3,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident_t1",
+        "trident_adapt",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.9408,
+      "val_MCC": 0.9319
+    },
+    "APPRAISE_s3::GMM_ben": {
+      "dataset": "APPRAISE",
+      "seed": 3,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmmdiag_ben_grp",
+        "gmm_ben_flow",
+        "gmm_ben_grp",
+        "gmm32_ben_grp",
+        "gmm8_ben_grp"
+      ],
+      "selected_method": "gmmdiag_ben_grp",
+      "val_F1": 0.962,
+      "val_MCC": 0.9563
+    },
+    "APPRAISE_s3::KDE_ben": {
+      "dataset": "APPRAISE",
+      "seed": 3,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde_ben_flow",
+        "kde_ben_grp",
+        "kde05_ben_grp",
+        "kde20_ben_grp"
+      ],
+      "selected_method": "kde_ben_flow",
+      "val_F1": 0.9594,
+      "val_MCC": 0.9532
+    },
+    "APPRAISE_s3::SLAD_static": {
+      "dataset": "APPRAISE",
+      "seed": 3,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad_h64",
+        "slad",
+        "slad_c40",
+        "slad_h256",
+        "slad_c10"
+      ],
+      "selected_method": "slad_h64",
+      "val_F1": 0.9571,
+      "val_MCC": 0.9515
+    },
+    "APPRAISE_s3::SLAD_ben": {
+      "dataset": "APPRAISE",
+      "seed": 3,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_flow",
+        "slad_ben_grp"
+      ],
+      "selected_method": "slad_ben_flow",
+      "val_F1": 0.9663,
+      "val_MCC": 0.9614
+    },
+    "APPRAISE_s4::ERNP_grp": {
+      "dataset": "APPRAISE",
+      "seed": 4,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 15,
+      "candidates": [
+        "sens_rule_post_K5A",
+        "sens_mass0.25_K5A",
+        "sens_eps2_K5A",
+        "sens_K10_A",
+        "sens_mass0.5_K5A",
+        "sens_rho0.5_K5A",
+        "sens_rho0.2_K5A",
+        "sens_K3_A",
+        "ernp_K5A",
+        "ernp_K5",
+        "sens_rho0.1_K5A",
+        "sens_K2_A",
+        "sens_eps0.5_K5A",
+        "sens_mass2_K5A",
+        "sens_K1_A"
+      ],
+      "selected_method": "sens_rule_post_K5A",
+      "val_F1": 0.9891,
+      "val_MCC": 0.9875
+    },
+    "APPRAISE_s4::ERNP_strict200": {
+      "dataset": "APPRAISE",
+      "seed": 4,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "ernp_B25_S200_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_F200_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9791,
+      "val_MCC": 0.976
+    },
+    "APPRAISE_s4::SSF_daily": {
+      "dataset": "APPRAISE",
+      "seed": 4,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "ssf_causal_mm_E50",
+        "ssf_causal_mm",
+        "ssf_causal",
+        "ssf_causal_mm_W20000_Bday"
+      ],
+      "selected_method": "ssf_causal_mm_E50",
+      "val_F1": 0.9874,
+      "val_MCC": 0.9855
+    },
+    "APPRAISE_s4::OWAD": {
+      "dataset": "APPRAISE",
+      "seed": 4,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "owad_lr4",
+        "owad",
+        "owad_lr3"
+      ],
+      "selected_method": "owad_lr4",
+      "val_F1": 0.9147,
+      "val_MCC": 0.9019
+    },
+    "APPRAISE_s4::MemStream": {
+      "dataset": "APPRAISE",
+      "seed": 4,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "memstream",
+        "memstream_rnd",
+        "memstream_rnd_q90",
+        "memstream_fn",
+        "memstream_rnd_q50"
+      ],
+      "selected_method": "memstream",
+      "val_F1": 0.9978,
+      "val_MCC": 0.9975
+    },
+    "APPRAISE_s4::CADE": {
+      "dataset": "APPRAISE",
+      "seed": 4,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "cade_t1",
+        "cade"
+      ],
+      "selected_method": "cade_t1",
+      "val_F1": 0.9938,
+      "val_MCC": 0.9928
+    },
+    "APPRAISE_s4::Trident_static": {
+      "dataset": "APPRAISE",
+      "seed": 4,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_t1",
+      "val_F1": 0.8815,
+      "val_MCC": 0.8676
+    },
+    "APPRAISE_s4::Trident_all": {
+      "dataset": "APPRAISE",
+      "seed": 4,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "trident_adapt",
+        "trident_t1",
+        "trident"
+      ],
+      "selected_method": "trident_adapt",
+      "val_F1": 0.8843,
+      "val_MCC": 0.8758
+    },
+    "APPRAISE_s4::GMM_ben": {
+      "dataset": "APPRAISE",
+      "seed": 4,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "gmmdiag_ben_grp",
+        "gmm_ben_grp",
+        "gmm_ben_flow",
+        "gmm32_ben_grp",
+        "gmm8_ben_grp"
+      ],
+      "selected_method": "gmmdiag_ben_grp",
+      "val_F1": 0.9684,
+      "val_MCC": 0.9635
+    },
+    "APPRAISE_s4::KDE_ben": {
+      "dataset": "APPRAISE",
+      "seed": 4,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 4,
+      "candidates": [
+        "kde20_ben_grp",
+        "kde_ben_flow",
+        "kde_ben_grp",
+        "kde05_ben_grp"
+      ],
+      "selected_method": "kde20_ben_grp",
+      "val_F1": 0.9622,
+      "val_MCC": 0.9563
+    },
+    "APPRAISE_s4::SLAD_static": {
+      "dataset": "APPRAISE",
+      "seed": 4,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 5,
+      "candidates": [
+        "slad",
+        "slad_h64",
+        "slad_c10",
+        "slad_h256",
+        "slad_c40"
+      ],
+      "selected_method": "slad",
+      "val_F1": 0.988,
+      "val_MCC": 0.9861
+    },
+    "APPRAISE_s4::SLAD_ben": {
+      "dataset": "APPRAISE",
+      "seed": 4,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 2,
+      "candidates": [
+        "slad_ben_flow",
+        "slad_ben_grp"
+      ],
+      "selected_method": "slad_ben_flow",
+      "val_F1": 0.9793,
+      "val_MCC": 0.9761
+    }
+  }
+}

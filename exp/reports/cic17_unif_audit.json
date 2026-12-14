@@ -1,0 +1,163 @@
+{
+  "source": "CIC17_full.parquet",
+  "total_rows": 2099976,
+  "target_rows": 300000,
+  "bernoulli_rate": 0.1428587755288632,
+  "rare_family_floor": 0,
+  "uses_labels_for_sampling": false,
+  "missing_family_policy": "Primary macro_zero_day_recall averages over unseen families present in that seed's stream; post-hoc report additionally lists fixed-all-family macro recall with absent rare families tracked explicitly.",
+  "full_counts": {
+    "BENIGN": 1594545,
+    "Portscan": 159066,
+    "DoS Hulk": 158468,
+    "DDoS": 95144,
+    "Infiltration - Portscan": 71767,
+    "DoS GoldenEye": 7567,
+    "FTP-Patator": 3972,
+    "DoS Slowloris": 3859,
+    "SSH-Patator": 2961,
+    "DoS Slowhttptest": 1740,
+    "Botnet": 736,
+    "Web Attack - Brute Force": 73,
+    "Infiltration": 36,
+    "Web Attack - XSS": 18,
+    "Web Attack - SQL Injection": 13,
+    "Heartbleed": 11
+  },
+  "full_stream_attack_counts": {
+    "BENIGN": 582780,
+    "Portscan": 159066,
+    "DDoS": 95144,
+    "Infiltration - Portscan": 71767,
+    "Botnet": 736,
+    "Web Attack - Brute Force": 73,
+    "Infiltration": 36,
+    "Web Attack - XSS": 18,
+    "Web Attack - SQL Injection": 13
+  },
+  "seeds": {
+    "0": {
+      "rows": 299700,
+      "anchor_counts": {
+        "BENIGN": 144458,
+        "DoS Hulk": 22746,
+        "DoS GoldenEye": 1094,
+        "FTP-Patator": 588,
+        "DoS Slowloris": 559,
+        "SSH-Patator": 418,
+        "DoS Slowhttptest": 250
+      },
+      "stream_counts": {
+        "BENIGN": 83010,
+        "Portscan": 22965,
+        "DDoS": 13279,
+        "Infiltration - Portscan": 10204,
+        "Botnet": 111,
+        "Web Attack - Brute Force": 9,
+        "Infiltration": 5,
+        "Web Attack - SQL Injection": 2,
+        "Web Attack - XSS": 2
+      },
+      "absent_stream_families": []
+    },
+    "1": {
+      "rows": 300218,
+      "anchor_counts": {
+        "BENIGN": 144713,
+        "DoS Hulk": 22526,
+        "DoS GoldenEye": 1086,
+        "FTP-Patator": 621,
+        "DoS Slowloris": 532,
+        "SSH-Patator": 448,
+        "DoS Slowhttptest": 251,
+        "Heartbleed": 1
+      },
+      "stream_counts": {
+        "BENIGN": 83402,
+        "Portscan": 22607,
+        "DDoS": 13674,
+        "Infiltration - Portscan": 10231,
+        "Botnet": 107,
+        "Web Attack - Brute Force": 7,
+        "Infiltration": 7,
+        "Web Attack - XSS": 3,
+        "Web Attack - SQL Injection": 2
+      },
+      "absent_stream_families": []
+    },
+    "2": {
+      "rows": 300146,
+      "anchor_counts": {
+        "BENIGN": 144217,
+        "DoS Hulk": 22612,
+        "DoS GoldenEye": 1054,
+        "FTP-Patator": 558,
+        "DoS Slowloris": 552,
+        "SSH-Patator": 427,
+        "DoS Slowhttptest": 234,
+        "Heartbleed": 3
+      },
+      "stream_counts": {
+        "BENIGN": 83532,
+        "Portscan": 22954,
+        "DDoS": 13563,
+        "Infiltration - Portscan": 10316,
+        "Botnet": 101,
+        "Web Attack - Brute Force": 11,
+        "Infiltration": 7,
+        "Web Attack - XSS": 4,
+        "Web Attack - SQL Injection": 1
+      },
+      "absent_stream_families": []
+    },
+    "3": {
+      "rows": 299819,
+      "anchor_counts": {
+        "BENIGN": 144458,
+        "DoS Hulk": 22664,
+        "DoS GoldenEye": 1079,
+        "DoS Slowloris": 566,
+        "FTP-Patator": 550,
+        "SSH-Patator": 435,
+        "DoS Slowhttptest": 252,
+        "Heartbleed": 5
+      },
+      "stream_counts": {
+        "BENIGN": 83328,
+        "Portscan": 22768,
+        "DDoS": 13502,
+        "Infiltration - Portscan": 10100,
+        "Botnet": 97,
+        "Web Attack - Brute Force": 9,
+        "Infiltration": 3,
+        "Web Attack - SQL Injection": 2,
+        "Web Attack - XSS": 1
+      },
+      "absent_stream_families": []
+    },
+    "4": {
+      "rows": 300015,
+      "anchor_counts": {
+        "BENIGN": 144431,
+        "DoS Hulk": 22499,
+        "DoS GoldenEye": 1058,
+        "FTP-Patator": 597,
+        "DoS Slowloris": 584,
+        "SSH-Patator": 446,
+        "DoS Slowhttptest": 239
+      },
+      "stream_counts": {
+        "BENIGN": 83188,
+        "Portscan": 22830,
+        "DDoS": 13813,
+        "Infiltration - Portscan": 10211,
+        "Botnet": 103,
+        "Web Attack - Brute Force": 8,
+        "Infiltration": 4,
+        "Web Attack - XSS": 3,
+        "Web Attack - SQL Injection": 1
+      },
+      "absent_stream_families": []
+    }
+  }
+}

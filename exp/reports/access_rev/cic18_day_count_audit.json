@@ -1,0 +1,20 @@
+{
+  "anchor_utc_dates": [
+    "2018-02-14",
+    "2018-02-15",
+    "2018-02-16"
+  ],
+  "n_anchor_utc_dates": 3,
+  "stream_utc_dates": [
+    "2018-02-20",
+    "2018-02-21",
+    "2018-02-22",
+    "2018-02-23",
+    "2018-02-28",
+    "2018-03-01",
+    "2018-03-02",
+    "2018-03-03"
+  ],
+  "n_stream_utc_dates": 8,
+  "explanation": "Capture sessions in New Brunswick (UTC-4) cross 00:00 UTC, yielding 8 post-anchor UTC calendar dates."
+}

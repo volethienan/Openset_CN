@@ -111,7 +111,6 @@ gp_df = pd.read_csv(REV / "group_purity_and_eps_audit.csv")
 gp_ds = gp_df.groupby("dataset").agg(["mean", "std"])
 
 early_df = pd.read_csv(REV / "early_slice_calibration.csv")
-early_mean = early_df.groupby("family").mean(numeric_only=True)
 
 stat_df = pd.read_csv(REV / "statistical_tests_two_sided.csv")
 eff_df = pd.read_csv(REV / "paired_effect_sizes.csv")
@@ -139,7 +138,7 @@ ds_meta = [
     ("CIC17", "CIC-IDS2017", "2.1M", "301k", 100, 7, 8, "2 / 2", "36.3"),
     ("CIC18", "CSE-CIC-IDS2018", "63.2M", "402k", 100, 4, 10, "7 / 8$^\\dagger$", "4.0"),
     ("MID", "", "", "", 0, 0, 0, "", ""),
-    ("CTU13", "CTU-13", "20.0M", "402k", 41, 1, 6, "7 / 8", "3.0"),
+    ("CTU13", "CTU-13", "20.0M", "402k", 41, 1, 6, "8 / 8", "3.0"),
     ("SIMARGL", "RoEduNet-SIMARGL2021$^*$", "40.3M", "401k", 46, 1, 6, "3 / 3", "32.4"),
     ("APPRAISE", "APPRAISE H2020", "15.1M", "400k", 32, 1, 2, "69 / 69", "28.6"),
 ]
@@ -160,7 +159,7 @@ write_tab(
     OUT,
     "datasets_v1.tex",
     "llccccccccc",
-    r"Dataset & Panel & Raw flows & Flows/seed & Feat. & Known & Unseen & Active/UTC days & Attack \% & $\epsilon$ (mean) & Unique $P_0$ \%",
+    r"Dataset & Panel & Raw flows & Flows/seed & Feat. & Known & Unseen & Capture/UTC days & Attack \% & $\epsilon$ (mean) & Unique $P_0$ \%",
     rows_ds,
 )
 
@@ -329,22 +328,8 @@ write_tab(
 )
 
 # ==============================================================================
-# MAIN TABLE 6: rq1_summary_v1.tex (Multi-metric, family-macro ZD, calibration, stats)
+# MAIN TABLE 6: rq1_summary_v1.tex (Multi-metric, family-macro ZD, stats)
 # ==============================================================================
-EARLY_MAP = {
-    "ernp_K5A": ("ERNP_grp", ""),
-    "kde_ben_grp": ("KDE_ben", ""),
-    "gmm_ben_grp": ("GMM_ben", ""),
-    "slad_ben_grp": ("SLAD_ben", ""),
-    "ernp_uncert_K5A": ("ERNP_strict200", r"$^\ddagger$"),
-    "ssf_causal_mm": ("SSF_daily", ""),
-    "cade_t1": ("CADE", ""),
-    "owad_lr3": ("OWAD", ""),
-    "memstream_rnd": ("MemStream", ""),
-    "trident_adapt": ("Trident_all", ""),
-    "trident": ("Trident_static", ""),
-    "slad": ("SLAD_static", ""),
-}
 sim_all_f1 = real_df[real_df["dataset"] == "SIMARGL_all"].set_index("method")["F1_mean"]
 
 GRP_SUM = [
@@ -387,21 +372,16 @@ st_flw = stat_df[
 ].set_index("baseline")
 
 rows_sum = [
-    r"\multicolumn{12}{@{}l}{\textit{Panel A: Group-decision methods (Wins and $p_2$ vs.\ ERNP, $B{=}200$ groups; 10-method Friedman $p=5.2\times 10^{-4}$)}}\\"
+    r"\multicolumn{11}{@{}l}{\textit{Panel A: Group-decision methods (Wins and $p_2$ vs.\ ERNP, $B{=}200$ groups; 10-method Friedman $p=5.2\times 10^{-4}$)}}\\"
 ]
 for panel_tag, mlist in [("GRP", GRP_SUM), ("FLW", FLOW_SUM)]:
     if panel_tag == "FLW":
         rows_sum.append(r"\midrule")
         rows_sum.append(
-            r"\multicolumn{12}{@{}l}{\textit{Panel B: Strict $\le 200$ labeled flows/day or zero-label methods (Wins and $p_2$ vs.\ ERNP, uncertainty; 10-method Friedman $p=1.9\times 10^{-5}$)}}\\"
+            r"\multicolumn{11}{@{}l}{\textit{Panel B: Strict $\le 200$ labeled flows/day or zero-label methods (Wins and $p_2$ vs.\ ERNP, uncertainty; 10-method Friedman $p=1.9\times 10^{-5}$)}}\\"
         )
     for m in mlist:
         z = sum_all.loc[m]
-        if m in EARLY_MAP:
-            efam, esup = EARLY_MAP[m]
-            cal = f"{early_mean.loc[efam, 'F1_mean']:.3f}{esup}"
-        else:
-            cal = "--"
         if m in sim_all_f1.index:
             pub7 = (7.0 * z["F1_mean"] - ds_rows.loc[("SIMARGL", m), "F1_mean"] + sim_all_f1.loc[m]) / 7.0
             s_pub = f"{pub7:.3f}"
@@ -429,18 +409,18 @@ for panel_tag, mlist in [("GRP", GRP_SUM), ("FLW", FLOW_SUM)]:
             f"{MNAME[m]} & {z['F1_mean']:.3f} & {z['MCC_mean']:.3f} & {z['AUROC_mean']:.3f} & {100*z['FPR_mean']:.2f} & "
             f"{z['macro_zero_day_recall_mean']:.3f} & {z['macro_zd_first_period_recall_mean']:.3f} & "
             f"{z['macro_zd_recall_at1fpr_mean']:.3f} & {z['macro_zd_first_period_at1fpr_mean']:.3f} & "
-            f"{cal} & {s_pub} & {s_p}\\\\"
+            f"{s_pub} & {s_p}\\\\"
         )
 
 write_tab(
     OUT,
     "rq1_summary_v1.tex",
-    "lccccccccccc",
-    r" & \multicolumn{4}{c}{Operating rule (7-dataset mean)} & \multicolumn{2}{c}{Fam.-macro ZD (own)} & \multicolumn{2}{c}{Fam.-macro ZD (@1\%)} & & & \\"
+    "lcccccccccc",
+    r" & \multicolumn{4}{c}{Operating rule (7-dataset mean)} & \multicolumn{2}{c}{Fam.-macro ZD (own)} & \multicolumn{2}{c}{Fam.-macro ZD (@1\%)} & & \\"
     "\n"
     r"\cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}"
     "\n"
-    r"Method & F1 & MCC & AUROC & FPR\% & Stream & 1st per. & Stream & 1st per. & Calib.\ F1 & Pub.-7 F1 & Wins ($p_2$)",
+    r"Method & F1 & MCC & AUROC & FPR\% & Stream & 1st per. & Stream & 1st per. & Pub.-7 F1 & Wins ($p_2$)",
     rows_sum,
 )
 
@@ -534,7 +514,7 @@ write_tab(
     OUT,
     "groups_effort_v1.tex",
     "lccccccccc",
-    r"Dataset & Act./UTC d & Dec./act.\ d & Dec./UTC d & Prop.\ flows/d & Size med.\ (p90) & Singleton \% & Impure ben.\ \% & Att.\ in ben.\ \% & Ben.\ in att.\ \%",
+    r"Dataset & Dec.\ d/UTC d & Dec./act.\ d & Dec./UTC d & Training flows/d & Size med.\ (p90) & Singleton \% & Impure ben.\ \% & Att.\ in ben.\ \% & Ben.\ in att.\ \%",
     rows_grp,
 )
 
@@ -616,7 +596,7 @@ write_tab(
     rows_abl,
 )
 
-# Panel B of Table 9: Causal 4-region distance audit (benign FPR & unseen recall across 0, (0,eps], (eps,3eps], >3eps)
+# Panel B of Table 9: Pre-period distance audit using reconstructed groups
 reg_ben = retr_reg_df[retr_reg_df["traffic_class"] == "benign"].set_index(["dataset", "region"])
 reg_zd = retr_reg_df[retr_reg_df["traffic_class"] == "zero_day_attack"].set_index(["dataset", "region"])
 rb200 = retr_b_df.set_index(["dataset", "method"])
@@ -633,30 +613,30 @@ for ds in DS7:
             cells.append("--")
         else:
             cells.append(f"{b_n:.2f}$\\to${b_e:.2f}")
-    # Benign alerts/day at B=200 and B=25 (with -> without retraction reduction)
+    # Daily benign alert counts without and with retraction
     al_e200 = rb200.loc[(ds, "ernp_K5A"), "benign_alerts_per_day_mean"]
     al_n200 = rb200.loc[(ds, "abl_retr_none_K5A"), "benign_alerts_per_day_mean"]
     al_e25 = rb200.loc[(ds, "ernp_B25_K5A"), "benign_alerts_per_day_mean"]
     al_n25 = rb200.loc[(ds, "abl_retr_none_B25_K5A"), "benign_alerts_per_day_mean"]
-    # Far (>3eps) mean score shift and unseen recall
-    shift_far = reg_ben.loc[(ds, "d_gt_3eps_outside"), "mean_fitted_score_shift_mean"]
+    shift_far_benign = reg_ben.loc[(ds, "d_gt_3eps_outside"), "mean_fitted_score_shift_mean"]
+    shift_far_unseen = reg_zd.loc[(ds, "d_gt_3eps_outside"), "mean_fitted_score_shift_mean"]
     zd_far_e = reg_zd.loc[(ds, "d_gt_3eps_outside"), "alert_rate_ernp_mean"]
     zd_far_n = reg_zd.loc[(ds, "d_gt_3eps_outside"), "alert_rate_no_retr_mean"]
     rows_reg.append(
         f"{DSN[ds]} & " + " & ".join(cells) +
         f" & {al_n200:,.0f}$\\to${al_e200:,.0f} & {al_n25:,.0f}$\\to${al_e25:,.0f} & "
-        f"{shift_far:+.2f} & {zd_far_n:.3f}$\\to${zd_far_e:.3f}\\\\"
+        f"{shift_far_benign:+.2f} & {shift_far_unseen:+.2f} & {zd_far_n:.3f}$\\to${zd_far_e:.3f}\\\\"
     )
 
 write_tab(
     OUT,
     "retraction_regions_v1.tex",
-    "lcccccccc",
-    r" & \multicolumn{4}{c}{Benign FPR \% by causal distance $d(x,\mathcal{E}_{t-1})$ (no retr.\ $\to$ ERNP)} & \multicolumn{2}{c}{Benign alerts/day (no retr.\ $\to$ ERNP)} & \multicolumn{2}{c}{Far region ($>3\epsilon$)}\\"
+    "lccccccccc",
+    r" & \multicolumn{4}{c}{Benign FPR \% by reconstructed pre-period distance (no retr.\ $\to$ ERNP)} & \multicolumn{2}{c}{Benign alerts/day (no retr.\ $\to$ ERNP)} & \multicolumn{3}{c}{Far region ($>3\epsilon$)}\\"
     "\n"
-    r"\cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}"
+    r"\cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}"
     "\n"
-    r"Dataset & $d{=}0$ & $(0,\epsilon]$ & $(\epsilon,3\epsilon]$ & $>3\epsilon$ & $B{=}200$ & $B{=}25$ & $\varDelta\hat s_t$ & Unseen recall",
+    r"Dataset & $d\le 10^{-6}$ & $(10^{-6},\epsilon]$ & $(\epsilon,3\epsilon]$ & $>3\epsilon$ & $B{=}200$ & $B{=}25$ & Mean $\varDelta s$ (benign) & Mean $\varDelta s$ (unseen) & Unseen recall",
     rows_reg,
 )
 
@@ -885,7 +865,7 @@ EFAM_DISPLAY = {
     "ERNP_strict200": r"\textbf{ERNP} (capped $\le 200$ training flows/d)$^\ddagger$",
     "KDE_ben": r"KDE-Ben (group / flow)",
     "GMM_ben": r"GMM-Ben (group / flow)",
-    "SSF_daily": r"SSF (daily $\le 200$ flows)",
+    "SSF_daily": r"SSF ($\le 200$ labeled flows/day)",
     "SLAD_ben": r"SLAD-Ben (confirmed benign)",
     "SLAD_static": r"SLAD (static)",
     "CADE": r"CADE (MAD / 1\% anchor FPR)",
@@ -1143,7 +1123,7 @@ $k$NN / AE / IForest & 5-NN distance, $d$-64-32-64-$d$ AE, or 100-tree Isolation
 
 \begin{table}[htbp]
 \centering
-\caption{Symmetric blind early-slice hyperparameter calibration (2--5 candidate configurations per family; $^*$SIMARGL filtered policy): for each dataset and seed, one candidate configuration is selected strictly by F1 on the first post-anchor period(s) $S_{\mathrm{val}}$ and evaluated locked on the remaining test periods $S_{\mathrm{test}}$ (5 seeds). $^\ddagger$The flow-capped ERNP family enforces $\le 200$ training flows/day across 5 candidates: 21/35 runs select zero-propagation flow variants (threshold-uncertainty in 14, representative-only in 5, top-score flow queries in 2) and 14/35 runs select group propagation capped at $\le 200$ training flows/day ($B=200$ capped at 200 flows in 12, $B=25$ capped at 200 flows in 2).}
+\caption{Symmetric blind early-slice hyperparameter calibration (2--5 candidate configurations per family; $^*$SIMARGL filtered policy). For each dataset and seed, we select one candidate per family by F1 on the first post-anchor period(s) $S_{\mathrm{val}}$, breaking ties by MCC and then AUROC, and evaluate it on the remaining periods $S_{\mathrm{test}}$ (5 seeds). Each row summarizes the selected configurations for that family. $^\ddagger$The flow-capped ERNP family enforces $\le 200$ training flows/day across 5 candidates: 21/35 runs select zero-propagation flow variants (threshold-uncertainty in 14, representative-only in 5, top-score flow queries in 2) and 14/35 runs select group propagation capped at $\le 200$ training flows/day ($B=200$ capped at 200 flows in 12, $B=25$ capped at 200 flows in 2).}
 \label{tab:s6_calib}
 \footnotesize\fitbox{\textwidth}{\input{supp_tables/s6_early_calibration.tex}}
 \end{table}

@@ -93,7 +93,7 @@ python tables_figures/make_figures_v1.py   # -> figures/fig_*.pdf (Figures 2-9)
 **Rebuilding the revision reports and time-resolved figure CSVs from the saved runs** (`exp/results/`, no model is retrained):
 
 ```bash
-python exp/access_rev_report.py            # -> exp/reports/access_rev/*.csv (panels, 2-sided tests, early calibration, causal 4-region audit, sensitivity)
+python exp/access_rev_report.py            # -> exp/reports/access_rev/*.csv (panels, 2-sided tests, early calibration, pre-period 4-region distance analysis, sensitivity)
 python exp/figure_data_v1.py               # -> exp/reports/access_rev/fig_rq2_timeline_v1.csv and fig_ton_timeline_v1.csv
 ```
 

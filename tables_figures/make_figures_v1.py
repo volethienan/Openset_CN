@@ -436,14 +436,14 @@ def fig_ablation():
     save(fig, "fig_ablation")
 
 
-# 7. Causal 4-region distance audit: benign FPR reduction in (0, eps] vs preserved unseen recall
+# 7. Pre-period distance audit using reconstructed benign groups
 def fig_distance():
     reg = pd.read_csv(REV / "retraction_distance_regions.csv")
     ben = reg[reg["traffic_class"] == "benign"].set_index(["dataset", "region"])
     zd = reg[reg["traffic_class"] == "zero_day_attack"].set_index(["dataset", "region"])
 
     RGS = ["0_lt_d_le_eps_nondup_neigh", "eps_lt_d_le_3eps_tail", "d_gt_3eps_outside"]
-    RLAB = ["$(0,\\epsilon]$", "$(\\epsilon,3\\epsilon]$", "$>3\\epsilon$"]
+    RLAB = ["$(10^{-6},\\epsilon]$", "$(\\epsilon,3\\epsilon]$", "$>3\\epsilon$"]
     DSS = ["CIC17", "CIC18", "APPRAISE", "CTU13"]
 
     fig, axs = plt.subplots(2, 2, figsize=(COL, 3.55), sharex=True)
@@ -470,7 +470,7 @@ def fig_distance():
         ax.grid(axis="x", visible=False)
         ax.set_title(f"({'abcd'[i]}) {DSN[ds]}", loc="left", fontweight="bold")
         if i >= 2:
-            ax.set_xlabel("$d(x,\\mathcal{E}_{t-1})$")
+            ax.set_xlabel("$d(x,\\widetilde{\\mathcal{E}}_{t-1})$")
     h1, l1 = axs.flat[0].get_legend_handles_labels()
     h2 = [Line2D([], [], color="#D55E00", marker="o", ms=3.8, lw=1.15, ls="--")]
     fig.legend(h1 + h2, l1 + ["Unseen recall (ERNP)"], loc="outside lower center", ncol=2, columnspacing=0.7)

@@ -8,27 +8,17 @@
       "seed": 0,
       "n_total_days": 26,
       "n_val_days": 6,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_eps2_K5A",
-        "sens_K2_A",
-        "sens_rho0.1_K5A",
-        "sens_rho0.5_K5A",
         "sens_K3_A",
-        "sens_mass0.5_K5A",
-        "sens_rho0.2_K5A",
         "sens_K1_A",
         "sens_eps0.5_K5A",
         "ernp_K5A",
-        "ernp_K5",
-        "sens_K10_A",
-        "sens_mass0.25_K5A",
-        "sens_mass2_K5A"
+        "ernp_K5"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9822,
-      "val_MCC": 0.9785
+      "selected_method": "sens_K3_A",
+      "val_F1": 0.9767,
+      "val_MCC": 0.9718
     },
     "CIDDS_ctx::ERNP_strict200": {
       "dataset": "CIDDS_ctx",
@@ -207,27 +197,17 @@
       "seed": 1,
       "n_total_days": 26,
       "n_val_days": 6,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_eps2_K5A",
-        "sens_rho0.2_K5A",
-        "sens_mass0.25_K5A",
-        "sens_mass0.5_K5A",
-        "sens_rho0.1_K5A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_mass2_K5A",
-        "sens_K2_A",
         "sens_K3_A",
-        "sens_K10_A",
-        "sens_rho0.5_K5A",
         "sens_eps0.5_K5A",
         "sens_K1_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9831,
-      "val_MCC": 0.9796
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.9763,
+      "val_MCC": 0.9714
     },
     "CIDDS_ctx_s1::ERNP_strict200": {
       "dataset": "CIDDS_ctx",
@@ -406,27 +386,17 @@
       "seed": 2,
       "n_total_days": 26,
       "n_val_days": 6,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_rho0.1_K5A",
-        "sens_rho0.5_K5A",
-        "sens_eps2_K5A",
         "sens_K1_A",
-        "sens_rho0.2_K5A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_mass0.5_K5A",
-        "sens_K10_A",
-        "sens_mass2_K5A",
-        "sens_K2_A",
         "sens_K3_A",
-        "sens_mass0.25_K5A",
         "sens_eps0.5_K5A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.982,
-      "val_MCC": 0.9783
+      "selected_method": "sens_K1_A",
+      "val_F1": 0.9772,
+      "val_MCC": 0.9724
     },
     "CIDDS_ctx_s2::ERNP_strict200": {
       "dataset": "CIDDS_ctx",
@@ -605,27 +575,17 @@
       "seed": 3,
       "n_total_days": 26,
       "n_val_days": 6,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_eps2_K5A",
-        "sens_rho0.5_K5A",
-        "sens_K10_A",
         "sens_K3_A",
-        "sens_K2_A",
         "sens_K1_A",
-        "sens_rho0.1_K5A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_mass0.5_K5A",
-        "sens_mass2_K5A",
-        "sens_eps0.5_K5A",
-        "sens_rho0.2_K5A",
-        "sens_mass0.25_K5A"
+        "sens_eps0.5_K5A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9827,
-      "val_MCC": 0.9791
+      "selected_method": "sens_K3_A",
+      "val_F1": 0.9747,
+      "val_MCC": 0.9695
     },
     "CIDDS_ctx_s3::ERNP_strict200": {
       "dataset": "CIDDS_ctx",
@@ -804,27 +764,17 @@
       "seed": 4,
       "n_total_days": 26,
       "n_val_days": 6,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_rho0.2_K5A",
-        "sens_eps2_K5A",
-        "sens_rho0.5_K5A",
         "ernp_K5A",
         "ernp_K5",
         "sens_eps0.5_K5A",
-        "sens_mass0.25_K5A",
-        "sens_K10_A",
-        "sens_mass2_K5A",
-        "sens_rho0.1_K5A",
-        "sens_mass0.5_K5A",
         "sens_K3_A",
-        "sens_K1_A",
-        "sens_K2_A"
+        "sens_K1_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9838,
-      "val_MCC": 0.9805
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.9774,
+      "val_MCC": 0.9728
     },
     "CIDDS_ctx_s4::ERNP_strict200": {
       "dataset": "CIDDS_ctx",
@@ -1003,27 +953,17 @@
       "seed": 0,
       "n_total_days": 6,
       "n_val_days": 2,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_mass0.5_K5A",
-        "sens_rho0.1_K5A",
-        "sens_rho0.5_K5A",
-        "sens_mass2_K5A",
         "sens_K1_A",
-        "sens_eps2_K5A",
-        "sens_K10_A",
-        "sens_mass0.25_K5A",
         "sens_K3_A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_rho0.2_K5A",
-        "sens_eps0.5_K5A",
-        "sens_K2_A"
+        "sens_eps0.5_K5A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.5943,
-      "val_MCC": 0.0188
+      "selected_method": "sens_K1_A",
+      "val_F1": 0.4131,
+      "val_MCC": -0.0281
     },
     "ToN_ctx::ERNP_strict200": {
       "dataset": "ToN_ctx",
@@ -1202,27 +1142,17 @@
       "seed": 1,
       "n_total_days": 6,
       "n_val_days": 2,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_K10_A",
-        "sens_K2_A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_rho0.5_K5A",
-        "sens_rho0.1_K5A",
-        "sens_eps2_K5A",
-        "sens_mass2_K5A",
-        "sens_mass0.5_K5A",
         "sens_eps0.5_K5A",
         "sens_K3_A",
-        "sens_mass0.25_K5A",
-        "sens_K1_A",
-        "sens_rho0.2_K5A"
+        "sens_K1_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.5488,
-      "val_MCC": -0.0644
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.4015,
+      "val_MCC": 0.1862
     },
     "ToN_ctx_s1::ERNP_strict200": {
       "dataset": "ToN_ctx",
@@ -1401,27 +1331,17 @@
       "seed": 2,
       "n_total_days": 6,
       "n_val_days": 2,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
         "sens_K1_A",
-        "sens_rho0.2_K5A",
         "sens_eps0.5_K5A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_mass2_K5A",
-        "sens_eps2_K5A",
-        "sens_rho0.5_K5A",
-        "sens_rho0.1_K5A",
-        "sens_K10_A",
-        "sens_K2_A",
-        "sens_mass0.25_K5A",
-        "sens_K3_A",
-        "sens_mass0.5_K5A"
+        "sens_K3_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.501,
-      "val_MCC": -0.143
+      "selected_method": "sens_K1_A",
+      "val_F1": 0.3122,
+      "val_MCC": -0.0801
     },
     "ToN_ctx_s2::ERNP_strict200": {
       "dataset": "ToN_ctx",
@@ -1600,27 +1520,17 @@
       "seed": 3,
       "n_total_days": 6,
       "n_val_days": 2,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_rho0.1_K5A",
-        "sens_rho0.5_K5A",
         "sens_K1_A",
-        "sens_mass2_K5A",
-        "sens_K10_A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_K2_A",
-        "sens_eps2_K5A",
-        "sens_mass0.5_K5A",
         "sens_eps0.5_K5A",
-        "sens_mass0.25_K5A",
-        "sens_K3_A",
-        "sens_rho0.2_K5A"
+        "sens_K3_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.6,
-      "val_MCC": 0.0558
+      "selected_method": "sens_K1_A",
+      "val_F1": 0.2902,
+      "val_MCC": -0.1109
     },
     "ToN_ctx_s3::ERNP_strict200": {
       "dataset": "ToN_ctx",
@@ -1799,27 +1709,17 @@
       "seed": 4,
       "n_total_days": 6,
       "n_val_days": 2,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_mass2_K5A",
-        "sens_rho0.2_K5A",
         "sens_K3_A",
-        "sens_mass0.5_K5A",
-        "sens_K10_A",
-        "sens_rho0.1_K5A",
-        "sens_mass0.25_K5A",
         "sens_eps0.5_K5A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_rho0.5_K5A",
-        "sens_K2_A",
-        "sens_K1_A",
-        "sens_eps2_K5A"
+        "sens_K1_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.5646,
-      "val_MCC": -0.0643
+      "selected_method": "sens_K3_A",
+      "val_F1": 0.2926,
+      "val_MCC": -0.2241
     },
     "ToN_ctx_s4::ERNP_strict200": {
       "dataset": "ToN_ctx",
@@ -1998,27 +1898,17 @@
       "seed": 0,
       "n_total_days": 2,
       "n_val_days": 1,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_mass0.25_K5A",
         "sens_K3_A",
         "sens_K1_A",
-        "sens_K2_A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_eps0.5_K5A",
-        "sens_eps2_K5A",
-        "sens_rule_post_K5A",
-        "sens_K10_A",
-        "sens_mass0.5_K5A",
-        "sens_rho0.2_K5A",
-        "sens_rho0.1_K5A",
-        "sens_mass2_K5A",
-        "sens_rho0.5_K5A"
+        "sens_eps0.5_K5A"
       ],
-      "selected_method": "sens_mass0.25_K5A",
-      "val_F1": 0.9395,
-      "val_MCC": 0.9253
+      "selected_method": "sens_K3_A",
+      "val_F1": 0.9372,
+      "val_MCC": 0.9229
     },
     "CIC17::ERNP_strict200": {
       "dataset": "CIC17",
@@ -2197,27 +2087,17 @@
       "seed": 1,
       "n_total_days": 2,
       "n_val_days": 1,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_mass0.25_K5A",
-        "sens_rho0.2_K5A",
-        "sens_mass0.5_K5A",
-        "sens_K2_A",
         "ernp_K5A",
         "ernp_K5",
         "sens_eps0.5_K5A",
-        "sens_eps2_K5A",
-        "sens_K10_A",
-        "sens_rho0.1_K5A",
         "sens_K3_A",
-        "sens_mass2_K5A",
-        "sens_rho0.5_K5A",
-        "sens_rule_post_K5A",
         "sens_K1_A"
       ],
-      "selected_method": "sens_mass0.25_K5A",
-      "val_F1": 0.9464,
-      "val_MCC": 0.9338
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.9353,
+      "val_MCC": 0.9205
     },
     "CIC17_s1::ERNP_strict200": {
       "dataset": "CIC17",
@@ -2396,27 +2276,17 @@
       "seed": 2,
       "n_total_days": 2,
       "n_val_days": 1,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rho0.5_K5A",
-        "sens_mass0.25_K5A",
-        "sens_K10_A",
         "ernp_K5A",
         "ernp_K5",
         "sens_eps0.5_K5A",
-        "sens_eps2_K5A",
-        "sens_mass0.5_K5A",
         "sens_K3_A",
-        "sens_K2_A",
-        "sens_rule_post_K5A",
-        "sens_rho0.2_K5A",
-        "sens_rho0.1_K5A",
-        "sens_K1_A",
-        "sens_mass2_K5A"
+        "sens_K1_A"
       ],
-      "selected_method": "sens_rho0.5_K5A",
-      "val_F1": 0.9438,
-      "val_MCC": 0.9306
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.9404,
+      "val_MCC": 0.9268
     },
     "CIC17_s2::ERNP_strict200": {
       "dataset": "CIC17",
@@ -2595,27 +2465,17 @@
       "seed": 3,
       "n_total_days": 2,
       "n_val_days": 1,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_mass0.5_K5A",
         "sens_K3_A",
         "ernp_K5A",
         "ernp_K5",
         "sens_eps0.5_K5A",
-        "sens_eps2_K5A",
-        "sens_K10_A",
-        "sens_rho0.2_K5A",
-        "sens_K2_A",
-        "sens_rho0.1_K5A",
-        "sens_mass0.25_K5A",
-        "sens_mass2_K5A",
-        "sens_rho0.5_K5A",
         "sens_K1_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9474,
-      "val_MCC": 0.9354
+      "selected_method": "sens_K3_A",
+      "val_F1": 0.9298,
+      "val_MCC": 0.9141
     },
     "CIC17_s3::ERNP_strict200": {
       "dataset": "CIC17",
@@ -2794,27 +2654,17 @@
       "seed": 4,
       "n_total_days": 2,
       "n_val_days": 1,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_mass0.25_K5A",
-        "sens_rho0.5_K5A",
-        "sens_mass0.5_K5A",
         "ernp_K5A",
         "ernp_K5",
         "sens_eps0.5_K5A",
-        "sens_eps2_K5A",
-        "sens_K2_A",
         "sens_K3_A",
-        "sens_K10_A",
-        "sens_rho0.2_K5A",
-        "sens_K1_A",
-        "sens_rho0.1_K5A",
-        "sens_mass2_K5A"
+        "sens_K1_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9551,
-      "val_MCC": 0.9443
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.9309,
+      "val_MCC": 0.9154
     },
     "CIC17_s4::ERNP_strict200": {
       "dataset": "CIC17",
@@ -2993,27 +2843,17 @@
       "seed": 0,
       "n_total_days": 8,
       "n_val_days": 2,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
         "sens_K3_A",
-        "sens_rho0.5_K5A",
-        "sens_mass2_K5A",
-        "sens_eps2_K5A",
         "sens_K1_A",
-        "sens_K2_A",
-        "sens_K10_A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_mass0.5_K5A",
-        "sens_rho0.2_K5A",
-        "sens_rho0.1_K5A",
-        "sens_mass0.25_K5A",
         "sens_eps0.5_K5A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.997,
-      "val_MCC": 0.9967
+      "selected_method": "sens_K3_A",
+      "val_F1": 0.9711,
+      "val_MCC": 0.9679
     },
     "CIC18::ERNP_strict200": {
       "dataset": "CIC18",
@@ -3192,27 +3032,17 @@
       "seed": 1,
       "n_total_days": 8,
       "n_val_days": 2,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_rho0.5_K5A",
-        "sens_mass0.25_K5A",
-        "sens_eps2_K5A",
-        "sens_mass2_K5A",
-        "sens_mass0.5_K5A",
-        "sens_rho0.2_K5A",
-        "sens_K10_A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_rho0.1_K5A",
         "sens_K3_A",
-        "sens_K2_A",
         "sens_K1_A",
         "sens_eps0.5_K5A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9968,
-      "val_MCC": 0.9964
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.9642,
+      "val_MCC": 0.9603
     },
     "CIC18_s1::ERNP_strict200": {
       "dataset": "CIC18",
@@ -3391,27 +3221,17 @@
       "seed": 2,
       "n_total_days": 8,
       "n_val_days": 2,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_eps2_K5A",
-        "sens_mass0.5_K5A",
-        "sens_rho0.2_K5A",
-        "sens_rho0.5_K5A",
-        "sens_rho0.1_K5A",
         "sens_eps0.5_K5A",
-        "sens_K2_A",
         "ernp_K5A",
         "ernp_K5",
         "sens_K3_A",
-        "sens_K10_A",
-        "sens_mass2_K5A",
-        "sens_mass0.25_K5A",
         "sens_K1_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9959,
-      "val_MCC": 0.9953
+      "selected_method": "sens_eps0.5_K5A",
+      "val_F1": 0.9666,
+      "val_MCC": 0.9628
     },
     "CIC18_s2::ERNP_strict200": {
       "dataset": "CIC18",
@@ -3590,27 +3410,17 @@
       "seed": 3,
       "n_total_days": 8,
       "n_val_days": 2,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_rho0.2_K5A",
-        "sens_eps2_K5A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_mass0.25_K5A",
-        "sens_rho0.5_K5A",
-        "sens_K10_A",
-        "sens_K2_A",
-        "sens_mass2_K5A",
-        "sens_mass0.5_K5A",
         "sens_K1_A",
         "sens_K3_A",
-        "sens_eps0.5_K5A",
-        "sens_rho0.1_K5A"
+        "sens_eps0.5_K5A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9964,
-      "val_MCC": 0.996
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.9687,
+      "val_MCC": 0.9652
     },
     "CIC18_s3::ERNP_strict200": {
       "dataset": "CIC18",
@@ -3789,27 +3599,17 @@
       "seed": 4,
       "n_total_days": 8,
       "n_val_days": 2,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
         "ernp_K5A",
         "ernp_K5",
         "sens_K3_A",
         "sens_K1_A",
-        "sens_rho0.5_K5A",
-        "sens_K2_A",
-        "sens_mass2_K5A",
-        "sens_eps2_K5A",
-        "sens_mass0.25_K5A",
-        "sens_eps0.5_K5A",
-        "sens_mass0.5_K5A",
-        "sens_K10_A",
-        "sens_rho0.2_K5A",
-        "sens_rho0.1_K5A"
+        "sens_eps0.5_K5A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9946,
-      "val_MCC": 0.994
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.9734,
+      "val_MCC": 0.9705
     },
     "CIC18_s4::ERNP_strict200": {
       "dataset": "CIC18",
@@ -3988,27 +3788,17 @@
       "seed": 0,
       "n_total_days": 8,
       "n_val_days": 2,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_mass0.25_K5A",
         "sens_K1_A",
-        "sens_eps2_K5A",
-        "sens_rho0.5_K5A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_mass2_K5A",
         "sens_K3_A",
-        "sens_mass0.5_K5A",
-        "sens_K10_A",
-        "sens_rho0.2_K5A",
-        "sens_eps0.5_K5A",
-        "sens_K2_A",
-        "sens_rho0.1_K5A"
+        "sens_eps0.5_K5A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.302,
-      "val_MCC": 0.4176
+      "selected_method": "sens_K1_A",
+      "val_F1": 0.2784,
+      "val_MCC": 0.3979
     },
     "CTU13::ERNP_strict200": {
       "dataset": "CTU13",
@@ -4187,27 +3977,17 @@
       "seed": 1,
       "n_total_days": 8,
       "n_val_days": 2,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_eps2_K5A",
-        "sens_mass0.25_K5A",
         "sens_K3_A",
-        "sens_mass0.5_K5A",
-        "sens_K10_A",
-        "sens_rho0.5_K5A",
-        "sens_K2_A",
-        "sens_rho0.2_K5A",
-        "sens_mass2_K5A",
         "ernp_K5A",
         "ernp_K5",
         "sens_K1_A",
-        "sens_eps0.5_K5A",
-        "sens_rho0.1_K5A"
+        "sens_eps0.5_K5A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.384,
-      "val_MCC": 0.4819
+      "selected_method": "sens_K3_A",
+      "val_F1": 0.3239,
+      "val_MCC": 0.4339
     },
     "CTU13_s1::ERNP_strict200": {
       "dataset": "CTU13",
@@ -4386,27 +4166,17 @@
       "seed": 2,
       "n_total_days": 8,
       "n_val_days": 2,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_mass0.25_K5A",
         "sens_K1_A",
-        "sens_rho0.5_K5A",
-        "sens_eps2_K5A",
-        "sens_rho0.2_K5A",
-        "sens_K10_A",
-        "sens_mass0.5_K5A",
         "ernp_K5A",
         "ernp_K5",
         "sens_K3_A",
-        "sens_K2_A",
-        "sens_eps0.5_K5A",
-        "sens_mass2_K5A",
-        "sens_rho0.1_K5A"
+        "sens_eps0.5_K5A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.3131,
-      "val_MCC": 0.4266
+      "selected_method": "sens_K1_A",
+      "val_F1": 0.2924,
+      "val_MCC": 0.4095
     },
     "CTU13_s2::ERNP_strict200": {
       "dataset": "CTU13",
@@ -4585,27 +4355,17 @@
       "seed": 3,
       "n_total_days": 8,
       "n_val_days": 2,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_rho0.5_K5A",
-        "sens_mass0.5_K5A",
-        "sens_mass0.25_K5A",
-        "sens_eps2_K5A",
-        "sens_K10_A",
-        "sens_mass2_K5A",
         "sens_K1_A",
         "sens_K3_A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_K2_A",
-        "sens_eps0.5_K5A",
-        "sens_rho0.2_K5A",
-        "sens_rho0.1_K5A"
+        "sens_eps0.5_K5A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.32,
-      "val_MCC": 0.4323
+      "selected_method": "sens_K1_A",
+      "val_F1": 0.2431,
+      "val_MCC": 0.3675
     },
     "CTU13_s3::ERNP_strict200": {
       "dataset": "CTU13",
@@ -4784,27 +4544,17 @@
       "seed": 4,
       "n_total_days": 8,
       "n_val_days": 2,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_mass0.25_K5A",
-        "sens_rho0.5_K5A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_eps2_K5A",
-        "sens_K2_A",
-        "sens_mass0.5_K5A",
         "sens_K1_A",
-        "sens_K10_A",
         "sens_eps0.5_K5A",
-        "sens_mass2_K5A",
-        "sens_K3_A",
-        "sens_rho0.2_K5A",
-        "sens_rho0.1_K5A"
+        "sens_K3_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.2418,
-      "val_MCC": 0.3684
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.1852,
+      "val_MCC": 0.3164
     },
     "CTU13_s4::ERNP_strict200": {
       "dataset": "CTU13",
@@ -4983,27 +4733,17 @@
       "seed": 0,
       "n_total_days": 3,
       "n_val_days": 1,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_mass0.25_K5A",
         "sens_K3_A",
         "ernp_K5A",
         "ernp_K5",
         "sens_eps0.5_K5A",
-        "sens_eps2_K5A",
-        "sens_K10_A",
-        "sens_rho0.5_K5A",
-        "sens_mass0.5_K5A",
-        "sens_K2_A",
-        "sens_mass2_K5A",
-        "sens_rho0.2_K5A",
-        "sens_rho0.1_K5A",
         "sens_K1_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.942,
-      "val_MCC": 0.9078
+      "selected_method": "sens_K3_A",
+      "val_F1": 0.9266,
+      "val_MCC": 0.8834
     },
     "SIMARGL::ERNP_strict200": {
       "dataset": "SIMARGL",
@@ -5182,27 +4922,17 @@
       "seed": 1,
       "n_total_days": 3,
       "n_val_days": 1,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_mass0.25_K5A",
-        "sens_rho0.5_K5A",
-        "sens_K10_A",
-        "sens_mass2_K5A",
         "ernp_K5A",
         "ernp_K5",
         "sens_eps0.5_K5A",
-        "sens_eps2_K5A",
         "sens_K3_A",
-        "sens_K2_A",
-        "sens_rho0.2_K5A",
-        "sens_rho0.1_K5A",
-        "sens_mass0.5_K5A",
         "sens_K1_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9413,
-      "val_MCC": 0.9063
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.9186,
+      "val_MCC": 0.8704
     },
     "SIMARGL_s1::ERNP_strict200": {
       "dataset": "SIMARGL",
@@ -5381,27 +5111,17 @@
       "seed": 2,
       "n_total_days": 3,
       "n_val_days": 1,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_mass0.25_K5A",
         "sens_K1_A",
-        "sens_rho0.5_K5A",
-        "sens_mass2_K5A",
-        "sens_K10_A",
         "sens_K3_A",
-        "sens_mass0.5_K5A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_eps0.5_K5A",
-        "sens_eps2_K5A",
-        "sens_K2_A",
-        "sens_rho0.2_K5A",
-        "sens_rho0.1_K5A"
+        "sens_eps0.5_K5A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9434,
-      "val_MCC": 0.9097
+      "selected_method": "sens_K1_A",
+      "val_F1": 0.9251,
+      "val_MCC": 0.8807
     },
     "SIMARGL_s2::ERNP_strict200": {
       "dataset": "SIMARGL",
@@ -5580,27 +5300,17 @@
       "seed": 3,
       "n_total_days": 3,
       "n_val_days": 1,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_rho0.5_K5A",
-        "sens_mass0.25_K5A",
         "ernp_K5A",
         "ernp_K5",
         "sens_eps0.5_K5A",
-        "sens_eps2_K5A",
-        "sens_K10_A",
-        "sens_rho0.2_K5A",
-        "sens_mass2_K5A",
-        "sens_mass0.5_K5A",
         "sens_K3_A",
-        "sens_K2_A",
-        "sens_rho0.1_K5A",
         "sens_K1_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9382,
-      "val_MCC": 0.9013
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.9194,
+      "val_MCC": 0.8715
     },
     "SIMARGL_s3::ERNP_strict200": {
       "dataset": "SIMARGL",
@@ -5779,27 +5489,17 @@
       "seed": 4,
       "n_total_days": 3,
       "n_val_days": 1,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_rho0.5_K5A",
-        "sens_mass0.25_K5A",
-        "sens_mass0.5_K5A",
         "sens_K1_A",
-        "sens_K10_A",
         "ernp_K5A",
         "ernp_K5",
         "sens_eps0.5_K5A",
-        "sens_eps2_K5A",
-        "sens_K3_A",
-        "sens_rho0.2_K5A",
-        "sens_K2_A",
-        "sens_mass2_K5A",
-        "sens_rho0.1_K5A"
+        "sens_K3_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9413,
-      "val_MCC": 0.9064
+      "selected_method": "sens_K1_A",
+      "val_F1": 0.9245,
+      "val_MCC": 0.8798
     },
     "SIMARGL_s4::ERNP_strict200": {
       "dataset": "SIMARGL",
@@ -5978,27 +5678,17 @@
       "seed": 0,
       "n_total_days": 69,
       "n_val_days": 14,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_eps2_K5A",
-        "sens_mass0.25_K5A",
-        "sens_mass0.5_K5A",
-        "sens_mass2_K5A",
-        "sens_K10_A",
-        "sens_rho0.2_K5A",
-        "sens_rho0.1_K5A",
-        "sens_rho0.5_K5A",
-        "sens_K2_A",
         "ernp_K5A",
         "ernp_K5",
         "sens_eps0.5_K5A",
         "sens_K3_A",
         "sens_K1_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9911,
-      "val_MCC": 0.9897
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.9704,
+      "val_MCC": 0.9663
     },
     "APPRAISE::ERNP_strict200": {
       "dataset": "APPRAISE",
@@ -6177,27 +5867,17 @@
       "seed": 1,
       "n_total_days": 69,
       "n_val_days": 14,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_eps2_K5A",
-        "sens_mass0.25_K5A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_rho0.1_K5A",
-        "sens_mass0.5_K5A",
-        "sens_K10_A",
         "sens_K3_A",
         "sens_eps0.5_K5A",
-        "sens_K2_A",
-        "sens_rho0.2_K5A",
-        "sens_K1_A",
-        "sens_mass2_K5A",
-        "sens_rho0.5_K5A"
+        "sens_K1_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9905,
-      "val_MCC": 0.9891
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.9746,
+      "val_MCC": 0.971
     },
     "APPRAISE_s1::ERNP_strict200": {
       "dataset": "APPRAISE",
@@ -6376,27 +6056,17 @@
       "seed": 2,
       "n_total_days": 69,
       "n_val_days": 14,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_eps2_K5A",
-        "sens_mass0.25_K5A",
-        "sens_rho0.1_K5A",
         "ernp_K5A",
         "ernp_K5",
         "sens_K3_A",
-        "sens_mass0.5_K5A",
-        "sens_rho0.5_K5A",
-        "sens_rho0.2_K5A",
         "sens_eps0.5_K5A",
-        "sens_mass2_K5A",
-        "sens_K10_A",
-        "sens_K2_A",
         "sens_K1_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9906,
-      "val_MCC": 0.9892
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.9742,
+      "val_MCC": 0.9706
     },
     "APPRAISE_s2::ERNP_strict200": {
       "dataset": "APPRAISE",
@@ -6575,27 +6245,17 @@
       "seed": 3,
       "n_total_days": 69,
       "n_val_days": 14,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_eps2_K5A",
-        "sens_mass0.25_K5A",
-        "sens_rho0.1_K5A",
-        "sens_rho0.5_K5A",
-        "sens_rho0.2_K5A",
-        "sens_mass0.5_K5A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_K10_A",
         "sens_K3_A",
         "sens_eps0.5_K5A",
-        "sens_K2_A",
-        "sens_K1_A",
-        "sens_mass2_K5A"
+        "sens_K1_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9899,
-      "val_MCC": 0.9884
+      "selected_method": "ernp_K5A",
+      "val_F1": 0.9726,
+      "val_MCC": 0.9688
     },
     "APPRAISE_s3::ERNP_strict200": {
       "dataset": "APPRAISE",
@@ -6774,27 +6434,17 @@
       "seed": 4,
       "n_total_days": 69,
       "n_val_days": 14,
-      "n_candidates_evaluated": 15,
+      "n_candidates_evaluated": 5,
       "candidates": [
-        "sens_rule_post_K5A",
-        "sens_mass0.25_K5A",
-        "sens_eps2_K5A",
-        "sens_K10_A",
-        "sens_mass0.5_K5A",
-        "sens_rho0.5_K5A",
-        "sens_rho0.2_K5A",
         "sens_K3_A",
         "ernp_K5A",
         "ernp_K5",
-        "sens_rho0.1_K5A",
-        "sens_K2_A",
         "sens_eps0.5_K5A",
-        "sens_mass2_K5A",
         "sens_K1_A"
       ],
-      "selected_method": "sens_rule_post_K5A",
-      "val_F1": 0.9891,
-      "val_MCC": 0.9875
+      "selected_method": "sens_K3_A",
+      "val_F1": 0.9741,
+      "val_MCC": 0.9704
     },
     "APPRAISE_s4::ERNP_strict200": {
       "dataset": "APPRAISE",

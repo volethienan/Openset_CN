@@ -17,6 +17,10 @@ exp_k5a/
 
 # manuscript (local only) and the outputs of tables_figures/
 IEEE_ACCESS/
+IEEE_ACCESS_v1/
 IEEE_ACCESS.zip
 tables_figures/tables/
+tables_figures/supp_tables/
 tables_figures/figures/
+tables_figures/supplementary_v1.tex
+tables_figures/table_sources_v1.json

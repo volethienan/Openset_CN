@@ -17,18 +17,21 @@ evidence (`--keep A`). Its runs are stored under the method name `ernp_K5A`. The
 
 | Path | Content |
 |---|---|
-| `exp/ernp.py` | The proposed method. Ablations are command-line options. |
+| `exp/ernp.py` | The proposed method (byte-for-byte identical to Zenodo `v1.0.1`). Ablations are command-line options. |
+| `exp/ernp_rev.py` | Revision controls (`ernp_uncert_K5A`, `ernp_benonly_K5A`, surge micro-updates, sensitivity variants) importing `exp/ernp.py` unchanged. |
 | `exp/common.py` | Shared protocol: stream loading, anchor/holdout split per seed, standardisation, 1% FPR threshold, result files. |
-| `exp/baselines/sota.py` | Wrappers around the official code of SSF, OWAD, MemStream and Trident (in `sota/`). |
+| `exp/baselines/sota.py` | Wrappers around the official code of SSF, OWAD, MemStream and Trident (in `sota/`), including protocol-rescued configurations. |
 | `exp/baselines/cade_port.py` | PyTorch port of CADE, validated against the authors' CSE-CIC-IDS2018 split. |
+| `exp/baselines/density_al.py`, `exp/baselines/slad.py` | Confirmed-benign KDE/GMM density trackers, matched flow-uncertainty GBM+AL, and PyTorch SLAD / SLAD-Ben baselines. |
 | `exp/baselines/classic.py` | References: kNN, Isolation Forest, autoencoder. |
 | `exp/data/` | Stream builders (`prepare_*.py`), poisoning and camouflage injection, SIMARGL label audit. |
 | `exp/run_jobs.py` | Job runner for every experiment group (GPU and CPU pools; finished runs are skipped). |
 | `exp/evaluate.py`, `exp/inference.py` | Metrics, aggregation over seeds, paired tests and Holm correction. |
 | `exp/tests/` | Unit tests (`python -m unittest discover -s exp/tests`). |
 | `exp/results/` | One `<stream>__<method>__s<seed>.npz` (scores, alerts) and `.json` (configuration, analyst decisions, timing) per run. |
-| `exp/reports/` | Every result of the paper, aggregated from the runs (see the table below). |
-| `tables_figures/` | Scripts that build every table and data figure of the manuscript from `exp/reports/`. |
+| `exp/reports/` | Aggregated reports for the initial submission (`exp/reports/*.csv`) and the IEEE Access revision (`exp/reports/access_rev/*.csv`). |
+| `tables_figures/` | Scripts that build every table and data figure of the manuscript (`build_tables_v1.py`, `make_figures_v1.py`; initial submission: `build_tables.py`, `make_figures.py`). |
+| `LICENSE` | MIT Licence covering `exp/`, `tables_figures/`, and the aggregated result artifacts. |
 | `mock/streams/` | Prepared input streams (Parquet). The folder name is historical; the streams are real data. |
 | `sota/` | Official code of the baselines, with the authors' READMEs and licences. |
 
@@ -77,6 +80,24 @@ are reported. The raw-field audit is
 `python exp/data/audit_simargl.py --raw dataraw/SIMARGL2021/simargl-2021-combined.parquet`.
 
 ## Reproducing the tables and figures
+
+### IEEE Access Revision (v1)
+
+**From the committed revision reports** (`exp/reports/access_rev/`, no model is run, under one minute):
+
+```bash
+python tables_figures/build_tables_v1.py   # -> main tables (Tables 3-10), supplementary tables (Tables S1-S12), and table_sources_v1.json
+python tables_figures/make_figures_v1.py   # -> figures/fig_*.pdf (Figures 2-9)
+```
+
+**Rebuilding the revision reports and time-resolved figure CSVs from the saved runs** (`exp/results/`, no model is retrained):
+
+```bash
+python exp/access_rev_report.py            # -> exp/reports/access_rev/*.csv (panels, 2-sided tests, early calibration, causal 4-region audit, sensitivity)
+python exp/figure_data_v1.py               # -> exp/reports/access_rev/fig_rq2_timeline_v1.csv and fig_ton_timeline_v1.csv
+```
+
+### Initial Submission (v0)
 
 **From the committed reports** (no model is run, about one minute):
 
@@ -176,5 +197,5 @@ All files are in `exp/reports/` unless a path is given.
 
 ## Licence and third-party code
 
-The code in `exp/` and `tables_figures/` is released for the review and reproduction of the paper. The code in `sota/`
+The code in `exp/` and `tables_figures/` and the aggregated result files are released under the MIT Licence (see `LICENSE`). The code in `sota/`
 belongs to its authors and keeps their licences. The source datasets are subject to their providers' terms of use.

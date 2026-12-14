@@ -139,29 +139,39 @@ def run_memstream_rnd(ds, memlen=2048, epochs=5000, lr=1e-2, beta_mode="fixed", 
             r = orig(output_loss, encoder_output, data); model.mean, model.std = mu0, sd0; return r
         model.update_memory = upd
     s = np.zeros(len(s_idx)); t0 = _now()
-    pos, n_tot, csz = 0, len(s_idx), 4096
-    while pos < n_tot:
-        end = min(pos + csz, n_tot)
-        zc = (Xt[s_idx[pos:end]] - model.mean) / model.std; zc[:, model.std == 0] = 0
-        ec = model.encoder(zc)
-        if fixnorm:
-            for k in range(end - pos):
-                lk = torch.norm(model.memory - ec[k], dim=1, p=1).min()
-                s[pos + k] = float(lk)
-                if lk <= model.max_thres:
-                    lp = model.count % model.memory_len
-                    model.memory[lp] = ec[k]; model.count += 1
-            pos = end
-        else:
-            dc = torch.cdist(ec, model.memory, p=1).min(1).values
-            hits = torch.nonzero(dc <= model.max_thres + 1e-5, as_tuple=False)
-            if len(hits) == 0:
-                s[pos:end] = dc.cpu().numpy(); pos = end
+    pos, n_tot, csz = 0, len(s_idx), 256
+    tf32_mm = torch.backends.cuda.matmul.allow_tf32
+    tf32_dn = torch.backends.cudnn.allow_tf32
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    try:
+        while pos < n_tot:
+            end = min(pos + csz, n_tot)
+            zc = (Xt[s_idx[pos:end]] - model.mean) / model.std; zc[:, model.std == 0] = 0
+            ec = model.encoder(zc)
+            if fixnorm:
+                for k in range(end - pos):
+                    lk = torch.norm(model.memory - ec[k], dim=1, p=1).min()
+                    s[pos + k] = float(lk)
+                    if lk <= model.max_thres:
+                        lp = model.count % model.memory_len
+                        model.memory[lp] = ec[k]; model.count += 1
+                pos = end; csz = 256
             else:
-                fh = int(hits[0].item())
-                if fh > 0:
-                    s[pos:pos + fh] = dc[:fh].cpu().numpy(); pos += fh
-                s[pos] = float(model(Xt[s_idx[pos]:s_idx[pos] + 1])); pos += 1
+                dc = (ec[:, None, :] - model.memory[None, :, :]).abs().sum(dim=2).min(1).values
+                hits = torch.nonzero(dc <= model.max_thres + 1e-3, as_tuple=False)
+                if len(hits) == 0:
+                    s[pos:end] = dc.cpu().numpy(); pos = end
+                    csz = min(256, csz * 2)
+                else:
+                    fh = int(hits[0].item())
+                    if fh > 0:
+                        s[pos:pos + fh] = dc[:fh].cpu().numpy(); pos += fh
+                    s[pos] = float(model(Xt[s_idx[pos]:s_idx[pos] + 1])); pos += 1
+                    csz = 4 if fh < 4 else min(256, max(8, fh * 2))
+    finally:
+        torch.backends.cuda.matmul.allow_tf32 = tf32_mm
+        torch.backends.cudnn.allow_tf32 = tf32_dn
     TIMING["score_s"] += _now() - t0; TIMING["n_scored"] += len(s_idx)
     torch.set_grad_enabled(True)
     return s, s > thr, dict(thr=thr, beta=float(beta), beta_mode=beta_mode, fixnorm=bool(fixnorm),

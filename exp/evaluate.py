@@ -65,7 +65,7 @@ def run_metrics(base, method, s):
                MCC=(float(tp) * tn - float(fp) * fn) / den if den > 0 else 0.0,   # 0 for alert-all / alert-none
                bal_acc=0.5 * (R + tn / max(1, tn + fp)),
                FPR=fp / max(1, fp + tn), zero_day_recall=(flag & unk).sum() / max(1, unk.sum()) if unk.any() else np.nan,
-               labels=0 if method.startswith(("trident", "cade")) else int(info.get("labels_used", 0)))   # ONLINE labels only
+               labels=0 if method in ("trident", "trident_t1", "cade", "cade_t1") else int(info.get("labels_used", 0)))   # ONLINE labels only
     try: out["AUROC"] = roc_auc_score(y, score); out["AUPRC"] = average_precision_score(y, score)
     except Exception: out["AUROC"] = out["AUPRC"] = np.nan
     # detector quality at a COMMON operating point, independent of each method's own decision rule:

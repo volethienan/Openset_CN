@@ -142,13 +142,45 @@ Device: cuda:0 | Elapsed: 1328.2s
     },
     "memory_updates": 8615
   },
-  "nids_benchmarks": {},
-  "nids_data_note": "Optional external NIDS txt files (nsl.txt/kdd.txt/unsw.txt from Stream-AD/MemStream Google Drive archive 1JNrhOr8U3Nqef1hBOqvHQPzBNWzDOFdl) not present in sota/MemStream/data/ or ERNP_RAW; pass --memstream-dir if stored elsewhere. Shipped syn.txt benchmark + exact wrapper parity verified.",
+  "nids_benchmarks": {
+    "NSL-KDD": {
+      "published_www22_roc_auc": 0.978,
+      "reproduced_roc_auc": 0.977,
+      "abs_diff_vs_published": 0.001,
+      "n_records": 125973,
+      "n_features": 126,
+      "memory_updates": 2065
+    },
+    "KDDCup99": {
+      "published_www22_roc_auc": 0.98,
+      "reproduced_roc_auc": 0.9806,
+      "abs_diff_vs_published": 0.0006,
+      "n_records": 494021,
+      "n_features": 121,
+      "memory_updates": 260
+    },
+    "UNSW-NB15": {
+      "published_www22_roc_auc": 0.976,
+      "reproduced_roc_auc": 0.9749,
+      "abs_diff_vs_published": 0.0011,
+      "n_records": 2540044,
+      "n_features": 122,
+      "memory_updates": 2049
+    },
+    "CICIDS-DoS": {
+      "published_www22_roc_auc": 0.938,
+      "reproduced_roc_auc": 0.9399,
+      "abs_diff_vs_published": 0.0019,
+      "n_records": 1048575,
+      "n_features": 95,
+      "memory_updates": 2116
+    }
+  },
   "wrapper_vs_standalone_parity": {
     "n_tested_flows": 5000,
-    "standalone_updates": 688,
-    "wrapper_updates": 569,
-    "max_abs_score_diff": 171.96455001831055
+    "standalone_updates": 826,
+    "wrapper_updates": 826,
+    "max_abs_score_diff": 3.052e-05
   }
 }
 
@@ -170,23 +202,66 @@ Device: cuda:0 | Elapsed: 1328.2s
       "F1": 0.914
     }
   },
-  "official_csv_note": "Public git repo xinchen930/SSF-Strategic-Selection-and-Forgetting omits UNSW_pre_data/ and NSL_pre_data/ despite referencing them in README.md; pass --ssf-dir PATH if stored elsewhere on the server. Standalone vs wrapper continual-learning parity and MinMaxScaler forensic verified on CIC17 below.",
-  "cic17_scaling_forensic_10k_slice": {
+  "unsw_continual_fidelity": {
+    "before_continual_learning": {
+      "AUROC": 0.9709,
+      "F1": 0.8362,
+      "precision": 0.9912,
+      "recall": 0.7232,
+      "FPR": 0.0137,
+      "MCC": 0.6616,
+      "Accuracy": 0.8072
+    },
+    "after_continual_learning": {
+      "AUROC": 0.9825,
+      "F1": 0.9015,
+      "precision": 0.9871,
+      "recall": 0.8296,
+      "FPR": 0.0231,
+      "MCC": 0.7599,
+      "Accuracy": 0.8766
+    },
+    "drift_windows": 10,
+    "epoch_1": 180
+  },
+  "nsl_continual_fidelity": {
+    "before_continual_learning": {
+      "AUROC": 0.8348,
+      "F1": 0.8387,
+      "precision": 0.8995,
+      "recall": 0.7856,
+      "FPR": 0.1161,
+      "MCC": 0.6631,
+      "Accuracy": 0.828
+    },
+    "after_continual_learning": {
+      "AUROC": 0.8733,
+      "F1": 0.8845,
+      "precision": 0.9079,
+      "recall": 0.8622,
+      "FPR": 0.1155,
+      "MCC": 0.742,
+      "Accuracy": 0.8718
+    },
+    "drift_windows": 7,
+    "epoch_1": 20
+  },
+  "cic17_scaling_forensic_stream_slice": {
     "zscore_wrapper_original": {
-      "AUROC": 0.9589,
-      "F1": 0.0,
-      "precision": 0.0,
-      "recall": 0.0,
-      "FPR": 0.0,
-      "MCC": 0.0
+      "AUROC": 0.8826,
+      "F1": 0.8261,
+      "precision": 0.9924,
+      "recall": 0.7075,
+      "FPR": 0.0031,
+      "MCC": 0.7735
     },
     "minmax_official_splitdata": {
-      "AUROC": 0.2444,
-      "F1": 0.0,
-      "precision": 0.0,
-      "recall": 0.0,
-      "FPR": 0.0,
-      "MCC": 0.0
+      "AUROC": 0.995,
+      "F1": 0.9422,
+      "precision": 0.9812,
+      "recall": 0.9062,
+      "FPR": 0.0099,
+      "MCC": 0.913
     }
   }
 }

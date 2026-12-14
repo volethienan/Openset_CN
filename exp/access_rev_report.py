@@ -43,13 +43,12 @@ DEV3 = ["CIDDS_ctx", "ToN_ctx", "CIC18"]
 EXCL4 = ["CIC17", "CTU13", "SIMARGL", "APPRAISE"]
 
 CANDIDATE_FAMILIES = {
-    # Includes K in {1,2,3,5,10} and keep in {"fifo", "A"} directly addressing R2-M3
+    # Symmetric tuning budget (~3-5 candidates per family), including K & keep in {"fifo", "A"} for ERNP (R2-M1c, R2-M3)
+    # while preserving ERNP's anchor 1% FPR threshold protocol (excluding uncalibrated tau=0 rule switching).
     "ERNP_grp": [
         "ernp_K5A", "ernp_K5",
-        "sens_K1_A", "sens_K2_A", "sens_K3_A", "sens_K10_A",
-        "sens_rho0.1_K5A", "sens_rho0.2_K5A", "sens_rho0.5_K5A",
-        "sens_mass0.25_K5A", "sens_mass0.5_K5A", "sens_mass2_K5A",
-        "sens_eps0.5_K5A", "sens_eps2_K5A", "sens_rule_post_K5A",
+        "sens_K1_A", "sens_K3_A",
+        "sens_eps0.5_K5A",
     ],
     "ERNP_strict200": ["ernp_F200_K5A", "ernp_B25_S200_K5A", "abl_evid_rep_K5A", "ernp_topal_K5A", "ernp_uncert_K5A"],
     "SSF_daily": ["ssf_causal_mm", "ssf_causal_mm_E50", "ssf_causal_mm_W20000_Bday", "ssf_causal"],
@@ -63,6 +62,29 @@ CANDIDATE_FAMILIES = {
     "SLAD_static": ["slad_c10", "slad", "slad_c40", "slad_h64", "slad_h256"],
     "SLAD_ben": ["slad_ben_grp", "slad_ben_flow"],
 }
+
+STAT_FAMILIES = [
+    (
+        "headline_9comp_strongest",
+        ("ernp_K5A", "ernp_uncert_K5A", "abl_evid_rep_K5A", "ernp_B25_S200_K5A", "ernp_F200_K5A"),
+        ["ssf_causal", "owad_lr3", "memstream_rnd", "cade_t1", "trident", "knn", "kde_ben_grp", "gmm_ben_grp", "slad_ben_grp"],
+    ),
+    (
+        "headline_9comp_ssf_mm",
+        ("ernp_K5A",),
+        ["ssf_causal_mm", "owad_lr3", "memstream_rnd", "cade_t1", "trident", "knn", "kde_ben_grp", "gmm_ben_grp", "slad_ben_grp"],
+    ),
+    (
+        "sota5_plus_knn_6comp",
+        ("ernp_K5A",),
+        ["ssf_causal", "owad_lr3", "memstream_rnd", "cade_t1", "trident", "knn"],
+    ),
+    (
+        "matched_flow_le200_9comp",
+        ("ernp_uncert_K5A", "abl_evid_rep_K5A", "ernp_B25_S200_K5A", "ernp_F200_K5A"),
+        ["ssf_causal", "owad_lr3", "trident_adapt", "memstream_rnd", "cade_t1", "knn", "kde_ben_flow", "gmm_ben_flow", "slad_ben_flow"],
+    ),
+]
 
 
 def _slice_metrics(fam, score, flag, known_fams, days_arr):
@@ -95,11 +117,37 @@ def _slice_metrics(fam, score, flag, known_fams, days_arr):
     )
 
 
+def _protocol_tier_for_method(method, la=None):
+    zero_m = (
+        method in ("trident", "trident_t1", "cade", "cade_t1", "knn", "iforest", "ae_static",
+                   "gmm_static", "kde_static", "slad")
+        or method.startswith(("memstream", "ernp_B0", "slad_c", "slad_h"))
+    )
+    if zero_m:
+        return "zero_online_labels"
+    if "_W20000" in method and "_Bday" not in method:
+        return "native_window_exceeds_200_per_day"
+    if (
+        method in ("ernp_F200_K5A", "ernp_B25_S200_K5A", "ernp_B25_cap200_K5A")
+        or ((la or {}).get("strict_flow_budget", 0) == 200 and not (
+            method.startswith(("ernp_uncert", "gbm_al_uncert", "ernp_topal", "abl_evid_rep"))
+        ))
+    ):
+        return "strict_capped_total_flows_le_200_per_day"
+    if (
+        method.endswith(("_G", "_ben_grp"))
+        or (method.startswith(("ernp_", "abl_", "rpl_", "sens_"))
+            and not method.startswith(("ernp_uncert", "ernp_topal", "abl_evid_rep")))
+    ):
+        return "alert_group_decisions_le_200_per_day"
+    return "matched_per_flow_le_200_per_day"
+
+
 def _reconstruct_label_audit(ds_stream, method, info, n_cal_days):
+    zero_m = _protocol_tier_for_method(method) == "zero_online_labels"
     if "label_audit" in info and isinstance(info["label_audit"], dict):
         la = dict(info["label_audit"])
     else:
-        zero_m = method in ("trident", "trident_t1", "cade", "cade_t1", "knn", "iforest", "ae_static") or method.startswith("memstream")
         n_lab = 0 if zero_m else int(info.get("labels_used", 0))
         aud = info.get("audit", [])
         if aud:
@@ -121,19 +169,9 @@ def _reconstruct_label_audit(ds_stream, method, info, n_cal_days):
                 incorrect_propagated_labels=0,
             )
     u_flows = la["unique_flows_used_any_update"]
-    if u_flows == 0 and la["analyst_decisions"] == 0:
-        proto = "zero_online_labels"
-    elif "_W20000" in method and "_Bday" not in method and la["analyst_decisions"] > 200 * n_cal_days:
-        proto = "native_window_exceeds_200_per_day"
-    elif la["propagated_flows"] == 0 and u_flows <= 200 * n_cal_days:
-        proto = "matched_per_flow_le_200_per_day"
-    elif la.get("strict_flow_budget", 0) == 200 or method in ("ernp_F200_K5A", "ernp_B25_S200_K5A"):
-        proto = "strict_capped_total_flows_le_200_per_day"
-    else:
-        proto = "alert_group_decisions_le_200_per_day"
     la["labels_per_cal_day"] = round(la["analyst_decisions"] / max(1, n_cal_days), 2)
     la["unique_flows_per_cal_day"] = round(u_flows / max(1, n_cal_days), 2)
-    la["budget_protocol_tier"] = proto
+    la["budget_protocol_tier"] = _protocol_tier_for_method(method, la)
     return la
 
 
@@ -297,7 +335,7 @@ def build_panels_and_stats(df_main, out_dir):
         ))
     pd.DataFrame(op_rows).to_csv(out_dir + "operating_vs_retrospective_1fpr.csv", index=False)
 
-    # 3. Two-sided Wilcoxon + Holm + Paired Bootstrap 95% CIs (n=7 datasets, n=6 CIC-merged, and within-dataset 5-seed CIs)
+    # 3. Two-sided Wilcoxon + Holm + Friedman over clean, complete comparator families (R1-M4, R2-M3, R2-M4)
     stat_rows, eff_rows, ds_eff_rows = [], [], []
     rng = np.random.default_rng(2026)
     test_metrics = (
@@ -306,40 +344,78 @@ def build_panels_and_stats(df_main, out_dir):
         "macro_zd_first_period_recall", "macro_zd_first_period_at1fpr",
         "zd_recall_at1fpr", "pooled_zd_first_period_recall",
     )
-    for ref_ours in ("ernp_K5A", "ernp_F200_K5A", "ernp_B25_S200_K5A", "abl_evid_rep_K5A", "ernp_topal_K5A"):
+    for fam_tag, ours_list, comp_list in STAT_FAMILIES:
+        for ref_ours in ours_list:
+            if ref_ours not in df_main["method"].values:
+                continue
+            fam_methods = [ref_ours] + [m for m in comp_list if m in df_main["method"].values and m != ref_ours]
+            if len(fam_methods) < 3:
+                continue
+            df_fam_sub = df_main[df_main["method"].isin(fam_methods)].copy()
+            for met in test_metrics:
+                if met not in df_fam_sub.columns:
+                    continue
+                t7, ranks7, meta7 = stats(df_fam_sub, ours=ref_ours, metric=met)
+                ours_rk = float(ranks7[ref_ours]) if ref_ours in ranks7.index else np.nan
+                for b_m in [m for m in fam_methods[1:] if m in t7.index]:
+                    r = t7.loc[b_m]
+                    stat_rows.append(dict(
+                        comparison_family=fam_tag,
+                        m_comparators=len(t7),
+                        ours=ref_ours, baseline=b_m, metric=met, block_scheme="7_datasets",
+                        n_blocks=int(r["n"]), mean_diff=float(r["mean_diff"]), wins=int(r["wins"]),
+                        p_two_sided=float(r["p_two_sided"]), p_two_sided_holm=float(r["p_two_sided_holm"]),
+                        p_one_sided_historical=float(r["p_one_sided"]),
+                        p_one_sided_holm_historical=float(r["p_one_sided_holm"]),
+                        ours_friedman_rank=ours_rk,
+                        baseline_friedman_rank=float(ranks7[b_m]) if b_m in ranks7.index else np.nan,
+                        nemenyi_CD=float(meta7["nemenyi_CD"]),
+                        friedman_p=float(meta7["friedman_p"]),
+                    ))
+                df_cic6 = df_fam_sub.copy()
+                df_cic6["unit6"] = df_cic6["dataset"].replace({"CIC17": "CIC_TESTBED", "CIC18": "CIC_TESTBED"})
+                piv6 = df_cic6.groupby(["unit6", "method"])[met].mean().unstack("method")
+                if ref_ours in piv6.columns:
+                    tmp_p = []
+                    for b_m in [m for m in fam_methods[1:] if m in piv6.columns]:
+                        sub = piv6[[ref_ours, b_m]].dropna()
+                        if len(sub) < 2:
+                            continue
+                        d6 = (sub[ref_ours] - sub[b_m]).values
+                        tmp_p.append((b_m, len(d6), float(d6.mean()), int((d6 > 0).sum()), signed_rank(d6, "two-sided")))
+                    p_adj6 = holm([x[4] for x in tmp_p]) if tmp_p else []
+                    from scipy.stats import friedmanchisquare
+                    from inference import Q_NEMENYI
+                    piv6_clean = piv6[fam_methods].dropna()
+                    k6, n6_blk = piv6_clean.shape[1], len(piv6_clean)
+                    fr6_p = (float(friedmanchisquare(*[piv6_clean[c].values for c in piv6_clean.columns]).pvalue)
+                             if n6_blk >= 3 and k6 >= 3 else np.nan)
+                    cd6 = Q_NEMENYI.get(k6, np.nan) * np.sqrt(k6 * (k6 + 1) / (6 * n6_blk)) if n6_blk >= 3 else np.nan
+                    rk6 = piv6_clean.rank(axis=1, ascending=False).mean() if n6_blk else pd.Series(dtype=float)
+                    for (b_m, n6, md6, w6, p2_6), ph6 in zip(tmp_p, p_adj6):
+                        stat_rows.append(dict(
+                            comparison_family=fam_tag,
+                            m_comparators=len(tmp_p),
+                            ours=ref_ours, baseline=b_m, metric=met, block_scheme="6_testbed_blocks_CIC17_18_merged",
+                            n_blocks=n6, mean_diff=md6, wins=w6,
+                            p_two_sided=float(p2_6), p_two_sided_holm=float(ph6),
+                            p_one_sided_historical=np.nan,
+                            p_one_sided_holm_historical=np.nan,
+                            ours_friedman_rank=float(rk6[ref_ours]) if ref_ours in rk6.index else np.nan,
+                            baseline_friedman_rank=float(rk6[b_m]) if b_m in rk6.index else np.nan,
+                            nemenyi_CD=float(cd6),
+                            friedman_p=float(fr6_p),
+                        ))
+
+    # Pairwise effect sizes + 95% bootstrap CIs (pairwise, independent of Holm family size)
+    for ref_ours in ("ernp_K5A", "ernp_uncert_K5A", "ernp_F200_K5A", "ernp_B25_S200_K5A", "abl_evid_rep_K5A", "ernp_topal_K5A"):
         if ref_ours not in df_main["method"].values:
             continue
         for met in test_metrics:
             if met not in df_main.columns:
                 continue
-            t7, ranks7, meta7 = stats(df_main, ours=ref_ours, metric=met)
-            for b_m, r in t7.iterrows():
-                stat_rows.append(dict(
-                    ours=ref_ours, baseline=b_m, metric=met, block_scheme="7_datasets",
-                    n_blocks=int(r["n"]), mean_diff=r["mean_diff"], wins=int(r["wins"]),
-                    p_two_sided=r["p_two_sided"], p_two_sided_holm=r["p_two_sided_holm"],
-                    p_one_sided_historical=r["p_one_sided"], friedman_p=meta7["friedman_p"],
-                ))
-            df_cic6 = df_main.copy()
-            df_cic6["unit6"] = df_cic6["dataset"].replace({"CIC17": "CIC_TESTBED", "CIC18": "CIC_TESTBED"})
-            piv = df_cic6.groupby(["unit6", "method"])[met].mean().unstack("method")
-            if ref_ours in piv.columns:
-                tmp_p = []
-                for b_m in [c for c in piv.columns if c != ref_ours]:
-                    sub = piv[[ref_ours, b_m]].dropna()
-                    if len(sub) < 2:
-                        continue
-                    d6 = (sub[ref_ours] - sub[b_m]).values
-                    tmp_p.append((b_m, len(d6), float(d6.mean()), int((d6 > 0).sum()), signed_rank(d6, "two-sided")))
-                p_adj6 = holm([x[4] for x in tmp_p]) if tmp_p else []
-                for (b_m, n6, md6, w6, p2_6), ph6 in zip(tmp_p, p_adj6):
-                    stat_rows.append(dict(
-                        ours=ref_ours, baseline=b_m, metric=met, block_scheme="6_testbed_blocks_CIC17_18_merged",
-                        n_blocks=n6, mean_diff=md6, wins=w6,
-                        p_two_sided=p2_6, p_two_sided_holm=float(ph6),
-                        p_one_sided_historical=np.nan, friedman_p=np.nan,
-                    ))
-                piv7 = df_main.groupby(["dataset", "method"])[met].mean().unstack("method")
+            piv7 = df_main.groupby(["dataset", "method"])[met].mean().unstack("method")
+            if ref_ours in piv7.columns:
                 for b_m in [c for c in piv7.columns if c != ref_ours]:
                     sub7 = piv7[[ref_ours, b_m]].dropna()
                     if len(sub7) < 2:
@@ -638,7 +714,9 @@ def build_four_region_distance_audit(seeds, out_dir):
 
                 dists = nn_prev.kneighbors(X[s_idx[q_loc]])[0][:, 0]
                 pmr = np.exp(-(dists ** 2) / (2.0 * eps * eps))
-                shf = s_full[q_loc] - s_nr[q_loc]
+                # Clip unbounded pure-leaf GBDT log-odds to [-20, 20] (prob within 2e-9 of 0/1) so Hessian spikes
+                # (+4735 vs +57457 when both P=1.0) do not distort the mean score shift
+                shf = np.clip(s_full[q_loc], -20.0, 20.0) - np.clip(s_nr[q_loc], -20.0, 20.0)
 
                 rmasks = [
                     ("d_eq_0_exact_dup", dists <= 1e-6),

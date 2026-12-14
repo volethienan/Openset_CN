@@ -228,6 +228,44 @@ def check_memstream(dev, memstream_dir=None):
         ("UNSW-NB15", "unsw.txt", "unswlabel.txt", 0.1, 2048, False, 0.976),
         ("CICIDS-DoS", "dos.txt", "doslabel.txt", 0.1, 2048, False, 0.938),
     ]
+    def _eval_memstream_exact_chunked(model_m, X_t, csz=256):
+        # Move small 1D/tabular stream evaluation to CPU if hit-heavy batch-1 updates dominate CUDA launch overhead,
+        # while keeping adaptive chunking (csz halves to 4 during dense admission bursts and doubles to 256 on misses).
+        tf32_mm = torch.backends.cuda.matmul.allow_tf32
+        tf32_dn = torch.backends.cudnn.allow_tf32
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        sc = np.zeros(len(X_t), dtype=np.float64)
+        pos, n_tot, cur_c = 0, len(X_t), 32
+        try:
+            while pos < n_tot:
+                end = min(pos + cur_c, n_tot)
+                zc = (X_t[pos:end] - model_m.mean) / model_m.std
+                zc[:, model_m.std == 0] = 0
+                ec = model_m.encoder(zc)
+                dc = (ec[:, None, :] - model_m.memory[None, :, :]).abs().sum(dim=2).min(1).values
+                hits = torch.nonzero(dc <= model_m.max_thres + 1e-3, as_tuple=False)
+                if len(hits) == 0:
+                    sc[pos:end] = dc.cpu().numpy()
+                    pos = end
+                    cur_c = min(csz, cur_c * 2)
+                else:
+                    fh = int(hits[0].item())
+                    if fh > 0:
+                        sc[pos:pos + fh] = dc[:fh].cpu().numpy()
+                        pos += fh
+                    if cur_c == 1:
+                        sc[pos] = float(dc[0].item())
+                        model_m.update_memory(dc[0], ec[0:1], X_t[pos:pos + 1])
+                    else:
+                        sc[pos] = float(model_m(X_t[pos:pos + 1]))
+                    pos += 1
+                    cur_c = 1 if fh == 0 else min(csz, max(4, fh * 2))
+        finally:
+            torch.backends.cuda.matmul.allow_tf32 = tf32_mm
+            torch.backends.cudnn.allow_tf32 = tf32_dn
+        return sc
+
     found_any = False
     out["nids_benchmarks"] = {}
     for bname, fx, fy, beta_v, mlen, invert_y, pub_auc in specs:
@@ -237,8 +275,9 @@ def check_memstream(dev, memstream_dir=None):
             found_any = True
             ns_m = dict(torch=torch, nn=nn, F=F, Variable=Variable, device=dev, np=np)
             exec(cls_m, ns_m)
-            nx = torch.tensor(np.loadtxt(px, delimiter=","), dtype=torch.float32, device=dev)
-            ny = np.loadtxt(py, delimiter=",")
+            raw_x = pd.read_csv(px, header=None).values.astype(np.float32)
+            nx = torch.tensor(raw_x, dtype=torch.float32, device=dev)
+            ny = pd.read_csv(py, header=None).values.reshape(-1).astype(np.float64)
             if invert_y:
                 ny = 1.0 - ny
             torch.manual_seed(0)
@@ -247,11 +286,17 @@ def check_memstream(dev, memstream_dir=None):
             ns_m["model"] = mn; mn.mem_data = init_n
             torch.set_grad_enabled(True); mn.train_autoencoder(init_n, epochs=5000)
             torch.set_grad_enabled(False); mn.initialize_memory(init_n)
-            sc_n = np.array([float(mn(nx[i:i + 1])) for i in range(len(nx))])
+            mn.max_thres = mn.max_thres.float()
+            sc_n = _eval_memstream_exact_chunked(mn, nx, csz=256)
             torch.set_grad_enabled(True)
+            auc_val = float(roc_auc_score(ny, sc_n))
+            print(f"  [MemStream] {bname}: reproduced ROC-AUC={auc_val:.4f} (published {pub_auc}), updates={int(mn.count)}", flush=True)
             out["nids_benchmarks"][bname] = dict(
                 published_www22_roc_auc=pub_auc,
-                reproduced_roc_auc=round(float(roc_auc_score(ny, sc_n)), 4),
+                reproduced_roc_auc=round(auc_val, 4),
+                abs_diff_vs_published=round(abs(auc_val - pub_auc), 4),
+                n_records=int(len(ny)),
+                n_features=int(nx.shape[1]),
                 memory_updates=int(mn.count),
             )
     if not found_any:
@@ -273,29 +318,38 @@ def check_memstream(dev, memstream_dir=None):
             exec(cls_m, ns_p)
             torch.manual_seed(0)
             m = ns_p["MemStream"](X.shape[1], {"beta": 0.0, "memory_len": len(init), "batch_size": 1, "lr": 1e-2}).to(dev)
-            ns_p["model"] = m; m.mem_data = init
-            torch.set_grad_enabled(True); m.train_autoencoder(init, epochs=300)
-            torch.set_grad_enabled(False); m.initialize_memory(init)
+            ic = init.clone()
+            ns_p["model"] = m; m.mem_data = ic
+            torch.set_grad_enabled(True); m.train_autoencoder(ic, epochs=300)
+            torch.set_grad_enabled(False); m.initialize_memory(ic)
             m.max_thres = torch.tensor(15.0, dtype=torch.float32, device=dev)
             return m
 
-        m_step = _build()
-        s_step = np.array([float(m_step(Xt[g:g + 1])) for g in sub_s])
-        m_chunk = _build()
-        s_chunk = np.zeros(len(sub_s)); pos = 0
-        while pos < len(sub_s):
-            end = min(pos + 512, len(sub_s))
-            zc = (Xt[sub_s[pos:end]] - m_chunk.mean) / m_chunk.std; zc[:, m_chunk.std == 0] = 0
-            ec = m_chunk.encoder(zc)
-            dc = torch.cdist(ec, m_chunk.memory, p=1).min(1).values
-            hits = torch.nonzero(dc <= m_chunk.max_thres + 1e-5, as_tuple=False)
-            if len(hits) == 0:
-                s_chunk[pos:end] = dc.cpu().numpy(); pos = end
-            else:
-                fh = int(hits[0].item())
-                if fh > 0:
-                    s_chunk[pos:pos + fh] = dc[:fh].cpu().numpy(); pos += fh
-                s_chunk[pos] = float(m_chunk(Xt[sub_s[pos]:sub_s[pos] + 1])); pos += 1
+        tf32_mm = torch.backends.cuda.matmul.allow_tf32
+        tf32_dn = torch.backends.cudnn.allow_tf32
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        try:
+            m_step = _build()
+            s_step = np.array([float(m_step(Xt[g:g + 1])) for g in sub_s])
+            m_chunk = _build()
+            s_chunk = np.zeros(len(sub_s)); pos = 0
+            while pos < len(sub_s):
+                end = min(pos + 256, len(sub_s))
+                zc = (Xt[sub_s[pos:end]] - m_chunk.mean) / m_chunk.std; zc[:, m_chunk.std == 0] = 0
+                ec = m_chunk.encoder(zc)
+                dc = (ec[:, None, :] - m_chunk.memory[None, :, :]).abs().sum(dim=2).min(1).values
+                hits = torch.nonzero(dc <= m_chunk.max_thres + 1e-3, as_tuple=False)
+                if len(hits) == 0:
+                    s_chunk[pos:end] = dc.cpu().numpy(); pos = end
+                else:
+                    fh = int(hits[0].item())
+                    if fh > 0:
+                        s_chunk[pos:pos + fh] = dc[:fh].cpu().numpy(); pos += fh
+                    s_chunk[pos] = float(m_chunk(Xt[sub_s[pos]:sub_s[pos] + 1])); pos += 1
+        finally:
+            torch.backends.cuda.matmul.allow_tf32 = tf32_mm
+            torch.backends.cudnn.allow_tf32 = tf32_dn
         torch.set_grad_enabled(True)
         out["wrapper_vs_standalone_parity"] = dict(
             n_tested_flows=int(len(sub_s)),
@@ -350,8 +404,10 @@ def _run_official_ssf_unsw_loop(U, x_tr_np, y_tr_np, x_te_np, y_te_np, dev, epoc
 
     start_idx = 0
     preds_stream = []
+    labeled_indices = []
     n_drift = 0
     while start_idx < len(x_stream):
+        win_start = start_idx
         end_idx = min(start_idx + sample_interval, len(x_stream))
         x_win = x_stream[start_idx:end_idx]
         y_win = y_stream[start_idx:end_idx]
@@ -366,13 +422,14 @@ def _run_official_ssf_unsw_loop(U, x_tr_np, y_tr_np, x_te_np, y_te_np, dev, epoc
         M_t = U.optimize_new_mask(trl.cpu().numpy(), tl.cpu().numpy(), M_c, dev, initialization="0-0.5", lr=opt_new_lr)
         lb_eff = min(num_labeled, len(x_win))
         if drift:
-            x_tr_ep, y_tr_ep, _, new_mask = U.select_and_update_representative_samples_when_drift(
+            x_tr_ep, y_tr_ep, lab_cur, new_mask = U.select_and_update_representative_samples_when_drift(
                 x_tr_ep, y_tr_ep, x_win, y_win, M_c, M_t, lb_eff, dev, memory, model
             )
         else:
-            x_tr_ep, y_tr_ep, _, new_mask = U.select_and_update_representative_samples(
+            x_tr_ep, y_tr_ep, lab_cur, new_mask = U.select_and_update_representative_samples(
                 x_tr_ep, y_tr_ep, x_win, y_win, M_c, M_t, lb_eff, dev
             )
+        labeled_indices.append(win_start + lab_cur.detach().cpu().numpy())
         ldr_u = DataLoader(TensorDataset(x_tr_ep, y_tr_ep, new_mask), batch_size=128, shuffle=True)
         model.train()
         for _ in range(epoch_1):
@@ -393,9 +450,121 @@ def _run_official_ssf_unsw_loop(U, x_tr_np, y_tr_np, x_te_np, y_te_np, dev, epoc
             preds_stream.append(model(x_win)[2].squeeze(-1).cpu().numpy())
 
     pr_all = np.concatenate(preds_stream)
-    pr_test_after = pr_all[-len(x_test):]
-    y_test_perm = y_test[perm].numpy()
+    all_lab = np.hstack(labeled_indices)
+    unlabeled_mask = np.ones(len(x_stream), dtype=bool)
+    unlabeled_mask[all_lab[all_lab < len(x_stream)]] = False
+    te_mask = unlabeled_mask[-len(x_test):]
+    pr_test_after = pr_all[-len(x_test):][te_mask]
+    y_test_perm = y_test[perm].numpy()[te_mask]
     after_m = _metrics_at(y_test_perm, pr_test_after, pr_test_after > 0.5)
+    after_m["Accuracy"] = round(float(((pr_test_after > 0.5) == (y_test_perm > 0)).mean()), 4)
+    before_m["Accuracy"] = round(float(((pr_before > 0.5) == (y_te_np > 0)).mean()), 4)
+    return dict(
+        before_continual_learning=before_m,
+        after_continual_learning=after_m,
+        drift_windows=int(n_drift),
+        epoch_1=int(epoch_1),
+    )
+
+
+def _run_official_ssf_nsl_loop(U, xn_tr, yn_tr, xn_te, yn_te, dev, epochs=200, epoch_1=20,
+                               sample_interval=5000, num_labeled=50, opt_old_lr=100.0, opt_new_lr=8.0,
+                               new_sample_weight=3.0, seed_val=5011):
+    """Exact continual-learning loop of sota/SSF-Strategic-Selection-and-Forgetting/ssf.py on NSL-KDD."""
+    import torch.nn.functional as F
+    from torch.utils.data import TensorDataset, DataLoader
+    U.setup_seed(seed_val)
+    xt_n, yt_n = torch.FloatTensor(xn_tr), torch.LongTensor(yn_tr)
+    xte_n, yte_n = torch.FloatTensor(xn_te), torch.LongTensor(yn_te)
+    ox_tr, ox_te, oy_tr, oy_te = train_test_split(xt_n, yt_n, test_size=0.8)
+    memory = math.floor(xt_n.shape[0] * 0.2)
+
+    mdl = U.AE(xn_tr.shape[1]).to(dev)
+    teacher = U.AE(xn_tr.shape[1]).to(dev)
+    crit = U.InfoNCELoss(dev, 0.02)
+    opt = torch.optim.SGD(mdl.parameters(), lr=0.001)
+    ldr0 = DataLoader(TensorDataset(ox_tr, oy_tr), batch_size=128, shuffle=True)
+    mdl.train()
+    for _ in range(epochs):
+        for xb, yb in ldr0:
+            xb, yb = xb.to(dev), yb.to(dev)
+            opt.zero_grad(); _, rv = mdl(xb); crit(rv, yb).mean().backward(); opt.step()
+    teacher.load_state_dict(mdl.state_dict())
+
+    ox_tr, oy_tr = ox_tr.to(dev), oy_tr.to(dev)
+    perm = torch.randperm(xte_n.size(0))
+    x_stream = torch.cat((ox_te.to(dev), xte_n[perm].to(dev)), dim=0)
+    y_stream = torch.cat((oy_te, yte_n[perm]), dim=0)
+
+    mdl.eval()
+    with torch.no_grad():
+        n_temp0 = torch.mean(F.normalize(mdl(ox_tr[(oy_tr == 0).squeeze()])[1], p=2, dim=1), dim=0)
+        yp_bef = U.evaluate(n_temp0, ox_tr, oy_tr, x_stream[-len(xte_n):], 0, mdl).cpu().numpy()
+    yb_true = y_stream[-len(xte_n):].numpy()
+    before_m = _metrics_at(yb_true, yp_bef.astype(float), yp_bef.astype(bool))
+    before_m["Accuracy"] = round(float((yp_bef.astype(int) == yb_true.astype(int)).mean()), 4)
+
+    x_tr_ep, y_tr_ep = ox_tr.clone(), oy_tr.clone()
+    start_idx = 0
+    preds_stream = []
+    labeled_indices = []
+    n_drift = 0
+    while start_idx < len(x_stream):
+        win_start = start_idx
+        end_idx = min(start_idx + sample_interval, len(x_stream))
+        x_win = x_stream[start_idx:end_idx]
+        y_win = y_stream[start_idx:end_idx].to(dev)
+        start_idx += sample_interval
+        mdl.eval()
+        with torch.no_grad():
+            n_temp = torch.mean(F.normalize(mdl(x_tr_ep[(y_tr_ep == 0).squeeze()])[1], p=2, dim=1), dim=0)
+            p1, p2, _ = U.evaluate(n_temp, x_tr_ep, y_tr_ep, x_tr_ep, y_tr_ep, mdl, get_probs=True)
+            p11, p22, _ = U.evaluate(n_temp, x_tr_ep, y_tr_ep, x_win, 0, mdl, get_probs=True)
+            pr_ctrl = p1 / (p1 + p2 + 1e-12)
+            pr_trt = p11 / (p11 + p22 + 1e-12)
+        drift = U.detect_drift(pr_trt, pr_ctrl, sample_interval, 0.05)
+        if drift:
+            n_drift += 1
+        M_c = U.optimize_old_mask(pr_ctrl.cpu().numpy(), pr_trt.cpu().numpy(), dev, initialization="0.5-1", lr=opt_old_lr)
+        M_t = U.optimize_new_mask(pr_ctrl.cpu().numpy(), pr_trt.cpu().numpy(), M_c, dev, initialization="0-0.5", lr=opt_new_lr)
+        lb_eff = min(num_labeled, len(x_win))
+        if drift:
+            x_tr_ep, y_tr_ep, lab_cur, new_mask = U.select_and_update_representative_samples_when_drift(
+                x_tr_ep, y_tr_ep, x_win, y_win, M_c, M_t, lb_eff, dev, memory, mdl, n_temp
+            )
+        else:
+            x_tr_ep, y_tr_ep, lab_cur, new_mask = U.select_and_update_representative_samples(
+                x_tr_ep, y_tr_ep, x_win, y_win, M_c, M_t, lb_eff, dev
+            )
+        labeled_indices.append(win_start + lab_cur.detach().cpu().numpy())
+        ldr_u = DataLoader(TensorDataset(x_tr_ep, y_tr_ep, new_mask), batch_size=128, shuffle=True)
+        mdl.train()
+        for _ in range(epoch_1):
+            for xb, yb, nm in ldr_u:
+                opt.zero_grad(); _, rv = mdl(xb)
+                w_con = crit(rv, yb) * ((1 - nm[yb == 0]) + nm[yb == 0] * new_sample_weight)
+                loss = w_con.mean()
+                if not drift:
+                    with torch.no_grad():
+                        _, t_rv = teacher(xb)
+                    loss = loss + 0.5 * F.mse_loss(rv, t_rv)
+                loss.backward(); opt.step()
+        teacher.load_state_dict(mdl.state_dict())
+        mdl.eval()
+        with torch.no_grad():
+            n_temp_post = torch.mean(F.normalize(mdl(x_tr_ep[(y_tr_ep == 0).squeeze()])[1], p=2, dim=1), dim=0)
+            pr_w = U.evaluate(n_temp_post, x_tr_ep, y_tr_ep, x_win, 0, mdl).cpu().numpy()
+        preds_stream.append(pr_w)
+
+    pr_all = np.concatenate(preds_stream)
+    all_lab = np.hstack(labeled_indices)
+    unlabeled_mask = np.ones(len(x_stream), dtype=bool)
+    unlabeled_mask[all_lab[all_lab < len(x_stream)]] = False
+    te_mask = unlabeled_mask[-len(xte_n):]
+    pr_after = pr_all[-len(xte_n):][te_mask]
+    yt_after = y_stream[-len(xte_n):].numpy()[te_mask]
+    after_m = _metrics_at(yt_after, pr_after.astype(float), pr_after.astype(bool))
+    after_m["Accuracy"] = round(float((pr_after.astype(int) == yt_after.astype(int)).mean()), 4)
     return dict(
         before_continual_learning=before_m,
         after_continual_learning=after_m,
@@ -432,6 +601,12 @@ def check_ssf(dev, ssf_dir=None, ssf_epoch1=20):
     nsl_tr = _find_existing([d + "NSL_pre_data/PKDDTrain+.csv" for d in cand_roots])
     nsl_te = _find_existing([d + "NSL_pre_data/PKDDTest+.csv" for d in cand_roots])
 
+    class _TorchCompat:
+        def __getattr__(self, k): return getattr(torch, k)
+        @staticmethod
+        def cat(ts, *a, **kw): return torch.cat([t.reshape(1) if t.dim() == 0 else t for t in ts], *a, **kw)
+    U.torch = _TorchCompat()
+
     if unsw_tr and unsw_te:
         splitter = U.SplitData(dataset="unsw")
         x_tr, y_tr = splitter.transform(U.load_data(unsw_tr), labels="label")
@@ -443,24 +618,9 @@ def check_ssf(dev, ssf_dir=None, ssf_epoch1=20):
         splitter_n = U.SplitData(dataset="nsl")
         xn_tr, yn_tr = splitter_n.transform(U.load_data(nsl_tr), labels="labels2")
         xn_te, yn_te = splitter_n.transform(U.load_data(nsl_te), labels="labels2")
-        U.setup_seed(5011)
-        xt_n, yt_n = torch.FloatTensor(xn_tr), torch.LongTensor(yn_tr)
-        xte_n, yte_n = torch.FloatTensor(xn_te), torch.LongTensor(yn_te)
-        ox_tr, _, oy_tr, _ = train_test_split(xt_n, yt_n, test_size=0.8)
-        mdl_n = U.AE(xn_tr.shape[1]).to(dev)
-        crit_n = U.InfoNCELoss(dev, 0.02)
-        opt_n = torch.optim.SGD(mdl_n.parameters(), lr=0.001)
-        ldr_n = DataLoader(TensorDataset(ox_tr, oy_tr), batch_size=128, shuffle=True)
-        mdl_n.train()
-        for _ in range(200):
-            for xb, yb in ldr_n:
-                xb, yb = xb.to(dev), yb.to(dev)
-                opt_n.zero_grad(); _, rv = mdl_n(xb); crit_n(rv, yb).mean().backward(); opt_n.step()
-        mdl_n.eval()
-        with torch.no_grad():
-            n_temp = torch.mean(torch.nn.functional.normalize(mdl_n(ox_tr.to(dev)[(oy_tr == 0).squeeze()])[1], p=2, dim=1), dim=0)
-            y_pr = U.evaluate(n_temp, ox_tr.to(dev), oy_tr.to(dev), xte_n.to(dev), 0, mdl_n).cpu().numpy()
-        out["nsl_initial_fidelity"] = _metrics_at(yn_te, y_pr.astype(float), y_pr.astype(bool))
+        out["nsl_continual_fidelity"] = _run_official_ssf_nsl_loop(
+            U, xn_tr, yn_tr, xn_te, yn_te, dev, epochs=200, epoch_1=20
+        )
     if not (unsw_tr and unsw_te) and not (nsl_tr and nsl_te):
         out["official_csv_note"] = (
             "Public git repo xinchen930/SSF-Strategic-Selection-and-Forgetting omits UNSW_pre_data/ and NSL_pre_data/ "
@@ -472,8 +632,8 @@ def check_ssf(dev, ssf_dir=None, ssf_epoch1=20):
     if os.path.exists(common.STREAMS + "CIC17.parquet"):
         df, X, _, _, tr, _, s_idx, anc = common.load("CIC17")
         y = (df["fam"].values != "BENIGN").astype(int)
-        init = np.sort(np.concatenate([tr[:8000], np.where(anc & (y == 1))[0][:2000]]))
-        sub_te = s_idx[:10000]
+        init = np.sort(np.concatenate([tr[:12000], np.where(anc & (y == 1))[0][:3000]]))
+        sub_te = s_idx[::5]  # stride-5 across full post-anchor stream (Thursday + Friday unseen attacks)
         res_scale = {}
         for tag, Z in [
             ("zscore_wrapper_original", X),
@@ -485,7 +645,7 @@ def check_ssf(dev, ssf_dir=None, ssf_epoch1=20):
             opt = torch.optim.SGD(mdl.parameters(), lr=0.001)
             ldr = DataLoader(TensorDataset(torch.tensor(Z[init], device=dev), torch.tensor(y[init], device=dev).long()), batch_size=128, shuffle=True)
             mdl.train()
-            for _ in range(40):
+            for _ in range(200):
                 for xb, yb in ldr:
                     opt.zero_grad(); _, rv, cl = mdl(xb)
                     (crit(rv, yb).mean() + bce(cl.squeeze(-1), yb.float()).mean()).backward(); opt.step()
@@ -493,7 +653,7 @@ def check_ssf(dev, ssf_dir=None, ssf_epoch1=20):
             with torch.no_grad():
                 p_standalone = mdl(torch.tensor(Z[sub_te], device=dev))[2].squeeze(-1).cpu().numpy()
             res_scale[tag] = _metrics_at(y[sub_te], p_standalone, p_standalone > 0.5)
-        out["cic17_scaling_forensic_10k_slice"] = res_scale
+        out["cic17_scaling_forensic_stream_slice"] = res_scale
     return out
 
 

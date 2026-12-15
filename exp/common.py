@@ -44,7 +44,7 @@ def naive_ramp_mask(ds, df, a_max):
     return ramp & (a < a_max - 1e-7)                 # flows exactly at a = a_max are not naive (the generator uses a < 0.5)
 
 def prob_ramp_mask(ds, df, mode):
-    """Probabilistic ramp analyst (R2-M7): for INJ_ramp flows with ramp fraction a in [0, 1), the analyst recognises
+    """Probabilistic ramp analyst (RQ2): for INJ_ramp flows with ramp fraction a in [0, 1), the analyst recognises
     the flow as an attack with probability p_det(a) ('linear': a; 'logistic': sigmoid(10*(a - 0.5))), and otherwise
     answers BENIGN (returned mask = True). Non-ramp flows are never affected. Deterministic per (seed, ds, mode)."""
     fam = df["fam"].values; m = np.zeros(len(df), bool); p_det = np.zeros(len(df), np.float64)
@@ -65,7 +65,7 @@ def prob_ramp_mask(ds, df, mode):
 
 def make_label_audit(analyst_decisions=0, queried_flows=0, propagated_flows=0, flows_used_in_fit=0,
                      unique_flows_used_any_update=0, label_budget_violations=0, incorrect_propagated_labels=0, **extra):
-    """Uniform 7-field online label-accounting dictionary across ERNP and all baselines (R2-M2, R3-#4)."""
+    """Uniform 7-field online label-accounting dictionary across ERNP and all baselines (RQ1/RQ3)."""
     out = dict(
         analyst_decisions=int(analyst_decisions),
         queried_flows=int(queried_flows),
@@ -132,7 +132,7 @@ def save(ds, method, score, flag, info):
                     packet_causal_verified=False,
                     roc_at_1fpr='test_label_diagnostic_not_a_deployment_threshold'))
     os.makedirs(RESULTS, exist_ok=True); tag = f"{ds}__{method}__s{seed()}"
-    try:                                  # peak resident memory of the whole run (cost reporting, RQ5 / R1-M6)
+    try:                                  # peak resident memory of the whole run (cost reporting, RQ5)
         import psutil; mi = psutil.Process().memory_info()
         rss_mb = getattr(mi, "peak_wset", mi.rss) / (2 ** 20)
         if sys.platform.startswith("linux"):

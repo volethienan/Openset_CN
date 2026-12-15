@@ -1,7 +1,7 @@
 """Build all v1 revision LaTeX tables for main manuscript (IEEE_ACCESS_v1/tables/*.tex)
 and Supplementary Material (IEEE_ACCESS_v1/supp_tables/*.tex + IEEE_ACCESS_v1/supplementary_v1.tex)
-directly from saved experiment reports in exp/reports/access_rev/ and exp/reports/.
-Zero hand-typed numbers.
+directly from saved experiment reports in exp/reports/access_rev/ and exp/reports/
+(plus the v0 official-split CADE IDS2018 fidelity scalar 0.958 from exp/baselines/cade_port.py).
 
 Usage (from repository root):
     python tables_figures/build_tables_v1.py
@@ -60,8 +60,8 @@ MNAME = {
     "ernp_topal_K5A": r"ERNP, top-score (200 flows)",
     "ssf_causal_mm": r"SSF (MinMax, 200 flows)",
     "ssf_causal": r"SSF ($z$-score, 200 flows)",
-    "ssf_causal_W20000": r"SSF ($z$-score, $W{=}20$k)",
-    "ssf_causal_mm_W20000": r"SSF (MinMax, $W{=}20$k)",
+    "ssf_causal_W20000": r"SSF ($z$-score, $W{=}20$k, uncapped)$^\dagger$",
+    "ssf_causal_mm_W20000": r"SSF (MinMax, $W{=}20$k, uncapped)",
     "ssf_causal_mm_W20000_Bday": r"SSF (MinMax, $W{=}20$k, $B$/day)",
     "kde_ben_flow": r"KDE-Ben-Flow ($\le 200$)",
     "gmm_ben_flow": r"GMM-Ben-Flow ($\le 200$)",
@@ -99,6 +99,7 @@ def write_tab(folder: Path, fname: str, spec: str, header: str, rows: list[str])
 
 # Load core CSVs
 dev_df = pd.read_csv(REV / "dev_vs_excluded_panels.csv")
+runs_df = pd.read_csv(REV / "baseline_before_after_runs.csv")
 ds_rows = dev_df[dev_df["dataset"].isin(DS7)].set_index(["dataset", "method"])
 sum_all = dev_df[dev_df["panel"] == "SUMMARY_ALL_7"].set_index("method")
 sum_dev = dev_df[dev_df["panel"] == "SUMMARY_DEV_3"].set_index("method")
@@ -443,7 +444,7 @@ POIS_ROWS = [
     ("abl_self_K5A", r"ERNP fed its own verdicts (self-update)", False),
     ("ernp_B0_K5A", r"ERNP, no online labels ($B{=}0$)", False),
     ("ernp_K5A", r"\textbf{ERNP} ($B{=}200$ groups)", True),
-    ("ernp_uncert_K5A", r"\textbf{ERNP, uncertainty} ($\le 200$ flows)", "PLIN_ONLY"),
+    ("ernp_uncert_K5A", r"\textbf{ERNP, uncertainty} ($\le 200$ flows)", True),
     ("abl_evid_rep_K5A", r"\textbf{ERNP, rep.-only} ($\le 200$ flows)", True),
     ("abl_retr_none_K5A", r"ERNP, no retraction", True),
     ("ssf_causal_mm", r"SSF (MinMax, 200 flows)", True),
@@ -632,7 +633,7 @@ write_tab(
     OUT,
     "retraction_regions_v1.tex",
     "lccccccccc",
-    r" & \multicolumn{4}{c}{Benign FPR \% by reconstructed pre-period distance (no retr.\ $\to$ ERNP)} & \multicolumn{2}{c}{Benign alerts/day (no retr.\ $\to$ ERNP)} & \multicolumn{3}{c}{Far region ($>3\epsilon$)}\\"
+    r" & \multicolumn{4}{c}{Benign FPR \% by pre-period distance (fixed-alert no retr.\ $\to$ ERNP)} & \multicolumn{2}{c}{Autonomous benign alerts/day (no retr.\ $\to$ ERNP)} & \multicolumn{3}{c}{Far region ($>3\epsilon$, fixed-alert replay)}\\"
     "\n"
     r"\cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}"
     "\n"
@@ -735,14 +736,15 @@ rows_real = [
         f"{real_piv.loc[('SIMARGL_all','cade_t1'),'F1_mean']:.3f}\\\\"
     ),
     r"\midrule",
-    r"\multicolumn{6}{@{}l}{\textit{Rapid-drift mitigation on NF-ToN-IoT-v3 (same daily budget cap $B{=}200$):}} \\",
+    r"\multicolumn{6}{@{}l}{\textit{Rapid-drift mitigation on NF-ToN-IoT-v3 (group ERNP, same daily budget cap $B{=}200$):}} \\",
     (
         r"\quad Surge-triggered 6\,h micro-update ($>3\times$ target rate) & "
-        f"F1: {rap_piv.loc[('ToN_ctx','ernp_K5A'),'F1_mean']:.3f}$\\to$\\textbf{{{rap_piv.loc[('ToN_ctx','ernp_surge_K5A'),'F1_mean']:.3f}}} & "
-        f"MCC: {rap_piv.loc[('ToN_ctx','ernp_K5A'),'MCC_mean']:.3f}$\\to$\\textbf{{{rap_piv.loc[('ToN_ctx','ernp_surge_K5A'),'MCC_mean']:.3f}}} & "
-        f"FPR: {100*rap_piv.loc[('ToN_ctx','ernp_K5A'),'FPR_mean']:.1f}\\%$\\to${100*rap_piv.loc[('ToN_ctx','ernp_surge_K5A'),'FPR_mean']:.1f}\\% & "
-        f"4\\,h cadence F1: {rap_piv.loc[('ToN_ctx','ernp_P4_K5A'),'F1_mean']:.3f} & "
-        f"7-dataset F1: \\textbf{{{np.mean([rap_piv.loc[(d,'ernp_surge_K5A'),'F1_mean'] for d in DS7]):.3f}}}\\\\"
+        r"\multicolumn{5}{l}{"
+        f"ToN F1: {rap_piv.loc[('ToN_ctx','ernp_K5A'),'F1_mean']:.3f}$\\to$\\textbf{{{rap_piv.loc[('ToN_ctx','ernp_surge_K5A'),'F1_mean']:.3f}}};\\quad "
+        f"MCC: {rap_piv.loc[('ToN_ctx','ernp_K5A'),'MCC_mean']:.3f}$\\to$\\textbf{{{rap_piv.loc[('ToN_ctx','ernp_surge_K5A'),'MCC_mean']:.3f}}};\\quad "
+        f"FPR: {100*rap_piv.loc[('ToN_ctx','ernp_K5A'),'FPR_mean']:.1f}\\%$\\to${100*rap_piv.loc[('ToN_ctx','ernp_surge_K5A'),'FPR_mean']:.1f}\\%\\quad "
+        f"(4\\,h cadence F1: {rap_piv.loc[('ToN_ctx','ernp_P4_K5A'),'F1_mean']:.3f};\\ 7-stream surge F1: \\textbf{{{np.mean([rap_piv.loc[(d,'ernp_surge_K5A'),'F1_mean'] for d in DS7]):.3f}}})"
+        r"}\\"
     ),
 ]
 write_tab(
@@ -767,11 +769,24 @@ BBA_METHODS = [
     "kde_ben_grp", "kde_ben_flow", "gmm_ben_grp", "gmm_ben_flow",
     "slad", "slad_ben_grp", "slad_ben_flow", "gbm_al_uncert", "knn", "ae_static", "iforest",
 ]
+UNCAPPED_SSF_METHODS = ["ssf_causal_mm_W20000", "ssf_causal_W20000"]
 rows_s2 = []
 for m in BBA_METHODS:
     if m not in sum_all.index:
         continue
     cells = [f"{ds_rows.loc[(d, m), 'F1_mean']:.3f}" for d in DS7]
+    rows_s2.append(
+        f"{MNAME.get(m, m)} & " + " & ".join(cells) +
+        f" & {sum_all.loc[m, 'F1_mean']:.3f} & {sum_all.loc[m, 'MCC_mean']:.3f} & {sum_all.loc[m, 'AUROC_mean']:.3f}\\\\"
+    )
+rows_s2.append(r"\midrule")
+rows_s2.append(
+    r"\multicolumn{11}{@{}l}{\textit{Outside primary $\le 200$ labels/day budget cap (native $W{=}20$k window, uncapped):}}\\"
+)
+for m in UNCAPPED_SSF_METHODS:
+    if m not in sum_all.index:
+        continue
+    cells = [f"{ds_rows.loc[(d, m), 'F1_mean']:.3f}" if (d, m) in ds_rows.index else "--" for d in DS7]
     rows_s2.append(
         f"{MNAME.get(m, m)} & " + " & ".join(cells) +
         f" & {sum_all.loc[m, 'F1_mean']:.3f} & {sum_all.loc[m, 'MCC_mean']:.3f} & {sum_all.loc[m, 'AUROC_mean']:.3f}\\\\"
@@ -782,35 +797,75 @@ write_tab(
     rows_s2,
 )
 
-# S3: Operating vs Retrospective 1% FPR precision & recall
+# S3: (a) Operating vs Retrospective 1% FPR precision, recall, and whole-stream / first-period unseen recall
+#     (7-dataset mean +- SD across the 5 seeds), and (b) Per-dataset 5-seed mean +- SD of first-period unseen recall
 op_piv = op_df[op_df["dataset"].isin(DS7)].groupby("method").mean(numeric_only=True)
+zd_sd_piv = dev_df[dev_df["dataset"].isin(DS7)].groupby("method").mean(numeric_only=True)
+runs_7_by_seed = (
+    runs_df[runs_df["dataset"].isin(DS7)]
+    .groupby(["method", "seed"])[
+        ["macro_zero_day_recall", "macro_zd_first_period_recall", "macro_zd_recall_at1fpr", "macro_zd_first_period_at1fpr"]
+    ]
+    .mean()
+)
+zd_across_seed_sd = runs_7_by_seed.groupby("method").std(ddof=1)
 rows_s3 = []
 for m in BBA_METHODS:
-    if m not in op_piv.index:
+    if m not in op_piv.index or m not in zd_sd_piv.index or m not in zd_across_seed_sd.index:
         continue
     r = op_piv.loc[m]
+    z = zd_sd_piv.loc[m]
+    zs = zd_across_seed_sd.loc[m]
     rows_s3.append(
         f"{MNAME.get(m, m)} & {100*r['online_FPR_mean']:.2f} & {r['online_precision_mean']:.3f} & "
-        f"{r['online_recall_mean']:.3f} & {r['online_F1_mean']:.3f} & {r['online_macro_zd_mean']:.3f} & "
-        f"{r['retro_1fpr_precision_mean']:.3f} & {r['retro_1fpr_recall_mean']:.3f} & {r['retro_1fpr_macro_zd_mean']:.3f}\\\\"
+        f"{r['online_recall_mean']:.3f} & {r['online_F1_mean']:.3f} & "
+        f"{z['macro_zero_day_recall_mean']:.3f}$\\pm${zs['macro_zero_day_recall']:.3f} & "
+        f"{z['macro_zd_first_period_recall_mean']:.3f}$\\pm${zs['macro_zd_first_period_recall']:.3f} & "
+        f"{r['retro_1fpr_precision_mean']:.3f} & {r['retro_1fpr_recall_mean']:.3f} & "
+        f"{z['macro_zd_recall_at1fpr_mean']:.3f}$\\pm${zs['macro_zd_recall_at1fpr']:.3f} & "
+        f"{z['macro_zd_first_period_at1fpr_mean']:.3f}$\\pm${zs['macro_zd_first_period_at1fpr']:.3f}\\\\"
     )
 write_tab(
-    SUPP, "s3_op_vs_retro1fpr.tex", "lcccccccc",
-    r" & \multicolumn{5}{c}{Online anchor-holdout operating point ($\tau$)} & \multicolumn{3}{c}{Retrospective 1\% stream-benign ROC ($\tau_{1\%}$)}\\"
-    "\n" + r"\cmidrule(lr){2-6}\cmidrule(lr){7-9}" + "\n"
-    r"Method & FPR\% & Prec. & Recall & F1 & Macro ZD & Prec.@1\% & Rec.@1\% & Macro ZD@1\%",
+    SUPP, "s3_op_vs_retro1fpr.tex", "lcccccccccc",
+    r" & \multicolumn{6}{c}{Online anchor-holdout operating point ($\tau$)} & \multicolumn{4}{c}{Retrospective 1\% stream-benign ROC ($\tau_{1\%}$)}\\"
+    "\n" + r"\cmidrule(lr){2-7}\cmidrule(lr){8-11}" + "\n"
+    r"Method & FPR\% & Prec. & Recall & F1 & Stream ZD & 1st-per.\ ZD & Prec.@1\% & Rec.@1\% & Stream ZD@1\% & 1st-per.\ ZD@1\%",
     rows_s3,
 )
 
-# S4: Two-sided statistical tests (n=7 and n=6 CIC-merged) & paired effect sizes
+rows_s3b = []
+for m in BBA_METHODS:
+    if m not in zd_sd_piv.index:
+        continue
+    cells = [
+        f"{ds_rows.loc[(d, m), 'macro_zd_first_period_recall_mean']:.3f}$\\pm${ds_rows.loc[(d, m), 'macro_zd_first_period_recall_sd']:.3f}"
+        for d in DS7
+    ]
+    z = zd_sd_piv.loc[m]
+    rows_s3b.append(
+        f"{MNAME.get(m, m)} & "
+        + " & ".join(cells)
+        + f" & {z['macro_zd_first_period_recall_mean']:.3f} & {z['macro_zd_first_period_at1fpr_mean']:.3f}\\\\"
+    )
+write_tab(
+    SUPP, "s3b_first_period_per_dataset.tex", "lccccccccc",
+    r"Method & CIDDS & ToN & CIC17 & CIC18 & CTU-13 & SIMARGL$^*$ & APPRAISE & Mean ($\tau$) & Mean ($\tau_{1\%}$)",
+    rows_s3b,
+)
+
+# S4: Two-sided statistical tests (n=7 and n=6 CIC-merged) & paired effect sizes for whole-stream F1 and first-period unseen recall
 eff_piv = eff_df.set_index(["ours", "baseline", "metric"])
 rows_s4 = []
-for fam, ours_m, fam_lab in [
-    ("headline_9comp_ssf_mm", "ernp_K5A", "Group-budget comparison (vs.\\ ERNP)"),
-    ("matched_flow_le200_9comp", "ernp_uncert_K5A", "Matched Flow $\\le 200$/day (vs.\\ ERNP, uncertainty)"),
+for fam, ours_m, met, fam_lab in [
+    ("headline_9comp_ssf_mm", "ernp_K5A", "F1", "Whole-stream F1 --- Group budget (vs.\\ ERNP)"),
+    ("matched_flow_le200_9comp", "ernp_uncert_K5A", "F1", "Whole-stream F1 --- Matched Flow $\\le 200$/day (vs.\\ ERNP, uncertainty)"),
+    ("headline_9comp_ssf_mm", "ernp_K5A", "macro_zd_first_period_recall", "First-period unseen recall at $\\tau$ --- Group budget (vs.\\ ERNP)"),
+    ("matched_flow_le200_9comp", "ernp_uncert_K5A", "macro_zd_first_period_recall", "First-period unseen recall at $\\tau$ --- Matched Flow $\\le 200$/day (vs.\\ ERNP, uncertainty)"),
+    ("headline_9comp_ssf_mm", "ernp_K5A", "macro_zd_first_period_at1fpr", "First-period unseen recall at $\\tau_{1\\%}$ --- Group budget (vs.\\ ERNP)"),
+    ("matched_flow_le200_9comp", "ernp_uncert_K5A", "macro_zd_first_period_at1fpr", "First-period unseen recall at $\\tau_{1\\%}$ --- Matched Flow $\\le 200$/day (vs.\\ ERNP, uncertainty)"),
 ]:
-    sub7 = stat_df[(stat_df["comparison_family"] == fam) & (stat_df["ours"] == ours_m) & (stat_df["metric"] == "F1") & (stat_df["block_scheme"] == "7_datasets")].set_index("baseline")
-    sub6 = stat_df[(stat_df["comparison_family"] == fam) & (stat_df["ours"] == ours_m) & (stat_df["metric"] == "F1") & (stat_df["block_scheme"] == "6_testbed_blocks_CIC17_18_merged")].set_index("baseline")
+    sub7 = stat_df[(stat_df["comparison_family"] == fam) & (stat_df["ours"] == ours_m) & (stat_df["metric"] == met) & (stat_df["block_scheme"] == "7_datasets")].set_index("baseline")
+    sub6 = stat_df[(stat_df["comparison_family"] == fam) & (stat_df["ours"] == ours_m) & (stat_df["metric"] == met) & (stat_df["block_scheme"] == "6_testbed_blocks_CIC17_18_merged")].set_index("baseline")
     fp7 = sub7["friedman_p"].iloc[0]
     cd7 = sub7["nemenyi_CD"].iloc[0]
     rk7 = sub7["ours_friedman_rank"].iloc[0]
@@ -820,17 +875,45 @@ for fam, ours_m, fam_lab in [
     for b in sub7.index:
         r7 = sub7.loc[b]
         r6 = sub6.loc[b]
-        ef = eff_piv.loc[(ours_m, b, "F1")]
+        ef = eff_piv.loc[(ours_m, b, met)]
         rows_s4.append(
             f"{MNAME.get(b, b)} & {ef['mean_diff']:+.3f} [{ef['ci95_lo']:+.3f}, {ef['ci95_hi']:+.3f}] & "
             f"{int(r7['wins'])}/7 & {r7['baseline_friedman_rank']:.2f} & {r7['p_two_sided']:.4f} & {r7['p_two_sided_holm']:.4f} & "
             f"{int(r6['wins'])}/6 & {r6['p_two_sided']:.4f} & {r6['p_two_sided_holm']:.4f}\\\\"
         )
+    if fam == "matched_flow_le200_9comp" and met == "F1":
+        from scipy.stats import friedmanchisquare as _fcq, rankdata as _rkd
+        _comps_st = ["kde_ben_flow", "gmm_ben_flow", "knn", "slad_ben_flow", "ssf_causal", "cade_t1", "memstream_rnd", "trident", "owad_lr3"]
+        _mat7 = np.array([[ds_rows.loc[(d, m), "F1_mean"] for m in [ours_m] + _comps_st] for d in DS7])
+        _, _fp7_st = _fcq(*[_mat7[:, j] for j in range(10)])
+        _rk7_st = np.mean([_rkd(-_mat7[i, :]) for i in range(7)], axis=0)
+        _mat7_mcc = np.array([[ds_rows.loc[(d, m), "MCC_mean"] for m in [ours_m] + _comps_st] for d in DS7])
+        _, _fp7_mcc = _fcq(*[_mat7_mcc[:, j] for j in range(10)])
+        _rk7_mcc = np.mean([_rkd(-_mat7_mcc[i, :]) for i in range(7)], axis=0)
+        _blk6 = ["CIDDS_ctx", "ToN_ctx", "CIC_merged", "CTU13", "SIMARGL", "APPRAISE"]
+        def _v6(bt, m):
+            return 0.5 * (ds_rows.loc[("CIC17", m), "F1_mean"] + ds_rows.loc[("CIC18", m), "F1_mean"]) if bt == "CIC_merged" else ds_rows.loc[(bt, m), "F1_mean"]
+        _p7s = [float(_signed_rank(np.array([ds_rows.loc[(d, ours_m), "F1_mean"] - ds_rows.loc[(d, c), "F1_mean"] for d in DS7]), "two-sided")) for c in _comps_st]
+        _h7s = _holm(_p7s)
+        _p6s = [float(_signed_rank(np.array([_v6(bt, ours_m) - _v6(bt, c) for bt in _blk6]), "two-sided")) for c in _comps_st]
+        _h6s = _holm(_p6s)
+        _it = _comps_st.index("trident")
+        _d7 = np.array([ds_rows.loc[(d, ours_m), "F1_mean"] - ds_rows.loc[(d, "trident"), "F1_mean"] for d in DS7])
+        _d6 = np.array([_v6(bt, ours_m) - _v6(bt, "trident") for bt in _blk6])
+        _ci = np.quantile(np.random.default_rng(0).choice(_d7, size=(10000, 7), replace=True).mean(axis=1), [0.025, 0.975])
+        rows_s4.append(
+            rf"\multicolumn{{9}}{{@{{}}l}}{{\textit{{\quad Sensitivity substituting static Trident (SPOT/EVT) for Trident-Adapt: F1 Friedman $p={_fp7_st:.6f}$ (rank ${_rk7_st[0]:.2f}$); MCC Friedman $p={_fp7_mcc:.6f}$ (rank ${_rk7_mcc[0]:.2f}$, 7/7 wins vs.\ Trident)}}}}\\"
+        )
+        rows_s4.append(
+            f"\\quad {MNAME['trident']} & {_d7.mean():+.3f} [{_ci[0]:+.3f}, {_ci[1]:+.3f}] & "
+            f"{int((_d7 > 0).sum())}/7 & {_rk7_st[_it + 1]:.2f} & {_p7s[_it]:.4f} & {_h7s[_it]:.4f} & "
+            f"{int((_d6 > 0).sum())}/6 & {_p6s[_it]:.4f} & {_h6s[_it]:.4f}\\\\"
+        )
     rows_s4.append(r"\midrule")
 rows_s4.pop()
 write_tab(
     SUPP, "s4_stats_twosided.tex", "lcccccccc",
-    r"Comparator & $\varDelta$F1 [95\% CI] & Wins ($n{=}7$) & Rank & $p_2$ ($n{=}7$) & Holm ($n{=}7$) & Wins ($n{=}6$) & $p_2$ ($n{=}6$) & Holm ($n{=}6$)",
+    r"Comparator & $\varDelta$ [95\% CI] & Wins ($n{=}7$) & Rank & $p_2$ ($n{=}7$) & Holm ($n{=}7$) & Wins ($n{=}6$) & $p_2$ ($n{=}6$) & Holm ($n{=}6$)",
     rows_s4,
 )
 
@@ -839,9 +922,25 @@ TIER_DISPLAY = {
     "alert_group_decisions_le_200_per_day": r"Group ($\le 200$ groups/d)",
     "matched_per_flow_le_200_per_day": r"Flow ($\le 200$ flows/d)",
     "zero_online_labels": r"None (0 online labels)",
+    "native_window_exceeds_200_per_day": r"Uncapped ($W{=}20$k, $>200$/d)",
 }
 rows_s5 = []
 for m in BBA_METHODS:
+    if m not in la_mean.index:
+        continue
+    r = la_mean.loc[m]
+    raw_tier = la_df[la_df["method"] == m]["budget_protocol_tier"].iloc[0]
+    tier = TIER_DISPLAY.get(raw_tier, raw_tier.replace("_", " "))
+    rows_s5.append(
+        f"{MNAME.get(m, m)} & {tier} & {r['analyst_decisions']:,.0f} & {r['queried_flows']:,.0f} & "
+        f"{r['propagated_flows']:,.0f} & {r['unique_flows_used_any_update']:,.0f} & "
+        f"{r['labels_per_cal_day']:.1f} & {r['unique_flows_per_cal_day']:,.1f} & {r['incorrect_propagated_labels']:,.1f}\\\\"
+    )
+rows_s5.append(r"\midrule")
+rows_s5.append(
+    r"\multicolumn{9}{@{}l}{\textit{Outside primary $\le 200$ labels/day budget cap (native $W{=}20$k window, uncapped):}}\\"
+)
+for m in UNCAPPED_SSF_METHODS:
     if m not in la_mean.index:
         continue
     r = la_mean.loc[m]
@@ -859,9 +958,10 @@ write_tab(
 )
 
 # S6: Blind early-slice hyperparameter calibration per dataset
-efams = ["ERNP_grp", "ERNP_strict200", "KDE_ben", "GMM_ben", "SSF_daily", "SLAD_ben", "SLAD_static", "CADE", "OWAD", "MemStream", "Trident_all", "Trident_static"]
+efams = ["ERNP_grp", "ERNP_zeroprop", "ERNP_strict200", "KDE_ben", "GMM_ben", "SSF_daily", "SLAD_ben", "SLAD_static", "CADE", "OWAD", "MemStream", "Trident_all", "Trident_static"]
 EFAM_DISPLAY = {
     "ERNP_grp": r"\textbf{ERNP} (group decisions)",
+    "ERNP_zeroprop": r"\textbf{ERNP} (strict zero-prop., $\le 200$ flows/d)$^\dagger$",
     "ERNP_strict200": r"\textbf{ERNP} (capped $\le 200$ training flows/d)$^\ddagger$",
     "KDE_ben": r"KDE-Ben (group / flow)",
     "GMM_ben": r"GMM-Ben (group / flow)",
@@ -1056,7 +1156,7 @@ supp_tex = r"""\documentclass[10pt]{article}
   \ifdim\wd\fitboxbox>#1\resizebox{#1}{!}{\usebox{\fitboxbox}}\else\usebox{\fitboxbox}\fi}
 \newcommand{\varDeltaSym}{\ensuremath{\Delta}}
 
-\title{\textbf{Supplementary Material for:\\Evidence-Retracted Novelty Priors for Zero-Day Network Intrusion Detection under Benign Drift}\\(Manuscript ID: Access-2026-58590, Revision v1)}
+\title{\textbf{Supplementary Material for:\\Evidence-Retracted Novelty Priors for Unseen-Family Network Intrusion Detection under Benign Drift}}
 \author{Anh Nguyen Thi Dieu, An Vo Le Thien, and Hieu Le Ngoc}
 \date{}
 
@@ -1079,7 +1179,7 @@ Method & Model and training & Decision rule & Stream adaptation \& budget tier \
 \textbf{ERNP} ($B{=}200$ groups) & $K=5$ histogram GBDT models (300 trees, $\mathrm{lr}=0.1$), one independent feature-swap draw ($\rho=0.3, m=1$) per model; bandwidth $\epsilon$: 90th-pct benign anchor 1-NN distance; windows: 80k benign, 40k attack (all anchor attacks $\le 10$k + uniform confirmed attacks) & Mean logit $s_t>\tau$ ($\tau$: 99th pct on anchor holdout benign, fixed) & $\le B$ mini-batch $k$-means alert groups/day; 1 centroid-nearest rep.\ labeled and propagated to group \\
 \textbf{ERNP, uncertainty / rep.-only} ($\le 200$ flows) & Identical $K=5$ histogram GBDT density-ratio ensemble, feature-swap novelty prior, and $\epsilon$-retraction (unchanged ERNP detector) & Same fixed $\tau$ at 1\% anchor holdout FPR & Equal-flow-budget controls: strict $\le 200$ individual flows/day (uncertainty near $\tau$ or cluster reps only; zero cluster propagation) \\
 KDE-Ben / GMM-Ben & Confirmed-benign-only log-density estimator (Gaussian KDE with median 10-NN anchor bandwidth, $\le 16{,}384$ ref.\ flows, or 16-component full-covariance GMM, $\mathrm{reg}=10^{-2}$, $\le 25{,}000$ ref.\ flows, on standardized features) & $-\log \hat p_t(x)>\tau$ at 1\% anchor holdout FPR & Refitted on anchor benign + confirmed benign groups ($\le 200$ group decisions/day; flow variants use $\le 200$ flows/day) \\
-SLAD / SLAD-Ben & PyTorch implementation of Scale-Learning Anomaly Detection (ICML 2023; 20 random subspaces, $128$-dim distribution-alignment network) & Scale-alignment anomaly score $>\tau$ at 1\% anchor FPR & Static anchor benign or refitted per period on confirmed benign groups/flows \\
+SLAD / SLAD-Ben & Clean-room PyTorch port of Scale-Learning Anomaly Detection (ICML 2023; 20 random subspaces, $128$-dim distribution-alignment network) & Scale-alignment anomaly score $>\tau$ at 1\% anchor FPR & Static anchor benign or refitted per period on confirmed benign groups/flows \\
 SSF ($z$-score / MinMax) & Official AE-classifier (InfoNCE temp.\ 0.02 + BCE; SGD $\mathrm{lr}=10^{-3}$, batch 128, 200 init.\ epochs, 20 or 180 window epochs); MinMax $[0,1]$ (authors' default) or $z$-score & Classifier probability $p>0.5$ & $\le 200$ strategic active flow labels/day + drift-triggered pseudo-labels; causal predict-then-update \\
 CADE (1\% FPR / MAD) & Contrastive autoencoder $d$-64-32-16 (Adam $\mathrm{lr}=10^{-4}$, 250 epochs, margin 10, $\lambda_1=0.1$) & Calibrated 1\% anchor FPR or MAD $>3.5$ & Static open-set drift detector trained on anchor \\
 OWAD ($\mathrm{lr}{=}10^{-3}$ / $10^{-5}$) & Official autoencoder + ShiftHunter permutation test ($p<0.05$), explainer and adapter; Adam $\mathrm{lr}=10^{-3}$ or $10^{-5}$ & Score $>\tau$ at 1\% anchor FPR & $\le 200$ explained shift flows/day when normality shift is detected \\
@@ -1093,43 +1193,48 @@ $k$NN / AE / IForest & 5-NN distance, $d$-64-32-64-$d$ AE, or 100-tree Isolation
 \section*{S2. Comparator Configurations and Operating vs.\ Retrospective Metrics}
 \begin{table}[htbp]
 \centering
-\caption{Per-dataset 5-seed mean F1 across original and protocol-rescued comparator configurations, density baselines, and ERNP budget modes ($^*$SIMARGL filtered policy).}
+\caption{Per-dataset 5-seed mean F1 across original and protocol-rescued comparator configurations, density baselines, and ERNP budget modes ($^*$SIMARGL filtered policy). The bottom two rows report uncapped native-window ($W=20$k) SSF references outside the primary $\le 200$ labels/day budget cap ($^\dagger$evaluated on the four testbed streams, averaging 379.0 labeled flows/UTC day).}
 \label{tab:s2_bba}
 \footnotesize\fitbox{\textwidth}{\input{supp_tables/s2_before_after.tex}}
 \end{table}
 
+\clearpage
 \begin{table}[htbp]
 \centering
-\caption{Online anchor-holdout operating point ($\tau$) versus retrospective 1\% stream-benign ROC diagnostic ($\tau_{1\%}$): 7-dataset means over 5 seeds.}
+\caption{Operating-point versus retrospective 1\% stream-benign ROC metrics and per-dataset first-period unseen-attack recall across 5 seeds ($^*$SIMARGL filtered policy). (a) Seven-dataset means across the online anchor-holdout operating point ($\tau$) and retrospective 1\% stream-benign ROC ($\tau_{1\%}$), where whole-stream and first-period family-macro unseen-attack recall report the 7-dataset mean $\pm$ SD across the 5 seeds. (b) Per-dataset first-period family-macro unseen-attack recall ($\text{mean}\pm\text{SD}$ across the 5 seeds of each dataset at online operating point $\tau$, alongside 7-dataset means at $\tau$ and $\tau_{1\%}$).}
 \label{tab:s3_opretro}
-\footnotesize\fitbox{\textwidth}{\input{supp_tables/s3_op_vs_retro1fpr.tex}}
+\footnotesize
+\textit{(a) Seven-dataset operating ($\tau$) vs.\ retrospective 1\% stream-benign ($\tau_{1\%}$) summary (recall shown as 7-dataset mean $\pm$ across-seed SD)}\\[2pt]
+\fitbox{\textwidth}{\input{supp_tables/s3_op_vs_retro1fpr.tex}}\\[6pt]
+\textit{(b) Per-dataset first-period family-macro unseen-attack recall at $\tau$ (5-seed $\text{mean}\pm\text{SD}$ per dataset)}\\[2pt]
+\fitbox{\textwidth}{\input{supp_tables/s3b_first_period_per_dataset.tex}}
 \end{table}
 
 \clearpage
 \section*{S3. Two-Sided Statistical Tests, Label Accounting, and Blind Early-Slice Calibration}
 \begin{table}[htbp]
 \centering
-\caption{Two-sided Wilcoxon signed-rank tests, Holm-adjusted $p$-values, Friedman ranks, and paired 95\% bootstrap confidence intervals on $n=7$ datasets and $n=6$ testbed-merged blocks (averaging CIC-IDS2017 and CSE-CIC-IDS2018 into one CIC block). The group-budget panel tests ERNP ($B{=}200$ groups) against 9 headline comparators (including static Trident SPOT/EVT and SSF MinMax); the matched $\le 200$ flows/day panel tests ERNP, uncertainty ($\le 200$ flows) against the 9 zero-propagation per-flow/label-free comparators plotted in Figure~2 (including online Trident-Adapt and SSF $z$-score). Because $n=7$ bounds two-sided Wilcoxon at $p_2\ge 0.0156$, 9-way Holm-adjusted $p$-values satisfy $p_{\mathrm{Holm}}\ge 0.1406$.}
+\caption{Two-sided Wilcoxon signed-rank tests, Holm-adjusted $p$-values, Friedman ranks, and paired 95\% bootstrap confidence intervals on $n=7$ datasets and $n=6$ testbed-merged blocks (averaging CIC-IDS2017 and CSE-CIC-IDS2018 into one CIC block) for whole-stream F1 and first-period family-macro unseen-attack recall (at $\tau$ and $\tau_{1\%}$). Each panel selects one protocol-matched representative per comparator family: the group-budget panels test ERNP ($B{=}200$ groups) against 9 headline comparators (including static Trident SPOT/EVT and SSF MinMax); the matched $\le 200$ flows/day panels test ERNP, uncertainty ($\le 200$ flows) against the 9 zero-propagation per-flow/label-free comparators plotted in Figure~2 (including online Trident-Adapt and SSF $z$-score, plus an explicit sensitivity check substituting static Trident SPOT/EVT for Trident-Adapt). Because $n=7$ bounds two-sided Wilcoxon at $p_2\ge 0.0156$, 9-way Holm-adjusted $p$-values satisfy $p_{\mathrm{Holm}}\ge 0.1406$.}
 \label{tab:s4_stats}
-\footnotesize\fitbox{\textwidth}{\input{supp_tables/s4_stats_twosided.tex}}
+\scriptsize\fitbox{\textwidth}{\input{supp_tables/s4_stats_twosided.tex}}
 \end{table}
 
 \begin{table}[htbp]
 \centering
-\caption{Seven-field label accounting audit averaged across the seven datasets (5 seeds per dataset; zero budget violations for every method; for benign-only \emph{-Ben} models, \emph{Propagated}, \emph{Unique used}, and \emph{Flows/UTC d} count only confirmed-benign flows retained for training, excluding queried items confirmed as attacks).}
+\caption{Seven-field label accounting audit averaged across the seven datasets (5 seeds per dataset; zero budget violations for every method within the primary $\le 200$/day panels; the bottom two rows report uncapped native-window $W=20$k SSF references outside the primary budget cap, with $^\dagger$denoting four testbed streams; for benign-only \emph{-Ben} models, \emph{Propagated}, \emph{Unique used}, and \emph{Flows/UTC d} count only confirmed-benign flows retained for training, excluding queried items confirmed as attacks).}
 \label{tab:s5_accounting}
 \footnotesize\fitbox{\textwidth}{\input{supp_tables/s5_label_accounting.tex}}
 \end{table}
 
 \begin{table}[htbp]
 \centering
-\caption{Symmetric blind early-slice hyperparameter calibration (2--5 candidate configurations per family; $^*$SIMARGL filtered policy). For each dataset and seed, we select one candidate per family by F1 on the first post-anchor period(s) $S_{\mathrm{val}}$, breaking ties by MCC and then AUROC, and evaluate it on the remaining periods $S_{\mathrm{test}}$ (5 seeds). Each row summarizes the selected configurations for that family. $^\ddagger$The flow-capped ERNP family enforces $\le 200$ training flows/day across 5 candidates: 21/35 runs select zero-propagation flow variants (threshold-uncertainty in 14, representative-only in 5, top-score flow queries in 2) and 14/35 runs select group propagation capped at $\le 200$ training flows/day ($B=200$ capped at 200 flows in 12, $B=25$ capped at 200 flows in 2).}
+\caption{Symmetric blind early-slice hyperparameter calibration (2--5 candidate configurations per family; $^*$SIMARGL filtered policy). For each dataset and seed, we select one candidate per family by F1 on the first post-anchor period(s) $S_{\mathrm{val}}$, breaking ties by MCC and then AUROC, and evaluate it on the remaining periods $S_{\mathrm{test}}$ (5 seeds). Each row summarizes the selected configurations for that family. $^\dagger$The strict zero-propagation ERNP family restricts selection exclusively to the 3 zero-propagation per-flow candidates ($\le 200$ labeled flows/day, zero cluster propagation in 35/35 runs: threshold-uncertainty selected in 16, representative-only in 16, top-score flow queries in 3). $^\ddagger$The broader flow-capped ERNP family enforces $\le 200$ training flows/day across 5 candidates: 21/35 runs select zero-propagation flow variants (threshold-uncertainty in 14, representative-only in 5, top-score flow queries in 2) and 14/35 runs select group propagation capped at $\le 200$ training flows/day ($B=200$ capped at 200 flows in 12, $B=25$ capped at 200 flows in 2).}
 \label{tab:s6_calib}
 \footnotesize\fitbox{\textwidth}{\input{supp_tables/s6_early_calibration.tex}}
 \end{table}
 
 \clearpage
-\section*{S4. Per-Family Zero-Day Recall and CTU-13 Verified Normal Audit}
+\section*{S4. Per-Family Unseen-Attack Recall and CTU-13 Verified Normal Audit}
 \begin{table}[htbp]
 \centering
 \caption{First-period and whole-stream operating recall on all 41 unseen attack families across the seven datasets (5-seed means; $^*$SIMARGL filtered policy), alongside ERNP's first-period recall at the retrospective 1\% stream-benign threshold.}

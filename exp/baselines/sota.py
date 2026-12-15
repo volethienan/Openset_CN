@@ -31,7 +31,7 @@ WINDOW = 0                                           # SSF native protocol: wind
 NOISE = 0.0                                          # oracle label noise (suffix _N{pct}); 0 = exact labels
 NAIVE = 0.0                                          # RQ2 analyst model (suffix _R{pct}, SSF only): ramp flows with fraction
                                                      # a < pct/100 are labelled BENIGN by the analyst (common.naive_ramp_mask)
-PROB_RAMP = ""                                       # R2-M7 probabilistic ramp analyst ("", "linear", "logistic")
+PROB_RAMP = ""                                       # RQ2 probabilistic ramp analyst ("", "linear", "logistic")
 BDAY = False                                         # suffix _Bday with _W{n}: pro-rata window budget so total labels == LBL * #days
 GROUP = False                                        # suffix _G (SSF only): ERNP's feedback channel instead of SSF's query
                                                      # selection - the period's alerts (prob > 0.5) are grouped into
@@ -103,7 +103,7 @@ def run_memstream(ds, memlen=2048, epochs=5000, lr=1e-2, fixnorm=False, beta=0.1
                             labels_used=0, label_audit=make_label_audit())
 
 def run_memstream_rnd(ds, memlen=2048, epochs=5000, lr=1e-2, beta_mode="fixed", fixnorm=False):
-    """Fixed MemStream initialisation (R2-M1b): samples memlen reference flows uniformly across the anchor reference tr
+    """Uniform anchor-sampled MemStream initialisation: samples memlen reference flows uniformly across the anchor reference tr
     (instead of chronological tr[:memlen]), with exact chunk fast-path skipping chunks whose min L1 distance exceeds beta."""
     df, X, src, dst, tr, ho, s_idx, anc = load(ds)
     with open(SOTA + "MemStream/code/memstream.py", encoding="utf-8") as _mf:
@@ -246,7 +246,7 @@ def run_ssf(ds, epochs=200, epoch_1=None, opt_old_lr=24, opt_new_lr=50, new_samp
     y_gt = (fam_raw != "BENIGN").astype(int)
     y = y_gt.copy()
     nv = naive_ramp_mask(ds, df, NAIVE)                       # all False unless suffix _R (analyst answers only)
-    pr_ben, _ = prob_ramp_mask(ds, df, PROB_RAMP)             # all False unless suffix _PLin/_PLog (R2-M7)
+    pr_ben, _ = prob_ramp_mask(ds, df, PROB_RAMP)             # all False unless suffix _PLin/_PLog (RQ2)
     assert not (nv & anc).any() and not (pr_ben & anc).any()
     y[nv | pr_ben] = 0
     U.setup_seed(5011 + seed() if minmax else 5011)
@@ -436,7 +436,7 @@ def run_trident(ds, anchor_thr=False):
     return score, flag, dict(classes=classes, labels_used=0, anchor_labels=int(len(idx)), label_audit=la)
 
 def run_trident_adapt(ds):
-    """Extended budget-adapted Trident variant (R2-M1d): NOT original Trident (whose demo retrains every 300 flows on
+    """Extended budget-adapted Trident variant: NOT original Trident (whose demo retrains every 300 flows on
     full ground-truth stream labels). Uses Trident's BENIGN AE + 1% anchor holdout threshold and adapts daily on up to
     LBL queried boundary/alerted flows whose oracle answer is BENIGN."""
     sys.path.insert(0, SOTA + "Trident/code")

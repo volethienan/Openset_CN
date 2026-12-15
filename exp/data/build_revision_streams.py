@@ -1,4 +1,4 @@
-"""Build revision streams for R2-M8 directly from `mock/streams/CIC17_full.parquet` and `mock/streams/CIC17*.parquet`.
+"""Build protocol-realism evaluation streams (RQ5) directly from `mock/streams/CIC17_full.parquet` and `mock/streams/CIC17*.parquet`.
 
 Requires NO external `dataraw/` directory (runs identically on local machine and university server):
   1. `CIC17_compctx[_s{1..4}].parquet`:

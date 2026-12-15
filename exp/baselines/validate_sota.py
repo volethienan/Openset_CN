@@ -1,4 +1,4 @@
-"""Comprehensive SOTA Fidelity & Implementation Consistency Check (R2-M1a, R2-M1b, R1-M5).
+"""Comprehensive SOTA Fidelity & Implementation Consistency Check (Section V-C).
 
 Verifies BOTH the authors' standalone code in `sota/` AND our integrated wrappers in `exp/baselines/` across all
 comparators (CADE, OWAD, MemStream, SSF, Trident, and the clean-room PyTorch port of SLAD), explicitly distinguishing:
@@ -749,7 +749,7 @@ def check_trident(dev, download=False):
 
 
 # ---------------------------------------------------------------------------
-# 6. SLAD (ICML 2023) — Clean-Room PyTorch Port Verification (R1-M5)
+# 6. SLAD (ICML 2023) — Clean-Room PyTorch Port Verification
 # ---------------------------------------------------------------------------
 def check_slad(dev):
     import slad as S

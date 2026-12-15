@@ -1,6 +1,6 @@
-"""Confirmed-benign-only probability density estimation baselines with active analyst triage (R1-Major 5, R2-M2).
+"""Confirmed-benign-only probability density estimation baselines with active analyst triage (RQ1--RQ2).
 
-Explicitly distinguishes true probability density estimators (Critique II.5):
+Explicitly distinguishes parametric and non-parametric probability density estimators:
   * GMM (`gmm_*`): Parametric probability density estimation (full/diagonal Gaussian Mixture Model, score = -log p(x)).
   * KDE (`kde_*`): Non-parametric probability density estimation (Parzen-Rosenblatt Gaussian KDE, score = -log p(x)).
 

@@ -129,7 +129,7 @@ def fig_paired():
         ("F1_mean", "F1", "F1"),
         ("MCC_mean", "MCC", "MCC"),
         ("AUROC_mean", "AUROC", "AUROC"),
-        ("macro_zero_day_recall_mean", "macro_zero_day_recall", "Family-macro unseen recall"),
+        ("macro_zero_day_recall_mean", "macro_zero_day_recall", "Whole-stream unseen-family recall"),
     ]
     DMK = {"CIDDS_ctx": "o", "ToN_ctx": "s", "CIC17": "^", "CIC18": "v", "CTU13": "D", "SIMARGL": "P", "APPRAISE": "X"}
 

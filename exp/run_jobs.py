@@ -94,7 +94,7 @@ def opf_jobs(seed):
     return [("cpu", ds, "ernp_F002", ["ernp.py", ds, "--fpr", "0.002", "--name", "ernp_F002"]) for ds in ds_names(seed).values()]
 
 def ext_jobs(seed):
-    """reviewer-proofing additions (28/09/2026): classical references, MemStream-fixnorm, the absorbing counterfactual
+    """extended baseline & counterfactual suite: classical references, MemStream-fixnorm, the absorbing counterfactual
     of ERNP (its own verdicts as evidence), and SSF run with the authors' own settings"""
     n = ds_names(seed); jobs = []
     for ds in n.values():
@@ -482,13 +482,13 @@ def _baseline_job(ds, method):
     return (pool, ds, method, ["baselines/sota.py", ds, method])
 
 def rev_p1_core_jobs(seed):
-    """Priority 1 (Core Revision Headlines, 5 seeds):
+    """Priority 1 (Core Extended Headlines, 5 seeds):
     - Strongest valid SOTA configurations (`ssf_causal_mm`, `ssf_causal_mm_W20000`, `ssf_causal_mm_W20000_Bday`,
-      `memstream_rnd*`, `owad_lr4/lr3`, `trident_adapt`) — R2-M1b, R2-M1d, R2-Min8 (Table 11 5 seeds)
-    - New R1-M5 & R1-M2 baselines (`gmm_ben_grp/flow/static`, `kde_ben_grp/flow/static`, `slad*`, `gbm_al_uncert`,
-      `ernp_uncert_K5A`, `ernp_topal_K5A`)
+      `memstream_rnd*`, `owad_lr4/lr3`, `trident_adapt`)
+    - Confirmed-benign density, SLAD, and per-flow active-learning baselines (`gmm_ben_grp/flow/static`,
+      `kde_ben_grp/flow/static`, `slad*`, `gbm_al_uncert`, `ernp_uncert_K5A`, `ernp_topal_K5A`)
     - Strict equal-flow & group controls (`ernp_F200_K5A`, `ernp_B25_S200_K5A`, `ernp_benonly_K5A`, `ssf_causal_mm_G*`)
-    - Headline comparators & ablations on `SIMARGL_all` (Table 2 published-labels policy, R2-M8 & R2-Min4)."""
+    - Headline comparators & ablations on `SIMARGL_all` (published-labels policy)."""
     jobs = []
     dss7 = main7_dss(seed)
     n = ds_names(seed)
@@ -569,7 +569,7 @@ def rev_p2_cal_mech_jobs(seed):
             _ernp_k5a(ds, "ernp_dedup_K5A", ["--dedup_retr", "1"]),
             _ernp_k5a(ds, "ernp_noexact_K5A", ["--no_exact_retr", "1"]),
             _ernp_k5a(ds, "ernp_min1_K5A", ["--min_alerts", "1"]),
-            # Rapid-drift explorations (R3-#3)
+            # Rapid-drift explorations (RQ5)
             _ernp_k5a(ds, "ernp_epsdrift_K5A", ["--eps_drift", "1"]),
             _ernp_k5a(ds, "ernp_shaped_K5A", ["--retraction", "shaped"]),
             _ernp_k5a(ds, "ernp_local_K5A", ["--prior", "local_partial"]),
@@ -607,7 +607,7 @@ def rev_p3_realism_poison_jobs(seed):
         ds = f"{b}{sfx}"
         jobs.append(_ernp_k5a(ds, "abl_feat_flow_K5A", ["--features", "flow"]))
         jobs.append(("cpu", ds, "abl_self_K5A", ["ernp.py", ds, *K5A, "--evidence_source", "self", "--name", "abl_self_K5A"]))
-    # Probabilistic & naive ramp analyst on protocol-valid poisoning streams (R1-M1, R2-M2, R2-M7)
+    # Probabilistic & naive ramp analyst on protocol-valid poisoning streams (RQ2)
     for v in ("injvalidinit_bf", "injvalidresp_bf"):
         ds = f"{cidds(seed)}_{v}"
         for ptag, pmode in (("PLin", "linear"), ("PLog", "logistic")):
@@ -677,7 +677,7 @@ def rev_p4_sens_fill_jobs(seed):
         ("abl_retr_hard_K5A", ["--retraction", "hard"]),
     ]
     for ds in dss7:
-        jobs.append(("cpu", ds, "ernp_K5", ["ernp.py", ds, "--n_prior", "5", "--name", "ernp_K5"]))  # keep='fifo' vs keep='A' (R2-M3)
+        jobs.append(("cpu", ds, "ernp_K5", ["ernp.py", ds, "--n_prior", "5", "--name", "ernp_K5"]))  # keep='fifo' vs keep='A'
         for nm, ex in sens_k5a:
             jobs.append(_ernp_k5a(ds, nm, ex))
         for kv in (1, 2, 3, 10):

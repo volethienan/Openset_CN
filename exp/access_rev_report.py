@@ -1,27 +1,26 @@
-"""Comprehensive Post-Hoc Revision Analysis & Statistical Report for IEEE Access Resubmission.
+"""Comprehensive Post-Hoc Evaluation & Statistical Report Generator (`exp/reports/access_rev/`).
 
-Generates self-contained CSV/JSON artifacts in `exp/reports/access_rev/` covering every reviewer & audit item:
-  1. `baseline_before_after.csv`             : Before vs after fixing wrapper handicaps & tuning baselines (R2-M1b, R2-M1d).
-  2. `label_accounting_audit.csv`            : 7-field label audit + matched-budget vs native-window classification (R2-M2, R3-#4).
-  3. `dev_vs_excluded_panels.csv`            : Separate panels for Dev (3) vs Excluded-from-initial-design (4), whole-stream & first-period mean±SD (R1-M4, R2-M3).
-  4. `early_slice_calibration.csv` & `.json` : Shared offline calibration slice S_val (including K & keep="fifo"/"A" for ERNP) -> disjoint S_test (R2-M1c, R2-M3).
-  5. `statistical_tests_two_sided.csv`       : Two-sided Wilcoxon + Holm (including kNN & new baselines) at n=7 and CIC-merged n=6 (R2-M4).
-  6. `paired_effect_sizes.csv`               : Paired mean differences + 95% bootstrap CIs on whole-stream & first-period metrics (R1-M4, R2-M4).
-  7. `operating_vs_retrospective_1fpr.csv`   : Explicit separation of online anchor threshold vs post-hoc 1% test-benign ROC diagnostic (R1-Min4).
-  8. `per_family_detection.csv`              : Per-attack-family whole-stream & first-period recall across seeds (R1-Min4, R2-M5, R2-M8).
-  9. `retraction_b25_b200.csv`               : Complete 3-part retraction ladder + fixed-schedule replays at B=25 and B=200 (R1-M5).
- 10. `retraction_distance_regions.csv`       : Strictly CAUSAL pre-day E_{t-1} 4-region distance audit over all seeds ({0}, (0,eps], (eps,3eps], (3eps,inf)) (R2-M6).
- 11. `group_purity_and_eps_audit.csv`        : Per-dataset eps, P0 uniqueness, singleton vs duplicate groups, CIC18 day-count audit (R1-M2, R1-Min2, R2-Min2/3).
- 12. `probabilistic_analyst_audit.csv`       : Realized vs theoretical ramp detection rate & payload recall for _PLin / _PLog / _R* (R2-M7).
- 13. `realism_and_simargl_summary.csv`       : Whole-stream & first-period metrics on CIC17_compctx, CIC17_startctx, CIC17_unif (incl. fixed-8-family macro), SIMARGL_all (R2-M8).
- 14. `hyperparameter_sensitivity_6params.csv`: Full 6-parameter sensitivity (rho, K, m, eps, tau, drop_thr) + clf + prior/retr ablations across 7 datasets x 5 seeds (R1-M3, R3-2).
- 15. `rapid_drift_and_mechanism_checks.csv`  : Rapid benign drift explorations (R3-3) + dedup/noexact/min1/analytic/benign_only checks (R1-Min2, R2-M6, R3-5).
- 16. `poisoning_and_camouflage_summary.csv`  : Complete RQ2 poisoning & camouflage summary across ERNP variants and fixed/new baselines (R1-M1, R2-M7).
- 17. `completed_5seed_secondary_tables.csv`  : Completed 5-seed CIC17_full, 3-seed CIC18_x10, 5-seed RQ3 budget, and 5-seed RQ5 noise/delay/cadence (R2-Min8).
-
-     18. `ablation_tests_two_sided.csv`         : Exact unrounded ΔF1/ΔMCC, raw vs 3-decimal sign counts, two-sided Holm p & 95% CIs (R2-Min1, R2-M4).
-     19. `paired_effect_sizes_per_dataset.csv`  : Within-dataset 5-seed paired differences & 95% CIs across comparators (R1-M4, R2-M4).
-     20. `ctu13_verified_normal_audit.csv`      : CTU-13 FPR/F1/AUROC on verified 'normal' flows vs unverified 'background' flows (R2-Min12).
+Generates self-contained CSV/JSON artifacts covering all evaluation panels and diagnostics:
+  1. `baseline_before_after.csv`             : Original vs protocol-calibrated comparator configurations.
+  2. `label_accounting_audit.csv`            : 7-field label accounting + matched-budget vs native-window tiers.
+  3. `dev_vs_excluded_panels.csv`            : Separate panels for Dev (3) vs Excluded (4), whole-stream & first-period mean±SD.
+  4. `early_slice_calibration.csv` & `.json` : Blind early-slice calibration S_val -> disjoint S_test across detector families.
+  5. `statistical_tests_two_sided.csv`       : Two-sided Wilcoxon + Holm + Friedman at n=7 datasets and CIC-merged n=6 blocks.
+  6. `paired_effect_sizes.csv`               : Paired mean differences + 95% bootstrap CIs on whole-stream & first-period metrics.
+  7. `operating_vs_retrospective_1fpr.csv`   : Online anchor-holdout threshold vs retrospective 1% stream-benign ROC diagnostic.
+  8. `per_family_detection.csv`              : Per-attack-family whole-stream & first-period recall across seeds.
+  9. `retraction_b25_b200.csv`               : 3-part retraction ladder + fixed-schedule replays at B=25 and B=200.
+ 10. `retraction_distance_regions.csv`       : Pre-period E_{t-1} 4-region distance diagnostic over all seeds ({0}, (0,eps], (eps,3eps], (3eps,inf)).
+ 11. `group_purity_and_eps_audit.csv`        : Per-dataset eps, P0 uniqueness, singleton vs duplicate groups, CIC18 day-count audit.
+ 12. `probabilistic_analyst_audit.csv`       : Realized vs theoretical ramp detection rate & payload recall for _PLin / _PLog / _R*.
+ 13. `realism_and_simargl_summary.csv`       : Whole-stream & first-period metrics on CIC17_compctx, CIC17_startctx, CIC17_unif, SIMARGL_all.
+ 14. `hyperparameter_sensitivity_6params.csv`: Full 6-parameter sensitivity (rho, K, m, eps, tau, drop_thr) + clf + prior/retr ablations across 7 datasets x 5 seeds.
+ 15. `rapid_drift_and_mechanism_checks.csv`  : Rapid benign drift mitigations + dedup/noexact/min1/analytic/benign_only checks.
+ 16. `poisoning_and_camouflage_summary.csv`  : Complete RQ2 poisoning & camouflage summary across ERNP variants and baselines.
+ 17. `completed_5seed_secondary_tables.csv`  : Completed 5-seed CIC17_full, 3-seed CIC18_x10, 5-seed RQ3 budget, and 5-seed RQ5 noise/delay/cadence.
+ 18. `ablation_tests_two_sided.csv`          : Exact unrounded ΔF1/ΔMCC, raw vs 3-decimal sign counts, two-sided Holm p & 95% CIs.
+ 19. `paired_effect_sizes_per_dataset.csv`   : Within-dataset 5-seed paired differences & 95% CIs across comparators.
+ 20. `ctu13_verified_normal_audit.csv`       : CTU-13 FPR/F1/AUROC on verified 'normal' flows vs unverified 'background' flows.
 
 Usage:
   python exp/access_rev_report.py [--seeds 0 1 2 3 4] [--skip-distance]
@@ -43,13 +42,14 @@ DEV3 = ["CIDDS_ctx", "ToN_ctx", "CIC18"]
 EXCL4 = ["CIC17", "CTU13", "SIMARGL", "APPRAISE"]
 
 CANDIDATE_FAMILIES = {
-    # Symmetric tuning budget (~3-5 candidates per family), including K & keep in {"fifo", "A"} for ERNP (R2-M1c, R2-M3)
+    # Symmetric tuning budget (2-5 candidates per family), including K & keep in {"fifo", "A"} for ERNP
     # while preserving ERNP's anchor 1% FPR threshold protocol (excluding uncalibrated tau=0 rule switching).
     "ERNP_grp": [
         "ernp_K5A", "ernp_K5",
         "sens_K1_A", "sens_K3_A",
         "sens_eps0.5_K5A",
     ],
+    "ERNP_zeroprop": ["abl_evid_rep_K5A", "ernp_topal_K5A", "ernp_uncert_K5A"],
     "ERNP_strict200": ["ernp_F200_K5A", "ernp_B25_S200_K5A", "abl_evid_rep_K5A", "ernp_topal_K5A", "ernp_uncert_K5A"],
     "SSF_daily": ["ssf_causal_mm", "ssf_causal_mm_E50", "ssf_causal_mm_W20000_Bday", "ssf_causal"],
     "OWAD": ["owad", "owad_lr4", "owad_lr3"],
@@ -317,7 +317,7 @@ def build_panels_and_stats(df_main, out_dir):
             panel_rows.append(rec)
     pd.DataFrame(panel_rows).to_csv(out_dir + "dev_vs_excluded_panels.csv", index=False)
 
-    # 2. Operating point (online anchor tau) vs Retrospective 1% Stream-FPR ROC diagnostic (R1-Min4, R1-M4)
+    # 2. Operating point (online anchor tau) vs Retrospective 1% Stream-FPR ROC diagnostic
     op_rows = []
     for (ds, m), g in df_main.groupby(["dataset", "method"]):
         op_rows.append(dict(
@@ -335,7 +335,7 @@ def build_panels_and_stats(df_main, out_dir):
         ))
     pd.DataFrame(op_rows).to_csv(out_dir + "operating_vs_retrospective_1fpr.csv", index=False)
 
-    # 3. Two-sided Wilcoxon + Holm + Friedman over clean, complete comparator families (R1-M4, R2-M3, R2-M4)
+    # 3. Two-sided Wilcoxon + Holm + Friedman over complete comparator families
     stat_rows, eff_rows, ds_eff_rows = [], [], []
     rng = np.random.default_rng(2026)
     test_metrics = (
@@ -624,13 +624,13 @@ def build_group_and_prob_audits(seeds, out_dir):
 
 
 def build_four_region_distance_audit(seeds, out_dir):
-    """R2-M6: Strictly CAUSAL pre-day distance audit across seeds.
+    """Post-hoc pre-period distance diagnostic across seeds (RQ4).
     For each day i >= 1 (Day 0 has E_0 = empty and zero retraction effect), stream flows of day i are partitioned by
     distance d(x, E_{i-1}) to benign groups confirmed STRICTLY BEFORE day i:
-      R0: d <= 1e-6 (exact duplicates of previously confirmed benign evidence E_{i-1})
-      R1: 1e-6 < d <= eps (non-duplicate retraction neighbourhood)
-      R2: eps < d <= 3*eps (Gaussian tail transition)
-      R3: d > 3*eps (outside retraction footprint)
+      Region 0: d <= 1e-6 (exact duplicates of previously confirmed benign evidence E_{i-1})
+      Region 1: 1e-6 < d <= eps (non-duplicate retraction neighbourhood)
+      Region 2: eps < d <= 3*eps (Gaussian tail transition)
+      Region 3: d > 3*eps (outside retraction footprint)
     Separately measures: (i) prior mass reduction 1 - r_{i-1}(x), (ii) operating alert rate (FPR / recall) with vs
     without retraction, and (iii) fitted classifier score shift s_ERNP - s_no_retr."""
     seed_rows = []
@@ -768,7 +768,7 @@ def build_four_region_distance_audit(seeds, out_dir):
 
 
 def build_ctu13_verified_normal_audit(methods, seeds, out_dir):
-    """R2-Minor 12: Separate evaluation on CTU-13 verified 'normal' flows vs unverified 'background' flows."""
+    """Separate evaluation on CTU-13 verified 'normal' flows vs unverified 'background' flows (RQ5)."""
     rows = []
     for s in seeds:
         sds = seeded_name("CTU13", s)
@@ -815,11 +815,11 @@ def build_ctu13_verified_normal_audit(methods, seeds, out_dir):
 
 
 def build_remaining_revision_tables(headline_methods, df_fam, seeds, out_dir):
-    """Exports complete CSV tables for R2-M8 realism/SIMARGL_all, R1-M3/R3-2 6-parameter sensitivity,
-    R3-3/R2-M6/R1-Min2 rapid-drift & mechanism checks, RQ2 poisoning/camouflage, and R2-Min8 5-seed secondary tables."""
+    """Exports complete CSV tables for protocol realism / SIMARGL_all, 6-parameter sensitivity,
+    rapid-drift & mechanism checks, RQ2 poisoning/camouflage, and 5-seed secondary tables."""
     key_m = ["F1", "MCC", "FPR", "AUROC", "macro_zero_day_recall", "macro_zd_recall_at1fpr", "macro_zd_first_period_recall", "labels"]
 
-    # 1. Realism streams & SIMARGL_all overall summary (R2-M8)
+    # 1. Realism streams & SIMARGL_all overall summary (RQ5)
     real_dss = ["CIC17", "CIC17_startctx", "CIC17_compctx", "CIC17_unif", "SIMARGL", "SIMARGL_all"]
     df_real = collect(real_dss, headline_methods, seeds)
     if len(df_real):
@@ -841,7 +841,7 @@ def build_remaining_revision_tables(headline_methods, df_fam, seeds, out_dir):
         agg_real.columns = ["_".join(c).strip("_") for c in agg_real.columns]
         agg_real.to_csv(out_dir + "realism_and_simargl_summary.csv", index=False)
 
-    # 2. Full 6-parameter sensitivity + classifier & prior/retraction ablations across 7 datasets x 5 seeds (R1-M3, R2-Min1, R3-2)
+    # 2. Full 6-parameter sensitivity + classifier & prior/retraction ablations across 7 datasets x 5 seeds (RQ4/RQ5)
     sens_methods = [
         "ernp_K5A", "ernp_K5",
         "sens_rho0.1_K5A", "sens_rho0.2_K5A", "sens_rho0.5_K5A",
@@ -875,7 +875,7 @@ def build_remaining_revision_tables(headline_methods, df_fam, seeds, out_dir):
         agg_sens.columns = ["_".join(c).strip("_") for c in agg_sens.columns]
         agg_sens.to_csv(out_dir + "hyperparameter_sensitivity_6params.csv", index=False)
 
-        # Explicit two-sided Wilcoxon + Holm + exact unrounded sign audit for Table 9 ablations (resolves R2-Minor 1)
+        # Explicit two-sided Wilcoxon + Holm + exact unrounded sign audit for Table 9 ablations (RQ4)
         abl_list = [
             "ernp_B0_K5A", "abl_evid_rep_K5A", "abl_retr_none_K5A", "abl_retr_hard_K5A",
             "abl_prior_scarf_K5A", "abl_prior_uniform_K5A", "abl_prior_marginal_K5A", "abl_prior_none_K5A",
@@ -927,7 +927,7 @@ def build_remaining_revision_tables(headline_methods, df_fam, seeds, out_dir):
         if abl_stat_rows:
             pd.DataFrame(abl_stat_rows).to_csv(out_dir + "ablation_tests_two_sided.csv", index=False)
 
-    # 3. Rapid benign drift explorations (R3-3) & duplicate/singleton/analytic checks (R1-Min2, R2-M6, R3-5)
+    # 3. Rapid benign drift mitigations & duplicate/singleton/analytic checks (RQ4/RQ5)
     drift_mech_methods = [
         "ernp_K5A", "ernp_epsdrift_K5A", "ernp_shaped_K5A", "ernp_local_K5A",
         "ernp_win10k_K5A", "ernp_surge_K5A", "ernp_P4_K5A", "ernp_P1_K5A",
@@ -939,7 +939,7 @@ def build_remaining_revision_tables(headline_methods, df_fam, seeds, out_dir):
         agg_dm.columns = ["_".join(c).strip("_") for c in agg_dm.columns]
         agg_dm.to_csv(out_dir + "rapid_drift_and_mechanism_checks.csv", index=False)
 
-    # 4. RQ2 Poisoning & Camouflage across updated baselines & ERNP controls (R1-M1, R2-M7)
+    # 4. RQ2 Poisoning & Camouflage across baselines & ERNP controls
     rq2_dss = [
         "CIDDS_ctx_injinit", "CIDDS_ctx_injresp", "CIDDS_ctx_injinit_bf", "CIDDS_ctx_injresp_bf",
         "CIDDS_ctx_injvalidinit_bf", "CIDDS_ctx_injvalidresp_bf",
@@ -960,7 +960,7 @@ def build_remaining_revision_tables(headline_methods, df_fam, seeds, out_dir):
         agg_rq2.columns = ["_".join(c).strip("_") for c in agg_rq2.columns]
         agg_rq2.to_csv(out_dir + "poisoning_and_camouflage_summary.csv", index=False)
 
-    # 5. Completed 5-seed secondary tables: CIC17_full, CIC18_x10, RQ3 budget, RQ5 noise/delay/cadence (R2-Min8)
+    # 5. Completed 5-seed secondary tables: CIC17_full, CIC18_x10, RQ3 budget, RQ5 noise/delay/cadence
     sec_rows = []
     df_scale = collect(["CIC17_full", "CIC18_x10"], headline_methods, seeds)
     if len(df_scale):

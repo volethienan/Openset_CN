@@ -1,4 +1,4 @@
-"""Unified Runtime & Memory Benchmark across all 7 datasets (R1-Major 6, R2-Minor 8 & 9, Critique #15).
+"""Unified Runtime & Memory Benchmark across all 7 datasets (RQ5 computational & memory profile).
 
 Measures on identical hardware in isolated per-run subprocesses (writing to `exp/results_bench/` so existing `exp/results/`
 are never modified):

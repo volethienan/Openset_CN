@@ -130,7 +130,7 @@ class RevisionCommonAndErnpTests(unittest.TestCase):
         self.assertGreater(la_ev["propagated_flows"], 0)
 
     def test_perflow_alert_and_drop_thr_zero(self):
-        # R1-M2 top-B per-flow alert labeling without k-means
+        # RQ1 top-B per-flow alert labeling without k-means
         s_ta, _, inf_ta = ernp_rev.run(
             "CIDDS_ctx", n_prior=1, keep="A", gbm_iter=8, budget=15, perflow_alert=1, strict_flow_budget=15
         )
@@ -139,7 +139,7 @@ class RevisionCommonAndErnpTests(unittest.TestCase):
         self.assertEqual(inf_ta["label_audit"]["label_budget_violations"], 0)
         self.assertLessEqual(inf_ta["label_audit"]["unique_flows_used_any_update"], 15 * 3)
 
-        # R1-M3 drop_thr=0.0 must keep even exact-duplicate w_q == 0 prior samples
+        # RQ5 drop_thr=0.0 must keep even exact-duplicate w_q == 0 prior samples
         cfg_d0 = dict(ernp_rev.DEFAULTS, drop_thr=0.0, gbm_iter=4, prior_mass=1.0)
         mdl = ernp_rev.ERNPRev(cfg_d0, np.random.default_rng(0))
         P_dup = np.ones((20, 4), dtype=np.float32)
@@ -244,7 +244,7 @@ class DerivedStreamsAndJobsTests(unittest.TestCase):
                 if args[0] == "ernp.py":
                     used_orig_ernp += 1
                     for rf in run_jobs._REV_ONLY_FLAGS:
-                        self.assertNotIn(rf, args, f"Revision-only flag {rf} passed to original ernp.py!")
+                        self.assertNotIn(rf, args, f"Extended flag {rf} passed to original ernp.py!")
                 elif args[0] == "ernp_rev.py":
                     used_rev_ernp += 1
                 if "--replay" in args:

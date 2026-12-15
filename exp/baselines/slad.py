@@ -1,4 +1,4 @@
-"""SLAD (Scale Learning-based Deep Anomaly Detection, Xu et al., ICML 2023) baseline for tabular NIDS streams (R1-M5).
+"""SLAD (Scale Learning-based Deep Anomaly Detection, Xu et al., ICML 2023) baseline for tabular NIDS streams.
 
 Self-contained PyTorch implementation of SLAD ("Fascinating Supervisory Signals and Where to Find Them: Deep Anomaly
 Detection with Scale Learning", ICML 2023):

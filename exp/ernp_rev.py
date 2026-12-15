@@ -1,9 +1,9 @@
-"""Revision-only ablations, budget-accounting controls, and rapid-drift explorations for ERNP.
+"""Extended ablations, matched flow-budget controls, and rapid-drift mitigations for ERNP.
 
-IMPORTANT: `exp/ernp.py` (the submitted ERNP K5A algorithm) is kept 100% byte-for-byte unchanged from Zenodo v1.0.1.
-This module subclasses `ernp.ERNP` solely for the reviewer-requested ablation, sensitivity, active-learning, and
-budget-cap controls (`rev_p1`..`rev_p4` and `benchmark_all.py`). When invoked with standard K5A arguments
-(`--n_prior 5 --keep A`), `ernp_rev.run` produces bit-for-bit identical scores and alerts to `ernp.run` (verified in
+IMPORTANT: `exp/ernp.py` (the reference ERNP K5A algorithm) is kept 100% byte-for-byte unchanged from Zenodo v1.0.1.
+This module subclasses `ernp.ERNP` for extended ablation, sensitivity, active-learning, and per-flow budget-cap
+controls (`rev_p1`..`rev_p4` and `benchmark_all.py`). When invoked with standard K5A arguments (`--n_prior 5 --keep A`),
+`ernp_rev.run` produces bit-for-bit identical scores and alerts to `ernp.run` (verified in
 `exp/tests/test_access_revision.py`).
 """
 import os, sys, time, math, pickle, argparse
@@ -19,24 +19,24 @@ from sklearn.cluster import MiniBatchKMeans
 
 DEFAULTS = dict(
     BASE_DEFAULTS,
-    prob_ramp="",               # R2-M7: probabilistic ramp analyst ("", "linear", "logistic")
-    strict_flow_budget=0,       # R2-M2/R3-#4: hard per-period cap on unique flows used in ANY update
+    prob_ramp="",               # RQ2 probabilistic ramp analyst model ("", "linear", "logistic")
+    strict_flow_budget=0,       # RQ1/RQ3: hard per-period cap on unique flows used in ANY update
     strict_flow_mode="even",    # "even": cap per cluster (with --budget 25 --flow_cap 200); "seq": largest-cluster triage stopping at strict_flow_budget
-    uncertainty=0,              # R1-M5: per-flow margin uncertainty active learning (|s - tau|, no k-means)
-    perflow_alert=0,            # R1-M2: per-flow top-B alert labeling (highest s > tau, no k-means, 0 propagation)
-    benign_only=0,              # R1-M5: confirmed-benign-only ERNP (A_t = empty throughout)
-    drop_thr=1e-3,              # R1-M3: weight threshold for dropping retracted prior samples (<= 0 keeps all samples)
-    eps_drift=0,                # R1-M3/R3-#3: recompute eps on current benign fit window each refit
-    min_alerts=2,               # R1-Min2: minimum alerts in a period to form triage groups (1 allows singleton)
-    dedup_retr=0,               # R2-M6/Min9: deduplicate E_t rows when extending m.conf
-    no_exact_retr=0,            # R2-M6: ignore d=0 exact-duplicate matches when computing retraction
-    surge_mult=0.0,             # R3-#3: intra-day 6h alert-surge sub-triage within fixed daily budget B
+    uncertainty=0,              # RQ1: per-flow margin uncertainty active learning (|s - tau|, no k-means)
+    perflow_alert=0,            # RQ1: per-flow top-B alert labeling (highest s > tau, no k-means, 0 propagation)
+    benign_only=0,              # RQ1/RQ4: confirmed-benign-only ERNP (A_t = empty throughout)
+    drop_thr=1e-3,              # RQ5: weight threshold for dropping retracted prior samples (<= 0 keeps all samples)
+    eps_drift=0,                # RQ5: recompute eps on current benign fit window each refit
+    min_alerts=2,               # Section IV-D: minimum alerts in a period to form triage groups (1 allows singleton)
+    dedup_retr=0,               # RQ4/RQ5: deduplicate E_t rows when extending m.conf
+    no_exact_retr=0,            # RQ4: ignore d=0 exact-duplicate matches when computing retraction
+    surge_mult=0.0,             # RQ5: intra-day 6h alert-surge sub-triage within fixed daily budget B
 )
 
 
 class ERNPRev(ERNP):
     def sample_prior(self, P):
-        if self.c["prior"] == "local_partial":  # R3-#3: cluster-local feature swap within benign modes
+        if self.c["prior"] == "local_partial":  # cluster-local feature swap within benign modes
             n = int(self.c["prior_mass"] * len(P))
             if n == 0:
                 return np.zeros((0, P.shape[1]), P.dtype)
@@ -119,6 +119,7 @@ def run(ds, **cfg):
     nrng = np.random.default_rng(10_000 + seed())
     crng = np.random.default_rng(20_000 + seed())
     wrng = np.random.default_rng(30_000 + seed())
+    erng = np.random.default_rng(40_000 + seed())
     nP0, nA0 = len(P), len(A)
 
     def fitset(Z, n0, cap, kept):
@@ -132,7 +133,22 @@ def run(ds, **cfg):
         fitset(A, nA0, 4 * c["n_known_max"], "A" in c["keep"]),
     )
     F_ref = np.load(ROOT + f"exp/results/{ds}__{c['replay']}__s{seed()}.npz")["flag"].astype(bool) if c["replay"] else None
-    calc_eps = lambda Zp: float(max(c["eps_mult"] * np.quantile(NearestNeighbors(n_neighbors=2).fit(Zp).kneighbors(Zp[:5000])[0][:, 1], 0.9), 1e-6))
+    calc_eps = lambda Zp, q_rng=None: float(
+        max(
+            c["eps_mult"]
+            * np.quantile(
+                NearestNeighbors(n_neighbors=2)
+                .fit(Zp)
+                .kneighbors(
+                    Zp[q_rng.choice(len(Zp), 5000, replace=False)]
+                    if (q_rng is not None and len(Zp) > 5000)
+                    else Zp[:5000]
+                )[0][:, 1],
+                0.9,
+            ),
+            1e-6,
+        )
+    )
     m.eps = calc_eps(P); eps_hist = [m.eps]
     t0 = time.time(); m.fit(P, A); t_fit.append(time.time() - t0)
     tau = calib_upper(m.score(X[ho])) if c["fpr"] == 0.01 else float(np.quantile(m.score(X[ho]), 1 - c["fpr"]))
@@ -259,7 +275,7 @@ def run(ds, **cfg):
                 raw_clusters.append((cl, mem, int(rep)))
 
             if c["strict_flow_budget"] > 0 and c["strict_flow_mode"] == "seq":
-                # Genuine group propagation under a hard per-period total-flow cap (R2-M2):
+                # Group propagation under a hard per-period total-flow cap (RQ1/RQ3):
                 # triage largest recurring alert groups first, propagating labels until cumulative flows reach fcap.
                 seq_clusters = sorted(raw_clusters, key=lambda x: (-len(x[1]), x[0]))
                 rem_flows = fcap
@@ -396,7 +412,7 @@ def run(ds, **cfg):
             continue
         Pf, Af = fit_args()
         if c["eps_drift"]:
-            m.eps = calc_eps(Pf); eps_hist.append(m.eps)
+            m.eps = calc_eps(Pf, erng); eps_hist.append(m.eps)
         t0 = time.time(); m.fit(Pf, Af); t_fit.append(time.time() - t0)
         if c["protocol"] == "ssf":
             s[triage_idx] = m.score(X[s_idx[triage_idx]])

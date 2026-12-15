@@ -6617,6 +6617,510 @@
       "selected_method": "slad_ben_flow",
       "val_F1": 0.9793,
       "val_MCC": 0.9761
+    },
+    "CIDDS_ctx::ERNP_zeroprop": {
+      "dataset": "CIDDS_ctx",
+      "seed": 0,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9766
+    },
+    "CIDDS_ctx_s1::ERNP_zeroprop": {
+      "dataset": "CIDDS_ctx",
+      "seed": 1,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9758
+    },
+    "CIDDS_ctx_s2::ERNP_zeroprop": {
+      "dataset": "CIDDS_ctx",
+      "seed": 2,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9749
+    },
+    "CIDDS_ctx_s3::ERNP_zeroprop": {
+      "dataset": "CIDDS_ctx",
+      "seed": 3,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9738
+    },
+    "CIDDS_ctx_s4::ERNP_zeroprop": {
+      "dataset": "CIDDS_ctx",
+      "seed": 4,
+      "n_total_days": 26,
+      "n_val_days": 6,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.977
+    },
+    "ToN_ctx::ERNP_zeroprop": {
+      "dataset": "ToN_ctx",
+      "seed": 0,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.4899
+    },
+    "ToN_ctx_s1::ERNP_zeroprop": {
+      "dataset": "ToN_ctx",
+      "seed": 1,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A",
+        "abl_evid_rep_K5A"
+      ],
+      "selected_method": "ernp_topal_K5A",
+      "val_F1": 0.4028,
+      "val_MCC": 0.12
+    },
+    "ToN_ctx_s2::ERNP_zeroprop": {
+      "dataset": "ToN_ctx",
+      "seed": 2,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "ernp_topal_K5A",
+        "abl_evid_rep_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.2499,
+      "val_MCC": -0.181
+    },
+    "ToN_ctx_s3::ERNP_zeroprop": {
+      "dataset": "ToN_ctx",
+      "seed": 3,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.3374
+    },
+    "ToN_ctx_s4::ERNP_zeroprop": {
+      "dataset": "ToN_ctx",
+      "seed": 4,
+      "n_total_days": 6,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_topal_K5A",
+      "val_F1": 0.3089
+    },
+    "CIC17::ERNP_zeroprop": {
+      "dataset": "CIC17",
+      "seed": 0,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.936,
+      "val_MCC": 0.9214
+    },
+    "CIC17_s1::ERNP_zeroprop": {
+      "dataset": "CIC17",
+      "seed": 1,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.9353,
+      "val_MCC": 0.9205
+    },
+    "CIC17_s2::ERNP_zeroprop": {
+      "dataset": "CIC17",
+      "seed": 2,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.9404,
+      "val_MCC": 0.9268
+    },
+    "CIC17_s3::ERNP_zeroprop": {
+      "dataset": "CIC17",
+      "seed": 3,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.9295,
+      "val_MCC": 0.9138
+    },
+    "CIC17_s4::ERNP_zeroprop": {
+      "dataset": "CIC17",
+      "seed": 4,
+      "n_total_days": 2,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.9309,
+      "val_MCC": 0.9154
+    },
+    "CIC18::ERNP_zeroprop": {
+      "dataset": "CIC18",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "ernp_uncert_K5A",
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9676,
+      "val_MCC": 0.9641
+    },
+    "CIC18_s1::ERNP_zeroprop": {
+      "dataset": "CIC18",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9595
+    },
+    "CIC18_s2::ERNP_zeroprop": {
+      "dataset": "CIC18",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.967
+    },
+    "CIC18_s3::ERNP_zeroprop": {
+      "dataset": "CIC18",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9646
+    },
+    "CIC18_s4::ERNP_zeroprop": {
+      "dataset": "CIC18",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.971
+    },
+    "CTU13::ERNP_zeroprop": {
+      "dataset": "CTU13",
+      "seed": 0,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.2234
+    },
+    "CTU13_s1::ERNP_zeroprop": {
+      "dataset": "CTU13",
+      "seed": 1,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.3146
+    },
+    "CTU13_s2::ERNP_zeroprop": {
+      "dataset": "CTU13",
+      "seed": 2,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.2398,
+      "val_MCC": 0.3644
+    },
+    "CTU13_s3::ERNP_zeroprop": {
+      "dataset": "CTU13",
+      "seed": 3,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_topal_K5A",
+      "val_F1": 0.2297
+    },
+    "CTU13_s4::ERNP_zeroprop": {
+      "dataset": "CTU13",
+      "seed": 4,
+      "n_total_days": 8,
+      "n_val_days": 2,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.1745
+    },
+    "SIMARGL::ERNP_zeroprop": {
+      "dataset": "SIMARGL",
+      "seed": 0,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.9256,
+      "val_MCC": 0.8818
+    },
+    "SIMARGL_s1::ERNP_zeroprop": {
+      "dataset": "SIMARGL",
+      "seed": 1,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.9186,
+      "val_MCC": 0.8704
+    },
+    "SIMARGL_s2::ERNP_zeroprop": {
+      "dataset": "SIMARGL",
+      "seed": 2,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.9183,
+      "val_MCC": 0.8699
+    },
+    "SIMARGL_s3::ERNP_zeroprop": {
+      "dataset": "SIMARGL",
+      "seed": 3,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.9194,
+      "val_MCC": 0.8715
+    },
+    "SIMARGL_s4::ERNP_zeroprop": {
+      "dataset": "SIMARGL",
+      "seed": 4,
+      "n_total_days": 3,
+      "n_val_days": 1,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "abl_evid_rep_K5A",
+      "val_F1": 0.9213,
+      "val_MCC": 0.8747
+    },
+    "APPRAISE::ERNP_zeroprop": {
+      "dataset": "APPRAISE",
+      "seed": 0,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9787
+    },
+    "APPRAISE_s1::ERNP_zeroprop": {
+      "dataset": "APPRAISE",
+      "seed": 1,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9797
+    },
+    "APPRAISE_s2::ERNP_zeroprop": {
+      "dataset": "APPRAISE",
+      "seed": 2,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.98
+    },
+    "APPRAISE_s3::ERNP_zeroprop": {
+      "dataset": "APPRAISE",
+      "seed": 3,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9796
+    },
+    "APPRAISE_s4::ERNP_zeroprop": {
+      "dataset": "APPRAISE",
+      "seed": 4,
+      "n_total_days": 69,
+      "n_val_days": 14,
+      "n_candidates_evaluated": 3,
+      "candidates": [
+        "abl_evid_rep_K5A",
+        "ernp_topal_K5A",
+        "ernp_uncert_K5A"
+      ],
+      "selected_method": "ernp_uncert_K5A",
+      "val_F1": 0.9791
     }
   }
 }

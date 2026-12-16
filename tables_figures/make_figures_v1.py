@@ -18,7 +18,12 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 REP = ROOT / "exp" / "reports"
 REV = REP / "access_rev"
-_DEFAULT_PAPER = ROOT / "IEEE_ACCESS_v1" if (ROOT / "IEEE_ACCESS_v1").exists() else HERE
+if (ROOT / "IEEE_ACCESS_v1").exists():
+    _DEFAULT_PAPER = ROOT / "IEEE_ACCESS_v1"
+elif (ROOT.parent / "IEEE_ACCESS_v1").exists():
+    _DEFAULT_PAPER = ROOT.parent / "IEEE_ACCESS_v1"
+else:
+    _DEFAULT_PAPER = HERE
 OUT = Path(os.environ.get("ERNP_PAPER_DIR", str(_DEFAULT_PAPER))).resolve() / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
 PNG_DIR = os.environ.get("FIG_PNG", "")
@@ -116,15 +121,15 @@ def save(fig, name: str):
     print(f"wrote {name}.pdf ({w:.2f} x {h:.2f} in)")
 
 
-# 1. Paired differences under strict matched per-flow budget (ERNP-Flow vs <=200 flows/day comparators)
+# 1. Paired differences under strict matched per-flow budget (ERNP-Flow vs <=200 flows/day strongest comparators)
 def fig_paired():
     st = stat_df[
-        (stat_df["comparison_family"] == "matched_flow_le200_9comp")
+        (stat_df["comparison_family"] == "matched_flow_le200_9comp_strongest")
         & (stat_df["ours"] == "ernp_uncert_K5A")
         & (stat_df["block_scheme"] == "7_datasets")
     ].set_index(["metric", "baseline"])
 
-    DET = ["kde_ben_flow", "gmm_ben_flow", "knn", "slad_ben_flow", "ssf_causal", "cade_t1", "memstream_rnd", "owad_lr3", "trident_adapt"]
+    DET = ["kde_ben_flow", "gmm_ben_flow", "knn", "slad_ben_flow", "ssf_causal", "cade_t1", "memstream_rnd", "trident", "owad_lr3"]
     MET = [
         ("F1_mean", "F1", "F1"),
         ("MCC_mean", "MCC", "MCC"),

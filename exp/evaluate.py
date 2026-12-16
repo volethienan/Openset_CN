@@ -76,6 +76,9 @@ def run_metrics(base, method, s):
     out["precision_at1fpr"] = float(tp1 / max(1, tp1 + fp1)) if y.any() else np.nan
     out["recall_at1fpr"] = float((score[y] > thr).mean()) if y.any() else np.nan
     out["zd_recall_at1fpr"] = float((score[unk] > thr).mean()) if unk.any() else np.nan
+    out["realized_fpr_at1fpr"] = float(pred1[~y].mean()) if (~y).any() else np.nan
+    out["ties_at_1fpr_thr"] = int((score[~y] == thr).sum()) if (~y).any() else 0
+    out["tie_frac_at_1fpr_thr"] = float((score[~y] == thr).mean()) if (~y).any() else 0.0
     if "label_audit" in info and isinstance(info["label_audit"], dict):
         for lk, lv in info["label_audit"].items():
             if isinstance(lv, (int, float, bool)): out["la_" + lk] = lv
@@ -88,16 +91,27 @@ def run_metrics(base, method, s):
     if cadence:
         hours = int(cadence[1])
     _, _, days = _cached_periods(p_stream, ds, hours)
-    first_flags, first_roc, first_n = [], [], []
+    first_flags, first_roc, first_n, first_ben_op, first_ben_1 = [], [], [], [], []
+    first_periods_seen = set()
     for z in families:
         zi = np.flatnonzero(fam == z)
-        first = zi[days[zi] == days[zi].min()]
+        d0 = days[zi].min()
+        first_periods_seen.add(d0)
+        first = zi[days[zi] == d0]
         first_flags.append(float(flag[first].mean()))
         first_roc.append(float((score[first] > thr).mean()))
         first_n.append(len(first))
+        ben_d0 = (~y) & (days == d0)
+        first_ben_op.append(float(flag[ben_d0].mean()) if ben_d0.any() else np.nan)
+        first_ben_1.append(float(pred1[ben_d0].mean()) if ben_d0.any() else np.nan)
+    ben_fp_union = (~y) & np.isin(days, list(first_periods_seen)) if first_periods_seen else np.zeros(len(y), bool)
     out['macro_zd_first_period_recall'] = float(np.mean(first_flags)) if families else np.nan
     out['macro_zd_first_period_at1fpr'] = float(np.mean(first_roc)) if families else np.nan
     out['pooled_zd_first_period_recall'] = float(np.average(first_flags, weights=first_n)) if families else np.nan
+    out['first_period_benign_fpr'] = float(flag[ben_fp_union].mean()) if ben_fp_union.any() else np.nan
+    out['first_period_realized_fpr_at1fpr'] = float(pred1[ben_fp_union].mean()) if ben_fp_union.any() else np.nan
+    out['macro_first_period_benign_fpr'] = float(np.nanmean(first_ben_op)) if first_ben_op else np.nan
+    out['macro_first_period_realized_fpr_at1fpr'] = float(np.nanmean(first_ben_1)) if first_ben_1 else np.nan
     causal = not (method == 'ssf' or (method.startswith('ssf_') and not method.startswith('ssf_causal'))
                   or (isinstance(cfg, dict) and cfg.get('protocol') == 'ssf'))
     order_note = 'before_period_feedback' if causal else 'native_predict_after_update_not_prefeedback'

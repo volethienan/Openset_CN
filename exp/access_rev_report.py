@@ -40,26 +40,47 @@ from inference import stats, holm, signed_rank
 MAIN7 = ["CIDDS_ctx", "ToN_ctx", "CIC17", "CIC18", "CTU13", "SIMARGL", "APPRAISE"]
 DEV3 = ["CIDDS_ctx", "ToN_ctx", "CIC18"]
 EXCL4 = ["CIC17", "CTU13", "SIMARGL", "APPRAISE"]
+NO_CTU6 = ["CIDDS_ctx", "ToN_ctx", "CIC17", "CIC18", "SIMARGL", "APPRAISE"]
 
 CANDIDATE_FAMILIES = {
-    # Symmetric tuning budget (2-5 candidates per family), including K & keep in {"fifo", "A"} for ERNP
-    # while preserving ERNP's anchor 1% FPR threshold protocol (excluding uncalibrated tau=0 rule switching).
+    # --- Feedback-mode-separated families (daily UTC period boundaries, zero mid-window slicing) ---
+    # Group-decision feedback mode (<= 200 group decisions/UTC day):
     "ERNP_grp": [
         "ernp_K5A", "ernp_K5",
         "sens_K1_A", "sens_K3_A",
         "sens_eps0.5_K5A",
     ],
-    "ERNP_zeroprop": ["abl_evid_rep_K5A", "ernp_topal_K5A", "ernp_uncert_K5A"],
+    "KDE_ben_grp": ["kde05_ben_grp", "kde_ben_grp", "kde20_ben_grp"],
+    "GMM_ben_grp": ["gmm8_ben_grp", "gmm_ben_grp", "gmm32_ben_grp", "gmmdiag_ben_grp"],
+    "SLAD_ben_grp": ["slad", "slad_ben_grp"],
+    "SLAD_ben_grp_fixed": ["slad_ben_grp"],
+    "SSF_grp": ["ssf_causal_mm_G"],
     "ERNP_strict200": ["ernp_F200_K5A", "ernp_B25_S200_K5A", "abl_evid_rep_K5A", "ernp_topal_K5A", "ernp_uncert_K5A"],
-    "SSF_daily": ["ssf_causal_mm", "ssf_causal_mm_E50", "ssf_causal_mm_W20000_Bday", "ssf_causal"],
+    # Strict zero-propagation per-flow & zero-label mode (<= 200 individual flows/UTC day, daily UTC boundaries):
+    "ERNP_zeroprop": ["abl_evid_rep_K5A", "ernp_topal_K5A", "ernp_uncert_K5A"],
+    "KDE_ben_flow": ["kde_static", "kde_ben_flow"],
+    "KDE_ben_flow_fixed": ["kde_ben_flow"],
+    "GMM_ben_flow": ["gmm_static", "gmm_ben_flow"],
+    "GMM_ben_flow_fixed": ["gmm_ben_flow"],
+    "SLAD_ben_flow": ["slad", "slad_ben_flow"],
+    "SLAD_ben_flow_fixed": ["slad_ben_flow"],
+    "kNN_static": ["knn"],
+    "SLAD_static": ["slad_c10", "slad", "slad_c40", "slad_h64", "slad_h256"],
+    "SSF_daily_hard200": ["ssf_causal_mm", "ssf_causal_mm_E50", "ssf_causal"],
     "OWAD": ["owad", "owad_lr4", "owad_lr3"],
     "MemStream": ["memstream_rnd", "memstream_rnd_q50", "memstream_rnd_q90", "memstream", "memstream_fn"],
     "CADE": ["cade", "cade_t1"],
     "Trident_static": ["trident", "trident_t1"],
     "Trident_all": ["trident", "trident_t1", "trident_adapt"],
+    "GBM_AL_flow": ["gbm_al_uncert"],
+    "AE_static": ["ae_static"],
+    "IForest_static": ["iforest"],
+    # Native 20,000-flow window reference evaluated strictly on 20,000-flow window boundaries (not cut mid-window):
+    "SSF_W20k_winboundary": ["ssf_causal_mm_W20000_Bday"],
+    # Legacy combined keys kept for backward script compatibility:
+    "SSF_daily": ["ssf_causal_mm", "ssf_causal_mm_E50", "ssf_causal_mm_W20000_Bday", "ssf_causal"],
     "GMM_ben": ["gmm8_ben_grp", "gmm_ben_grp", "gmm32_ben_grp", "gmmdiag_ben_grp", "gmm_ben_flow"],
     "KDE_ben": ["kde05_ben_grp", "kde_ben_grp", "kde20_ben_grp", "kde_ben_flow"],
-    "SLAD_static": ["slad_c10", "slad", "slad_c40", "slad_h64", "slad_h256"],
     "SLAD_ben": ["slad_ben_grp", "slad_ben_flow"],
 }
 
@@ -78,6 +99,11 @@ STAT_FAMILIES = [
         "sota5_plus_knn_6comp",
         ("ernp_K5A",),
         ["ssf_causal", "owad_lr3", "memstream_rnd", "cade_t1", "trident", "knn"],
+    ),
+    (
+        "matched_flow_le200_9comp_strongest",
+        ("ernp_uncert_K5A", "abl_evid_rep_K5A", "ernp_B25_S200_K5A", "ernp_F200_K5A"),
+        ["ssf_causal", "owad_lr3", "trident", "memstream_rnd", "cade_t1", "knn", "kde_ben_flow", "gmm_ben_flow", "slad_ben_flow"],
     ),
     (
         "matched_flow_le200_9comp",
@@ -127,6 +153,8 @@ def _protocol_tier_for_method(method, la=None):
         return "zero_online_labels"
     if "_W20000" in method and "_Bday" not in method:
         return "native_window_exceeds_200_per_day"
+    if "_W20000" in method and "_Bday" in method:
+        return "native_window_prorata_200_per_active_utc_day"
     if (
         method in ("ernp_F200_K5A", "ernp_B25_S200_K5A", "ernp_B25_cap200_K5A")
         or ((la or {}).get("strict_flow_budget", 0) == 200 and not (
@@ -143,7 +171,48 @@ def _protocol_tier_for_method(method, la=None):
     return "matched_per_flow_le_200_per_day"
 
 
-def _reconstruct_label_audit(ds_stream, method, info, n_cal_days):
+def _compute_utc_day_query_peaks(method, info, utc_days, n_cal_days):
+    """Return (max_labels_in_single_utc_day, utc_days_gt_200) attributing each update's queries to its ending UTC date."""
+    tier = _protocol_tier_for_method(method)
+    if tier == "zero_online_labels":
+        return 0, 0
+    if "_W20000" in method:
+        win = np.arange(len(utc_days)) // 20000
+        u_wins = list(pd.unique(win))
+        total_bday = 200 * n_cal_days
+        per_utc = {}
+        for j, w in enumerate(u_wins):
+            m_w = np.where(win == w)[0]
+            if "_Bday" in method:
+                lb = min(((j + 1) * total_bday) // len(u_wins) - (j * total_bday) // len(u_wins), len(m_w))
+            else:
+                lb = min(200, len(m_w))
+            end_utc = str(utc_days[m_w[-1]])
+            per_utc[end_utc] = per_utc.get(end_utc, 0) + int(lb)
+        if not per_utc:
+            return 0, 0
+        return int(max(per_utc.values())), int(sum(v > 200 for v in per_utc.values()))
+    aud = info.get("audit", [])
+    if aud:
+        per_d = {}
+        for a in aud:
+            dk = str(a[0])
+            per_d[dk] = per_d.get(dk, 0) + 1
+        return int(max(per_d.values())), int(sum(v > 200 for v in per_d.values()))
+    la = info.get("label_audit", {}) if isinstance(info.get("label_audit"), dict) else {}
+    n_lab = int(la.get("analyst_decisions", info.get("labels_used", 0)))
+    if n_lab <= 0:
+        return 0, 0
+    per_day_counts = Counter = {}
+    for d in utc_days:
+        dk = str(d)
+        Counter[dk] = Counter.get(dk, 0) + 1
+    cap_b = 25 if "_B25" in method else 200
+    est_max = min(cap_b, max(Counter.values()) if Counter else cap_b, n_lab)
+    return int(est_max), 0
+
+
+def _reconstruct_label_audit(ds_stream, method, info, n_cal_days, utc_days=None):
     zero_m = _protocol_tier_for_method(method) == "zero_online_labels"
     if "label_audit" in info and isinstance(info["label_audit"], dict):
         la = dict(info["label_audit"])
@@ -172,6 +241,10 @@ def _reconstruct_label_audit(ds_stream, method, info, n_cal_days):
     la["labels_per_cal_day"] = round(la["analyst_decisions"] / max(1, n_cal_days), 2)
     la["unique_flows_per_cal_day"] = round(u_flows / max(1, n_cal_days), 2)
     la["budget_protocol_tier"] = _protocol_tier_for_method(method, la)
+    if utc_days is not None:
+        mx_d, gt200_d = _compute_utc_day_query_peaks(method, info, utc_days, n_cal_days)
+        la["max_labels_in_single_utc_day"] = mx_d
+        la["utc_days_gt_200"] = gt200_d
     return la
 
 
@@ -186,13 +259,14 @@ def build_label_accounting(datasets, methods, seeds, out_dir):
             df = metric_labels(p_parq)
             anc = df.t.to_numpy() < common.anchor_end(sds, df.t.min())
             s_idx = np.flatnonzero(~anc)
-            n_days = len(pd.unique(common.stream_periods(df, s_idx, 24)))
+            utc_days = common.stream_periods(df, s_idx, 24)
+            n_days = len(pd.unique(utc_days))
             for m in methods:
                 jf = common.RESULTS + f"{sds}__{m}__s{s}.json"
                 if not os.path.exists(jf):
                     continue
                 info = json.load(open(jf, encoding="utf-8"))
-                la = _reconstruct_label_audit(sds, m, info, n_days)
+                la = _reconstruct_label_audit(sds, m, info, n_days, utc_days=utc_days)
                 rows.append(dict(dataset=base, stream=sds, method=m, seed=s, calendar_days=n_days, **la))
     df_la = pd.DataFrame(rows)
     if len(df_la):
@@ -200,6 +274,7 @@ def build_label_accounting(datasets, methods, seeds, out_dir):
             "calendar_days", "analyst_decisions", "queried_flows", "propagated_flows",
             "flows_used_in_fit", "unique_flows_used_any_update", "label_budget_violations",
             "incorrect_propagated_labels", "labels_per_cal_day", "unique_flows_per_cal_day",
+            "max_labels_in_single_utc_day", "utc_days_gt_200",
         ]
         agg = df_la.groupby(["dataset", "method", "budget_protocol_tier"], as_index=False)[num_c].mean()
         agg.to_csv(out_dir + "label_accounting_audit.csv", index=False)
@@ -207,8 +282,9 @@ def build_label_accounting(datasets, methods, seeds, out_dir):
 
 
 def build_early_slice_calibration(datasets, seeds, out_dir):
-    """Shared offline validation slice S_val (first 20% of post-anchor periods, min 1 period, extended minimally if S_val
-    contains 0 attacks so F1 is defined), freezing selected config per family and evaluating strictly on disjoint S_test."""
+    """Temporal validation on saved stream replays: shared early post-anchor slice S_val (first 20% of post-anchor
+    update periods, min 1 period, extended minimally if S_val contains 0 attacks so F1 is defined), locking the
+    selected configuration per feedback-matched family and evaluating strictly on disjoint S_test."""
     sel_records = {}
     test_rows = []
     for base in datasets:
@@ -232,10 +308,32 @@ def build_early_slice_calibration(datasets, seeds, out_dir):
                 if (fam[val_m] != "BENIGN").any():
                     break
                 k_val += 1
-            val_mask = np.isin(days, u_days[:k_val])
-            test_mask = ~val_mask
+            val_mask_day = np.isin(days, u_days[:k_val])
+            test_mask_day = ~val_mask_day
+
+            wins = np.arange(len(s_idx)) // 20000
+            u_wins = list(dict.fromkeys(wins))
+            has_win_split = len(u_wins) >= 2
+            if has_win_split:
+                kw = max(1, int(np.ceil(0.20 * len(u_wins))))
+                while kw < len(u_wins) - 1:
+                    vm_w = np.isin(wins, u_wins[:kw])
+                    if (fam[vm_w] != "BENIGN").any():
+                        break
+                    kw += 1
+                val_mask_win = np.isin(wins, u_wins[:kw])
+                test_mask_win = ~val_mask_win
 
             for fam_name, cands in CANDIDATE_FAMILIES.items():
+                if fam_name == "SSF_W20k_winboundary":
+                    if not has_win_split:
+                        continue
+                    v_mask, t_mask = val_mask_win, test_mask_win
+                    n_val_u, n_tot_u, b_unit = kw, len(u_wins), "20000_flow_update_window"
+                else:
+                    v_mask, t_mask = val_mask_day, test_mask_day
+                    n_val_u, n_tot_u, b_unit = k_val, len(u_days), "utc_calendar_day"
+
                 avail = []
                 for cm in cands:
                     nf = common.RESULTS + f"{sds}__{cm}__s{s}.npz"
@@ -243,8 +341,8 @@ def build_early_slice_calibration(datasets, seeds, out_dir):
                         continue
                     r = np.load(nf)
                     sc, fl = r["score"], r["flag"].astype(bool)
-                    vm = _slice_metrics(fam[val_mask], sc[val_mask], fl[val_mask], known, days[val_mask])
-                    tm = _slice_metrics(fam[test_mask], sc[test_mask], fl[test_mask], known, days[test_mask])
+                    vm = _slice_metrics(fam[v_mask], sc[v_mask], fl[v_mask], known, days[v_mask])
+                    tm = _slice_metrics(fam[t_mask], sc[t_mask], fl[t_mask], known, days[t_mask])
                     key = (
                         vm["F1"] if np.isfinite(vm["F1"]) else -1.0,
                         vm["MCC"] if np.isfinite(vm["MCC"]) else -2.0,
@@ -256,13 +354,13 @@ def build_early_slice_calibration(datasets, seeds, out_dir):
                 avail.sort(key=lambda x: x[0], reverse=True)
                 _, chosen_m, best_val, locked_test = avail[0]
                 sel_records[f"{sds}::{fam_name}"] = dict(
-                    dataset=base, seed=s, n_total_days=len(u_days), n_val_days=k_val,
+                    dataset=base, seed=s, boundary_unit=b_unit, n_total_days=n_tot_u, n_val_days=n_val_u,
                     n_candidates_evaluated=len(avail), candidates=[x[1] for x in avail],
                     selected_method=chosen_m, val_F1=round(best_val["F1"], 4), val_MCC=round(best_val["MCC"], 4),
                 )
                 test_rows.append(dict(
-                    dataset=base, seed=s, family=fam_name, selected_config=chosen_m,
-                    n_candidates=len(avail), val_days=k_val, test_days=len(u_days) - k_val,
+                    dataset=base, seed=s, family=fam_name, boundary_unit=b_unit, selected_config=chosen_m,
+                    n_candidates=len(avail), val_days=n_val_u, test_days=n_tot_u - n_val_u,
                     val_F1=best_val["F1"], **locked_test,
                 ))
     df_es = pd.DataFrame(test_rows)
@@ -275,8 +373,8 @@ def build_early_slice_calibration(datasets, seeds, out_dir):
         agg.to_csv(out_dir + "early_slice_calibration.csv", index=False)
     with open(out_dir + "early_slice_hyperparams.json", "w", encoding="utf-8") as f:
         json.dump(dict(
-            protocol="shared_offline_early_slice_validation_locked_on_disjoint_future_stream",
-            validation_slice_rule="first ceil(20% of post-anchor days), min 1 day, extended minimally if 0 attacks in slice, strictly < total days",
+            protocol="temporal_validation_on_saved_stream_replays_separated_by_feedback_mode",
+            validation_slice_rule="first ceil(20% of post-anchor update periods), min 1 period, extended minimally if 0 attacks in slice, strictly < total periods",
             cic17_two_day_note="CIC17 has 2 post-anchor days: Day 1 (Thursday) serves as S_val and Day 2 (Friday) as disjoint S_test.",
             selections=sel_records,
         ), f, indent=2)
@@ -291,10 +389,13 @@ def build_panels_and_stats(df_main, out_dir):
         "zero_day_recall", "zd_recall_at1fpr", "macro_zero_day_recall", "macro_zd_recall_at1fpr",
         "macro_zd_first_period_recall", "macro_zd_first_period_at1fpr", "pooled_zd_first_period_recall",
         "precision_at1fpr", "recall_at1fpr",
+        "realized_fpr_at1fpr", "ties_at_1fpr_thr", "tie_frac_at_1fpr_thr",
+        "first_period_benign_fpr", "first_period_realized_fpr_at1fpr",
+        "macro_first_period_benign_fpr", "macro_first_period_realized_fpr_at1fpr",
     ]
     present_m = [m for m in metrics if m in df_main.columns]
 
-    # 1. Dev (3) vs Excluded-from-initial-design (4) + Overall (7) panels with mean & SD
+    # 1. Dev (3) vs Excluded-from-initial-design (4) vs No-CTU13 (6) + Overall (7) panels with mean & SD
     panel_rows = []
     for method, grp_m in df_main.groupby("method"):
         ds_means = grp_m.groupby("dataset")[present_m].mean()
@@ -306,7 +407,12 @@ def build_panels_and_stats(df_main, out_dir):
                 rec[f"{k}_mean"] = ds_means.loc[ds, k]
                 rec[f"{k}_sd"] = ds_stds.loc[ds, k]
             panel_rows.append(rec)
-        for p_name, sub_d in [("SUMMARY_DEV_3", DEV3), ("SUMMARY_EXCLUDED_4", EXCL4), ("SUMMARY_ALL_7", MAIN7)]:
+        for p_name, sub_d in [
+            ("SUMMARY_DEV_3", DEV3),
+            ("SUMMARY_EXCLUDED_4", EXCL4),
+            ("SUMMARY_NO_CTU13_6", NO_CTU6),
+            ("SUMMARY_ALL_7", MAIN7),
+        ]:
             valid_d = [d for d in sub_d if d in ds_means.index]
             if not valid_d:
                 continue
@@ -317,10 +423,10 @@ def build_panels_and_stats(df_main, out_dir):
             panel_rows.append(rec)
     pd.DataFrame(panel_rows).to_csv(out_dir + "dev_vs_excluded_panels.csv", index=False)
 
-    # 2. Operating point (online anchor tau) vs Retrospective 1% Stream-FPR ROC diagnostic
+    # 2. Operating point (online anchor tau) vs Retrospective nominal <=1% Stream-FPR ceiling diagnostic
     op_rows = []
     for (ds, m), g in df_main.groupby(["dataset", "method"]):
-        op_rows.append(dict(
+        row_op = dict(
             dataset=ds, method=m, n_seeds=len(g),
             online_threshold_source="anchor_holdout_benign_or_native_rule",
             online_FPR_mean=g["FPR"].mean(), online_FPR_sd=g["FPR"].std(),
@@ -328,15 +434,25 @@ def build_panels_and_stats(df_main, out_dir):
             online_recall_mean=g["recall"].mean(), online_recall_sd=g["recall"].std(),
             online_F1_mean=g["F1"].mean(), online_F1_sd=g["F1"].std(),
             online_macro_zd_mean=g["macro_zero_day_recall"].mean(), online_macro_zd_sd=g["macro_zero_day_recall"].std(),
-            retrospective_threshold_source="posthoc_99pct_stream_benign_diagnostic_only",
+            retrospective_threshold_source="posthoc_99pct_stream_benign_nominal_1pct_ceiling",
             retro_1fpr_precision_mean=g["precision_at1fpr"].mean(), retro_1fpr_precision_sd=g["precision_at1fpr"].std(),
             retro_1fpr_recall_mean=g["recall_at1fpr"].mean(), retro_1fpr_recall_sd=g["recall_at1fpr"].std(),
             retro_1fpr_macro_zd_mean=g["macro_zd_recall_at1fpr"].mean(), retro_1fpr_macro_zd_sd=g["macro_zd_recall_at1fpr"].std(),
-        ))
+        )
+        for extra_col in (
+            "realized_fpr_at1fpr", "ties_at_1fpr_thr", "tie_frac_at_1fpr_thr",
+            "first_period_benign_fpr", "first_period_realized_fpr_at1fpr",
+            "macro_first_period_benign_fpr", "macro_first_period_realized_fpr_at1fpr",
+            "macro_zd_first_period_recall", "macro_zd_first_period_at1fpr",
+        ):
+            if extra_col in g.columns:
+                row_op[f"{extra_col}_mean"] = g[extra_col].mean()
+                row_op[f"{extra_col}_sd"] = g[extra_col].std()
+        op_rows.append(row_op)
     pd.DataFrame(op_rows).to_csv(out_dir + "operating_vs_retrospective_1fpr.csv", index=False)
 
-    # 3. Two-sided Wilcoxon + Holm + Friedman over complete comparator families
-    stat_rows, eff_rows, ds_eff_rows = [], [], []
+    # 3. Two-sided Wilcoxon + Holm + Friedman over complete comparator families (7 datasets, 6 CIC-merged, 6 excl-CTU13)
+    stat_rows, eff_rows, eff_no_ctu_rows, ds_eff_rows = [], [], [], []
     rng = np.random.default_rng(2026)
     test_metrics = (
         "F1", "MCC", "AUROC",
@@ -344,6 +460,8 @@ def build_panels_and_stats(df_main, out_dir):
         "macro_zd_first_period_recall", "macro_zd_first_period_at1fpr",
         "zd_recall_at1fpr", "pooled_zd_first_period_recall",
     )
+    from scipy.stats import friedmanchisquare
+    from inference import Q_NEMENYI
     for fam_tag, ours_list, comp_list in STAT_FAMILIES:
         for ref_ours in ours_list:
             if ref_ours not in df_main["method"].values:
@@ -372,42 +490,50 @@ def build_panels_and_stats(df_main, out_dir):
                         nemenyi_CD=float(meta7["nemenyi_CD"]),
                         friedman_p=float(meta7["friedman_p"]),
                     ))
-                df_cic6 = df_fam_sub.copy()
-                df_cic6["unit6"] = df_cic6["dataset"].replace({"CIC17": "CIC_TESTBED", "CIC18": "CIC_TESTBED"})
-                piv6 = df_cic6.groupby(["unit6", "method"])[met].mean().unstack("method")
-                if ref_ours in piv6.columns:
-                    tmp_p = []
-                    for b_m in [m for m in fam_methods[1:] if m in piv6.columns]:
-                        sub = piv6[[ref_ours, b_m]].dropna()
-                        if len(sub) < 2:
-                            continue
-                        d6 = (sub[ref_ours] - sub[b_m]).values
-                        tmp_p.append((b_m, len(d6), float(d6.mean()), int((d6 > 0).sum()), signed_rank(d6, "two-sided")))
-                    p_adj6 = holm([x[4] for x in tmp_p]) if tmp_p else []
-                    from scipy.stats import friedmanchisquare
-                    from inference import Q_NEMENYI
-                    piv6_clean = piv6[fam_methods].dropna()
-                    k6, n6_blk = piv6_clean.shape[1], len(piv6_clean)
-                    fr6_p = (float(friedmanchisquare(*[piv6_clean[c].values for c in piv6_clean.columns]).pvalue)
-                             if n6_blk >= 3 and k6 >= 3 else np.nan)
-                    cd6 = Q_NEMENYI.get(k6, np.nan) * np.sqrt(k6 * (k6 + 1) / (6 * n6_blk)) if n6_blk >= 3 else np.nan
-                    rk6 = piv6_clean.rank(axis=1, ascending=False).mean() if n6_blk else pd.Series(dtype=float)
-                    for (b_m, n6, md6, w6, p2_6), ph6 in zip(tmp_p, p_adj6):
-                        stat_rows.append(dict(
-                            comparison_family=fam_tag,
-                            m_comparators=len(tmp_p),
-                            ours=ref_ours, baseline=b_m, metric=met, block_scheme="6_testbed_blocks_CIC17_18_merged",
-                            n_blocks=n6, mean_diff=md6, wins=w6,
-                            p_two_sided=float(p2_6), p_two_sided_holm=float(ph6),
-                            p_one_sided_historical=np.nan,
-                            p_one_sided_holm_historical=np.nan,
-                            ours_friedman_rank=float(rk6[ref_ours]) if ref_ours in rk6.index else np.nan,
-                            baseline_friedman_rank=float(rk6[b_m]) if b_m in rk6.index else np.nan,
-                            nemenyi_CD=float(cd6),
-                            friedman_p=float(fr6_p),
-                        ))
+                for scheme_name, df_blk_src, grp_col in [
+                    (
+                        "6_testbed_blocks_CIC17_18_merged",
+                        df_fam_sub.assign(unit6=df_fam_sub["dataset"].replace({"CIC17": "CIC_TESTBED", "CIC18": "CIC_TESTBED"})),
+                        "unit6",
+                    ),
+                    (
+                        "6_datasets_excl_CTU13",
+                        df_fam_sub[df_fam_sub["dataset"] != "CTU13"].copy(),
+                        "dataset",
+                    ),
+                ]:
+                    piv6 = df_blk_src.groupby([grp_col, "method"])[met].mean().unstack("method")
+                    if ref_ours in piv6.columns:
+                        tmp_p = []
+                        for b_m in [m for m in fam_methods[1:] if m in piv6.columns]:
+                            sub = piv6[[ref_ours, b_m]].dropna()
+                            if len(sub) < 2:
+                                continue
+                            d6 = (sub[ref_ours] - sub[b_m]).values
+                            tmp_p.append((b_m, len(d6), float(d6.mean()), int((d6 > 0).sum()), signed_rank(d6, "two-sided")))
+                        p_adj6 = holm([x[4] for x in tmp_p]) if tmp_p else []
+                        piv6_clean = piv6[[c for c in fam_methods if c in piv6.columns]].dropna()
+                        k6, n6_blk = piv6_clean.shape[1], len(piv6_clean)
+                        fr6_p = (float(friedmanchisquare(*[piv6_clean[c].values for c in piv6_clean.columns]).pvalue)
+                                 if n6_blk >= 3 and k6 >= 3 else np.nan)
+                        cd6 = Q_NEMENYI.get(k6, np.nan) * np.sqrt(k6 * (k6 + 1) / (6 * n6_blk)) if n6_blk >= 3 else np.nan
+                        rk6 = piv6_clean.rank(axis=1, ascending=False).mean() if n6_blk else pd.Series(dtype=float)
+                        for (b_m, n6, md6, w6, p2_6), ph6 in zip(tmp_p, p_adj6):
+                            stat_rows.append(dict(
+                                comparison_family=fam_tag,
+                                m_comparators=len(tmp_p),
+                                ours=ref_ours, baseline=b_m, metric=met, block_scheme=scheme_name,
+                                n_blocks=n6, mean_diff=md6, wins=w6,
+                                p_two_sided=float(p2_6), p_two_sided_holm=float(ph6),
+                                p_one_sided_historical=np.nan,
+                                p_one_sided_holm_historical=np.nan,
+                                ours_friedman_rank=float(rk6[ref_ours]) if ref_ours in rk6.index else np.nan,
+                                baseline_friedman_rank=float(rk6[b_m]) if b_m in rk6.index else np.nan,
+                                nemenyi_CD=float(cd6),
+                                friedman_p=float(fr6_p),
+                            ))
 
-    # Pairwise effect sizes + 95% bootstrap CIs (pairwise, independent of Holm family size)
+    # Pairwise effect sizes + 95% bootstrap CIs (7 datasets and 6 datasets excluding CTU-13)
     for ref_ours in ("ernp_K5A", "ernp_uncert_K5A", "ernp_F200_K5A", "ernp_B25_S200_K5A", "abl_evid_rep_K5A", "ernp_topal_K5A"):
         if ref_ours not in df_main["method"].values:
             continue
@@ -418,16 +544,25 @@ def build_panels_and_stats(df_main, out_dir):
             if ref_ours in piv7.columns:
                 for b_m in [c for c in piv7.columns if c != ref_ours]:
                     sub7 = piv7[[ref_ours, b_m]].dropna()
-                    if len(sub7) < 2:
-                        continue
-                    dv = (sub7[ref_ours] - sub7[b_m]).values
-                    boots = rng.choice(dv, size=(10000, len(dv)), replace=True).mean(axis=1)
-                    lo, hi = np.quantile(boots, [0.025, 0.975])
-                    eff_rows.append(dict(
-                        ours=ref_ours, baseline=b_m, metric=met, n_datasets=len(dv),
-                        mean_diff=float(dv.mean()), sd_diff=float(dv.std(ddof=1)),
-                        ci95_lo=float(lo), ci95_hi=float(hi),
-                    ))
+                    if len(sub7) >= 2:
+                        dv = (sub7[ref_ours] - sub7[b_m]).values
+                        boots = rng.choice(dv, size=(10000, len(dv)), replace=True).mean(axis=1)
+                        lo, hi = np.quantile(boots, [0.025, 0.975])
+                        eff_rows.append(dict(
+                            ours=ref_ours, baseline=b_m, metric=met, n_datasets=len(dv),
+                            mean_diff=float(dv.mean()), sd_diff=float(dv.std(ddof=1)),
+                            ci95_lo=float(lo), ci95_hi=float(hi),
+                        ))
+                    sub6 = sub7.drop(index="CTU13", errors="ignore")
+                    if len(sub6) >= 2:
+                        dv6 = (sub6[ref_ours] - sub6[b_m]).values
+                        boots6 = rng.choice(dv6, size=(10000, len(dv6)), replace=True).mean(axis=1)
+                        lo6, hi6 = np.quantile(boots6, [0.025, 0.975])
+                        eff_no_ctu_rows.append(dict(
+                            ours=ref_ours, baseline=b_m, metric=met, n_datasets=len(dv6),
+                            mean_diff=float(dv6.mean()), sd_diff=float(dv6.std(ddof=1)),
+                            ci95_lo=float(lo6), ci95_hi=float(hi6),
+                        ))
             if met in ("F1", "MCC", "macro_zero_day_recall", "macro_zd_first_period_recall"):
                 for ds_name, g_ds in df_main.groupby("dataset"):
                     p_seed = g_ds.pivot_table(index="seed", columns="method", values=met)
@@ -448,6 +583,8 @@ def build_panels_and_stats(df_main, out_dir):
                         ))
     pd.DataFrame(stat_rows).to_csv(out_dir + "statistical_tests_two_sided.csv", index=False)
     pd.DataFrame(eff_rows).to_csv(out_dir + "paired_effect_sizes.csv", index=False)
+    if eff_no_ctu_rows:
+        pd.DataFrame(eff_no_ctu_rows).to_csv(out_dir + "paired_effect_sizes_no_ctu13.csv", index=False)
     if ds_eff_rows:
         pd.DataFrame(ds_eff_rows).to_csv(out_dir + "paired_effect_sizes_per_dataset.csv", index=False)
 
